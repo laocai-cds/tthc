@@ -245,7 +245,7 @@ body{background:radial-gradient(ellipse at 92% 2%,#e2eaff 0,transparent 34%),lin
 <div class="hl-list" id="hlList"></div>
 </section>
 <style id="hero-video-style">
-.hl-list{flex:1;overflow-x:hidden;overflow-y:auto;max-height:260px}
+.hl-list{flex:1;min-height:0;overflow:hidden}
 .hl-t{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px}.hl-t th:first-child,.hl-t td:first-child{width:22px}.hl-t th:last-child,.hl-t td:last-child{width:56px;text-align:right}
 .hl-t th{position:sticky;top:0;background:#fff6ef;color:#8f0b12;font-size:10px;text-align:left;padding:3px 4px}
 .hl-t td{padding:3px 4px;border-top:1px solid #f3e6e1}
@@ -253,7 +253,6 @@ body{background:radial-gradient(ellipse at 92% 2%,#e2eaff 0,transparent 34%),lin
 .hl-t tbody tr:nth-child(even){background:#fff8f4}
 .hl-t tbody tr{cursor:pointer}.hl-t tbody tr:hover{background:#ffe9e2}
 .hl-rk{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#fde8e8;color:#9b1c1c;font-size:10px;font-weight:900}
-.hl-t tbody tr:nth-child(-n+3) .hl-rk{background:#be123c;color:#fff}
 .hl-v{display:inline-block;min-width:44px;padding:1px 6px;border-radius:999px;text-align:center;font-weight:900;font-size:11px}
 .hl-v.r{background:#fee2e2;color:#991b1b}.hl-v.a{background:#fef3c7;color:#92400e}.hl-v.g{background:#d1fae5;color:#065f46}
 .hl-month{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#1d4ed8,#38a1f5);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:0;text-transform:none;vertical-align:1px;box-shadow:0 2px 6px rgba(29,78,216,.28)}
@@ -313,7 +312,12 @@ body{background:radial-gradient(ellipse at 92% 2%,#e2eaff 0,transparent 34%),lin
   var mp=document.getElementById('hlMonth');if(mp){var nw=new Date();mp.textContent='Tháng '+(nw.getMonth()+1);mp.title='Tháng '+(nw.getMonth()+1)+'/'+nw.getFullYear()+' (theo thời gian thực)'}
   fit();
  }
- function fit(){var hd=document.querySelector('#heroLow .hv-head span');if(hd){hd.style.fontSize='';var g=parseFloat(getComputedStyle(hd).fontSize)||10.5;while(hd.scrollWidth>hd.clientWidth+1&&g>7.5){g-=.25;hd.style.fontSize=g+'px'}}el.querySelectorAll('.hl-n').forEach(function(n){n.style.fontSize='';var f=parseFloat(getComputedStyle(n).fontSize)||11;while(n.scrollWidth>n.clientWidth+1&&f>7.5){f-=.25;n.style.fontSize=f+'px'}})}
+ function fit(){var hd=document.querySelector('#heroLow .hv-head span');if(hd){hd.style.fontSize='';var g=parseFloat(getComputedStyle(hd).fontSize)||10.5;while(hd.scrollWidth>hd.clientWidth+1&&g>7.5){g-=.25;hd.style.fontSize=g+'px'}}el.querySelectorAll('.hl-n').forEach(function(n){n.style.fontSize='';var f=parseFloat(getComputedStyle(n).fontSize)||11;while(n.scrollWidth>n.clientWidth+1&&f>7.5){f-=.25;n.style.fontSize=f+'px'}})
+  /* vừa khung: thu gọn dòng cho đủ 10 đơn vị, không cần thanh trượt */
+  var tb=el.querySelector('.hl-t');if(tb){var tds=tb.querySelectorAll('td,th'),pd=3;tds.forEach(function(c){c.style.paddingTop=c.style.paddingBottom=pd+'px'});
+   while(el.scrollHeight>el.clientHeight+1&&pd>0){pd-=.5;tds.forEach(function(c){c.style.paddingTop=c.style.paddingBottom=pd+'px'})}
+   var fs=11;while(el.scrollHeight>el.clientHeight+1&&fs>8){fs-=.5;tb.style.fontSize=fs+'px'}}
+ }
  window.addEventListener('resize',function(){requestAnimationFrame(fit)});
  var p=false;function sch(){if(p)return;p=true;requestAnimationFrame(function(){p=false;try{draw();fit()}catch(e){console.error('hero-low',e)}})}
  if(cards)new MutationObserver(sch).observe(cards,{childList:true});
