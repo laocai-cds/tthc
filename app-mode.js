@@ -92,7 +92,7 @@
     add('Trợ lý AI TTHC', 'Hỏi đáp, tra cứu số liệu', I.ai, function () { press($('#chatLaunch')); });
     add('Hỏi – đáp', 'Vướng mắc thường gặp', I.qa, function () { location.href = 'hoi-dap.html'; });
     add('Bản tin thị trường', 'Tỷ giá USD, giá vàng', I.gold, function () { press($('#goldBtn')); });
-    add('Tạo báo cáo', 'Báo cáo tổng hợp, in hoặc lưu PDF', I.report, function () { press($('#buildReport')); });
+    add('Tạo báo cáo tự động', 'Báo cáo tổng hợp, in hoặc lưu PDF', I.report, function () { press($('#buildReport')); });
     if (document.querySelectorAll('#unitsList a').length) {
       add('Web các đơn vị', 'Xã, phường trực thuộc', I.globe, function () { unitsSheet(); }, true);
     }
