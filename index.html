@@ -689,7 +689,7 @@ function rptRecs(m,D){
  if(D&&rptDuesAsk(D))out.push(`«Về thu nộp đảng phí:» ${rptDuesAsk(D)}${fee?` Đồng thời, hoàn tất việc tạo tài khoản dịch vụ công (còn thiếu ${fmt(Math.max(0,fee.t.dvcNeed-fee.t.dvc))}/${fmt(fee.t.dvcNeed)}) và tài khoản ngân hàng (còn thiếu ${fmt(Math.max(0,fee.t.bankNeed-fee.t.bank))}/${fmt(fee.t.bankNeed)}) cho đảng viên; chi ủy, chi bộ phân công người trực tiếp hỗ trợ đảng viên cao tuổi, đảng viên vùng cao, vùng khó khăn về đường truyền, để bảo đảm thu nộp đủ, đúng hạn, không để dồn sang kỳ sau.`:''}`);
  out.push(`«Về hỗ trợ, tổ chức thực hiện:» Đề nghị cấp ủy, người đứng đầu các đảng bộ, chi bộ trực thuộc chịu trách nhiệm về tiến độ thực hiện tại đơn vị mình; những khó khăn, vướng mắc về kỹ thuật, tài khoản, đường truyền, quy trình đề nghị phản ánh kịp thời qua bảng “Khó khăn, đề xuất” để cơ quan đầu mối hướng dẫn, hỗ trợ. Cơ quan đầu mối tiếp tục theo dõi, cập nhật số liệu, thông báo kết quả xếp hạng định kỳ và kiểm tra, đôn đốc các đơn vị có tiến độ thấp.`);
  return out}
-function rptZeroShort(zero,i){return zero.length<=10?rptZeroList(zero,i):'xem danh sách tại Phụ lục 01 (cột Trạng thái).'}
+function rptZeroShort(zero,i){return rptZeroList(zero,i)}
 function rptZeroList(zero,i){const n=zero.map(r=>String(r.u.unit).replace(/^Đảng bộ (xã |phường )/,''));return n.join(', ')+'.'}
 function rptDownload(blob,name,w){w=w&&!w.closed?w:window;const d=w.document,U=w.URL||URL;
  try{if(w.navigator&&w.navigator.msSaveOrOpenBlob){w.navigator.msSaveOrOpenBlob(blob,name);return}}catch(e){}
