@@ -423,7 +423,7 @@
       } else {
         const rcv = num(u.received), nd1 = num(u.need), dn1 = num(u.done), pd = Math.max(0, nd1 - dn1);
         if (!rcv && !nd1) ps.push('Trong kỳ báo cáo chưa phát sinh hồ sơ ở thủ tục này; tiến độ phản ánh việc chuẩn bị điều kiện thực hiện (phân công cán bộ, hướng dẫn quy trình).');
-        else ps.push('Tiếp nhận ' + bd(fmt(rcv) + ' hồ sơ') + ', phải xử lý ' + bd(fmt(nd1) + ' hồ sơ') + ', đã xử lý xong ' + bd(fmt(dn1) + ' hồ sơ') + (nd1 > 0 ? ' (' + bd(pc(dn1 / nd1)) + ')' : '') + (pd > 0 ? '; còn ' + bd(fmt(pd) + ' hồ sơ') + ' chưa hoàn thành, cần xử lý dứt điểm, không để quá thời hạn quy định.' : '; không còn hồ sơ tồn đọng.'));
+        else ps.push('Tiếp nhận ' + bd(fmt(rcv) + ' hồ sơ') + (rcv > nd1 ? ', trong đó từ chối ' + bd(fmt(rcv - nd1) + ' hồ sơ') : '') + ', phải xử lý ' + bd(fmt(nd1) + ' hồ sơ') + ', đã xử lý xong ' + bd(fmt(dn1) + ' hồ sơ') + (nd1 > 0 ? ' (' + bd(pc(dn1 / nd1)) + ')' : '') + (pd > 0 ? '; còn ' + bd(fmt(pd) + ' hồ sơ') + ' chưa hoàn thành, cần xử lý dứt điểm, không để quá thời hạn quy định.' : '; không còn hồ sơ tồn đọng.'));
       }
       if (cmpOK) ps.push('So với ' + pl + ': tiến độ thủ tục ' + (Math.abs(dd[qi]) < 0.0005 ? 'không thay đổi (' + bd(pc(q.v)) + ')' : (dd[qi] > 0 ? 'tăng từ ' : 'giảm từ ') + pc(v0s[qi]) + (dd[qi] > 0 ? ' lên ' : ' xuống ') + bd(pc(q.v)) + ' (' + sd(dd[qi]) + ' điểm phần trăm)') + '.');
       ps.push('Cán bộ phụ trách: ' + (own(q) || 'chưa phân công') + '; ' + (gdd(q) ? 'đã hướng dẫn quy trình thực hiện.' : 'chưa hướng dẫn quy trình thực hiện.'));
