@@ -647,7 +647,7 @@ function buildReportModel(){
 }
 function rptProcText(x){const t=x.t;return x.p.kind==='fee'
  ?`Tài khoản DVC đã tạo ${fmt(t.dvc)}/${fmt(t.dvcNeed)} (${rptPct(rptRatio(t.dvc,t.dvcNeed))}); tài khoản ngân hàng ${fmt(t.bank)}/${fmt(t.bankNeed)} (${rptPct(rptRatio(t.bank,t.bankNeed))}); ${fmt(t.paid)}/${fmt(t.count)} đơn vị đã thực hiện nộp đảng phí trên hệ thống; ${fmt(t.collected||0)}/${fmt(t.count)} đơn vị hoàn thành thu trong kỳ.`
- :`Đã tiếp nhận ${fmt(t.received)}/${fmt(t.total)} hồ sơ, xử lý ${fmt(t.processed)}/${fmt(t.need)} hồ sơ, hoàn thành ${fmt(t.done)} hồ sơ; ${fmt(x.withData)} đơn vị đã phát sinh hồ sơ.`}
+ :`Đã tiếp nhận ${fmt(t.received)}/${fmt(t.total)} hồ sơ${t.received>t.need?`, trong đó từ chối ${fmt(t.received-t.need)} hồ sơ`:''}; xử lý ${fmt(t.processed)}/${fmt(t.need)} hồ sơ, hoàn thành ${fmt(t.done)} hồ sơ; ${fmt(x.withData)} đơn vị đã phát sinh hồ sơ.`}
 function rptNarrative(m){return[
  `Hệ thống theo dõi tiến độ triển khai 04 thủ tục hành chính của Đảng trên môi trường điện tử tại ${fmt(m.units)} đảng bộ, chi bộ trực thuộc. Tiến độ bình quân chung đạt ${rptPct(m.avg)}.`,
  `Tiến độ của các thủ tục: ${[...m.procs].sort((a,b)=>b.t.average-a.t.average).map(x=>`“${x.p.short}” ${rptPct(x.t.average)}`).join('; ')}. Cao nhất là “${m.best.p.short}” (${rptPct(m.best.t.average)}); thấp nhất là “${m.worst.p.short}” (${rptPct(m.worst.t.average)}).`,
