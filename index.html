@@ -312,7 +312,7 @@ body{background:radial-gradient(ellipse at 92% 2%,#e2eaff 0,transparent 34%),lin
   var mp=document.getElementById('hlMonth');if(mp){var nw=new Date();mp.textContent='Tháng '+(nw.getMonth()+1);mp.title='Tháng '+(nw.getMonth()+1)+'/'+nw.getFullYear()+' (theo thời gian thực)'}
   fit();
  }
- function fit(){var hd=document.querySelector('#heroLow .hv-head span');if(hd){hd.style.fontSize='';var g=parseFloat(getComputedStyle(hd).fontSize)||10.5;while(hd.scrollWidth>hd.clientWidth+1&&g>7.5){g-=.25;hd.style.fontSize=g+'px'}}el.querySelectorAll('.hl-n').forEach(function(n){n.style.fontSize='';var f=parseFloat(getComputedStyle(n).fontSize)||11;while(n.scrollWidth>n.clientWidth+1&&f>7.5){f-=.25;n.style.fontSize=f+'px'}})
+ function fit(){var hd=document.querySelector('#heroLow .hv-head>span');if(hd){hd.style.fontSize='';var g=parseFloat(getComputedStyle(hd).fontSize)||10.5;while(hd.scrollWidth>hd.clientWidth+1&&g>7.5){g-=.25;hd.style.fontSize=g+'px'}}el.querySelectorAll('.hl-n').forEach(function(n){n.style.fontSize='';var f=parseFloat(getComputedStyle(n).fontSize)||11;while(n.scrollWidth>n.clientWidth+1&&f>7.5){f-=.25;n.style.fontSize=f+'px'}})
   /* vừa khung: thu gọn dòng cho đủ 10 đơn vị, không cần thanh trượt */
   var tb=el.querySelector('.hl-t');if(tb){var tds=tb.querySelectorAll('td,th'),pd=3;tds.forEach(function(c){c.style.paddingTop=c.style.paddingBottom=pd+'px'});
    while(el.scrollHeight>el.clientHeight+1&&pd>0){pd-=.5;tds.forEach(function(c){c.style.paddingTop=c.style.paddingBottom=pd+'px'})}
@@ -5678,6 +5678,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
 /* Căn đều 3 khối đầu trang: cùng chiều cao, tiêu đề 'Đơn vị thấp nhất' 1 dòng */
 #heroLow .hv-head{min-width:0}
 #heroLow .hv-head span{display:block;min-width:0;white-space:nowrap;overflow:hidden}
+#heroLow .hv-head span.hl-month{display:inline-block;overflow:visible;margin-left:4px;vertical-align:1px}
 @media(min-width:901px){
 .app .content>.heading.hero>.hero-live,.app .content>.heading.hero>.hv{align-self:stretch}
 .app .content>.heading.hero>.hv .hl-list{flex:1 1 auto;max-height:none;overflow:visible}
