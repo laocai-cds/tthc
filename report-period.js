@@ -193,14 +193,17 @@
   /* ---------- Mô hình báo cáo theo kỳ ---------- */
   function buildModel(ctx) {
     if (!ctx) return orig.model();
-    const keepProcs = data.procedures, keepDues = root.__duesDetailData;
+    const keepProcs = data.procedures, keepDues = root.__duesDetailData, keepM03 = window.__m03cur;
     let m, baseT = null;
+    /* Kỳ có tab "03 THANG": số hồ sơ đã được thay đúng số của kỳ (applyMonth03), nên phải tắt số tháng hiện tại
+       (window.__m03cur, trang đặt là tháng 11) kẻo effU() đè số tháng 11 lên khi tính % tiến độ của tháng 10. */
+    if (ctx.monthTab) window.__m03cur = null;
     try {
       if (ctx.baseProcs) { data.procedures = ctx.baseProcs; baseT = new Map(data.procedures.map(p => [p.id, procedureTotals(p)])); }
       data.procedures = ctx.endProcs;
       root.__duesDetailData = ctx.dues ? ctx.dues.rows : (ctx.live ? keepDues : []);
       m = orig.model();
-    } finally { data.procedures = keepProcs; root.__duesDetailData = keepDues; }
+    } finally { data.procedures = keepProcs; root.__duesDetailData = keepDues; window.__m03cur = keepM03; }
     const per = ctx.per, N = v => Number(v || 0);
     const bp = new Map((ctx.baseProcs || []).map(p => [p.id, p])), MT = !!ctx.monthTab;
     m.procs.forEach(x => {
