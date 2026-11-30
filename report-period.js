@@ -205,6 +205,7 @@
       m = orig.model();
     } finally { data.procedures = keepProcs; root.__duesDetailData = keepDues; window.__m03cur = keepM03; }
     const per = ctx.per, N = v => Number(v || 0);
+    if (per.type === 'month') m.dateLine = 'Lào Cai, ngày ..... tháng ' + String(per.n).padStart(2, '0') + ' năm ' + per.y;   // báo cáo theo tháng: để trống ngày, ghi tháng của kỳ báo cáo
     const bp = new Map((ctx.baseProcs || []).map(p => [p.id, p])), MT = !!ctx.monthTab;
     m.procs.forEach(x => {
       const fee = x.p.kind === 'fee', mt = MT && !fee, b = baseT ? baseT.get(x.p.id) : null, bP = bp.get(x.p.id);
