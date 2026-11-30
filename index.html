@@ -7700,4 +7700,27 @@ html body::before{top:4px;left:4px;transform:scaleY(-1)}html body::after{top:4px
 ::selection{background:#1b2f5e;color:#fff;text-shadow:none}
 ::-moz-selection{background:#1b2f5e;color:#fff;text-shadow:none}
 </style>
+<style id="topbar-one-row">
+/* Điện thoại: thanh menu trên cùng vừa MỘT hàng (đồng hồ + các nút chỉ còn biểu tượng, riêng "Tác vụ" giữ chữ) */
+@media(max-width:760px){
+html body .topbar{flex-wrap:wrap!important;column-gap:4px!important;row-gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+html body .topbar .top-actions>.date{margin-right:auto!important;flex:0 1 auto!important;min-width:0!important}
+html body .topbar .top-actions #adminBtn,html body .topbar .top-actions #loginBtn,html body .topbar .top-actions #editAnnouncement,html body .topbar .top-actions #goldBtn,html body .topbar .top-actions #qaTopBtn,html body .topbar .top-actions #buildReport,html body .topbar .top-actions .export-wrap #exportBtn{flex:0 0 auto!important;width:auto!important;min-width:0!important;height:34px!important;padding:0 9px!important;gap:4px!important;font-size:11px!important}
+html body .topbar .top-actions #adminBtn>span,html body .topbar .top-actions #loginBtn>span,html body .topbar .top-actions #goldBtn>span,html body .topbar .top-actions #qaTopBtn>span{display:none!important}
+html body .topbar .top-actions #adminBtn,html body .topbar .top-actions #loginBtn,html body .topbar .top-actions #goldBtn,html body .topbar .top-actions #qaTopBtn{width:32px!important;padding:0!important;justify-content:center!important}
+html body .topbar .top-actions #adminBtn,html body .topbar .top-actions #loginBtn,html body .topbar .top-actions #goldBtn,html body .topbar .top-actions #qaTopBtn,html body .topbar .top-actions .export-wrap #exportBtn{height:32px!important}
+html body .topbar .top-actions .export-wrap #exportBtn{padding:0 8px!important;gap:3px!important}
+html body .topbar .top-actions .export-wrap #exportBtn svg{width:15px!important;height:15px!important}
+html body .topbar .top-actions .export-wrap #exportBtn .chev{width:10px!important;height:10px!important;margin-left:0!important}
+html body .topbar .top-actions .export-wrap{flex:0 0 auto!important;width:auto!important}
+html body .topbar .top-actions .date small{padding:4px 6px!important;font-size:11px!important;letter-spacing:.2px!important}
+}
+@media(max-width:380px){
+html body .topbar .top-actions #adminBtn,html body .topbar .top-actions #loginBtn,html body .topbar .top-actions #goldBtn,html body .topbar .top-actions #qaTopBtn{width:28px!important;height:28px!important}
+html body .topbar .top-actions .export-wrap #exportBtn{height:28px!important;padding:0 6px!important;font-size:10px!important}
+html body .topbar .top-actions .export-wrap #exportBtn .chev{display:none!important}
+html body .topbar .top-actions .export-wrap #exportBtn{height:30px!important;padding:0 7px!important;font-size:10.5px!important}
+html body .topbar .top-actions .date small{font-size:10px!important;padding:4px 5px!important}
+}
+</style>
 </body></html>
