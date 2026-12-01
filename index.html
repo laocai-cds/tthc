@@ -1841,6 +1841,8 @@ function monthKeysUD(){return window.TM&&window.TM.keys?window.TM.keys():[]}
 function monLab(k){return k==='cur'?'Hiện tại':'Tháng '+(+k.slice(5))+'/'+k.slice(0,4)}
 function selSummary(sel){return sel.length===1?monLab(sel[0]):sel.length+' tháng đã chọn'}
 function chipsHTML(){var mk=monthKeysUD();if(!mk.length)return '';var all=['cur'].concat(mk);return '<div class="ud-months" role="group" aria-label="Chọn tháng"><span class="ud-mlbl">Xem theo tháng:</span><div class="ud-mdd"><button type="button" class="ud-msel" data-ud-mtoggle aria-haspopup="true" aria-expanded="false"><span class="ud-msum">'+selSummary(udSel)+'</span><span class="ud-car">▾</span></button><div class="ud-mpop" hidden><div class="ud-mlist">'+all.map(function(k){return '<label class="ud-mrow"><input type="checkbox" data-ud-mchk="'+k+'"'+(udSel.indexOf(k)>=0?' checked':'')+'><span>'+monLab(k)+'</span></label>'}).join('')+'</div><div class="ud-mfoot"><button type="button" class="ud-mclr" data-ud-mclear>Bỏ chọn</button><button type="button" class="ud-mok" data-ud-mapply>Áp dụng</button></div></div></div><span class="ud-mhint">Chọn từ 2 tháng để so sánh</span></div>'}
+function fitDialog(){var d=overlay&&overlay.querySelector('.ud-dialog');if(!d||!overlay.classList.contains('open'))return;d.classList.remove('dense1','dense2');if(d.scrollHeight>d.clientHeight+1){d.classList.add('dense1');if(d.scrollHeight>d.clientHeight+1)d.classList.add('dense2')}}
+window.addEventListener('resize',function(){fitDialog()});
 function colData(name,mo){var sv=window.__m03cur;if(mo)window.__m03cur=null;try{var rows=mo?mo.rows:getOverallRankingRows(),idx=rows.findIndex(function(r){return r.unit===name});var vs=data.procedures.map(function(p){var u=p.units.find(function(u){return String(u.unit||'').trim()===name});var ov=u&&mo&&mo.ov[p.id]&&mo.ov[p.id].get(name);var uu=ov?Object.assign({},u,ov):(u&&mo&&mo.skip&&mo.skip[p.id]?null:u);return uu?progressM(p,uu):null});return{rank:idx>=0?idx+1:null,total:rows.length,avg:idx>=0?rows[idx].average:0,vs:vs}}finally{window.__m03cur=sv}}
 function openCompare(name,cols){
  build();var cd=cols.map(function(c){return colData(name,c.mo)});
@@ -1854,7 +1856,7 @@ function openCompare(name,cols){
   rowT('Tiến độ tổng',function(d){return d.avg},true)+
   data.procedures.map(function(p,i){return rowT(esc(p.short||p.name||p.id),function(d){return d.vs[i]})}).join('')+'</tbody></table></div>';
  body.innerHTML=h;lastFocus=document.activeElement;overlay.classList.add('open');document.body.style.overflow='hidden';
- var c=overlay.querySelector('.ud-close');if(c)c.focus({preventScroll:true});overlay.querySelector('.ud-dialog').scrollTop=0;
+ var c=overlay.querySelector('.ud-close');if(c)c.focus({preventScroll:true});overlay.querySelector('.ud-dialog').scrollTop=0;fitDialog();
 }
 function open(name,mo){
  build();name=String(name||'').trim();if(!name)return;if(!keepSel)udSel=[mo?mo.key:'cur'];keepSel=false;
@@ -1869,7 +1871,7 @@ function openInner(name,mo){
  if(!mo){var ck;try{ck=window.DuesMonth.currentKey()}catch(_){var dn=new Date();ck=dn.getFullYear()+'-'+String(dn.getMonth()+1).padStart(2,'0')}var sc=body.querySelector('.ud-title small');if(sc)sc.textContent='Chỉ số các thủ tục hành chính · Tháng '+(+ck.slice(5))+'/'+ck.slice(0,4)}
  if(mo){var sm=body.querySelector('.ud-title small');if(sm)sm.textContent='Chỉ số các thủ tục hành chính · Tháng '+(+mo.key.slice(5))+'/'+mo.key.slice(0,4);body.querySelectorAll('[data-ud-edit]').forEach(function(el){el.removeAttribute('data-ud-edit');el.classList.remove('ud-edit');el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('title')});var ub=body.querySelector('[data-ud-table]');if(ub)ub.remove()}
  lastFocus=document.activeElement;overlay.classList.add('open');document.body.style.overflow='hidden';
- var c=overlay.querySelector('.ud-close');if(c)c.focus({preventScroll:true});overlay.querySelector('.ud-dialog').scrollTop=0;
+ var c=overlay.querySelector('.ud-close');if(c)c.focus({preventScroll:true});overlay.querySelector('.ud-dialog').scrollTop=0;fitDialog();
 }
 function close(){if(!overlay)return;overlay.classList.remove('open');document.body.style.overflow='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
 document.addEventListener('click',function(e){
@@ -5822,6 +5824,41 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
 .ud-tr-in{position:absolute;inset:0;display:grid;place-content:center}
 .ud-total-ring .ud-tr-in strong{margin:0;font-size:19px;line-height:1;color:#ffd97a}
 .ud-total-ring>span{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#cfdaea}
+</style>
+<style id="ud-fit">
+/* Tự thu nhỏ theo chiều cao màn hình: JS thêm dense1 / dense2 khi cửa sổ chi tiết còn phải cuộn */
+@media(min-width:761px){
+.ud-dialog.dense1 .ud-hero{padding:8px 18px!important;gap:10px!important}
+.ud-dialog.dense1 .ud-medal{width:42px!important;height:42px!important;font-size:16px!important}
+.ud-dialog.dense1 .ud-title h2{font-size:17px!important;margin:1px 0 4px!important}
+.ud-dialog.dense1 .ud-chip{padding:2px 8px!important}
+.ud-dialog.dense1 .ud-tr,.ud-dialog.dense1 .ud-tr .ud-ring{width:52px!important;height:52px!important}
+.ud-dialog.dense1 .ud-total-ring .ud-tr-in strong{font-size:13px!important}
+.ud-dialog.dense1 .ud-total.ud-total-ring{padding:4px 10px!important}
+.ud-dialog.dense1 .ud-months{padding:6px 4px 0!important}
+.ud-dialog.dense1 .ud-msel{padding:4px 12px!important}
+.ud-dialog.dense1 .ud-grid{gap:8px!important;padding:8px 16px 2px!important}
+.ud-dialog.dense1 .ud-card{padding:8px 11px 7px!important}
+.ud-dialog.dense1 .ud-ico{width:28px!important;height:28px!important}
+.ud-dialog.dense1 .ud-viz{margin:5px 0 2px!important;gap:8px!important}
+.ud-dialog.dense1 .ud-big,.ud-dialog.dense1 .ud-big .ud-ring{width:58px!important;height:58px!important}
+.ud-dialog.dense1 .ud-big-in strong{font-size:13.5px!important}
+.ud-dialog.dense1 .ud-mr-ring,.ud-dialog.dense1 .ud-mr-ring .ud-ring{width:34px!important;height:34px!important}
+.ud-dialog.dense1 .ud-mr-ring b{font-size:10px!important}
+.ud-dialog.dense1 .ud-facts{margin-top:4px!important;padding-top:4px!important;gap:1px!important}
+.ud-dialog.dense1 .ud-foot{padding:6px 16px 8px!important}
+.ud-dialog.dense1 .ud-cmp{border-spacing:0 3px!important}.ud-dialog.dense1 .ud-cmp th,.ud-dialog.dense1 .ud-cmp .ud-cv{padding:5px 10px!important}
+.ud-dialog.dense2 .ud-hero{padding:6px 16px!important}
+.ud-dialog.dense2 .ud-chips{display:none!important}
+.ud-dialog.dense2 .ud-big,.ud-dialog.dense2 .ud-big .ud-ring{width:46px!important;height:46px!important}
+.ud-dialog.dense2 .ud-big-in strong{font-size:11.5px!important}.ud-dialog.dense2 .ud-big-in span{display:none!important}
+.ud-dialog.dense2 .ud-mr-ring,.ud-dialog.dense2 .ud-mr-ring .ud-ring{width:28px!important;height:28px!important}
+.ud-dialog.dense2 .ud-mr-ring b{font-size:9px!important}.ud-dialog.dense2 .ud-mr>span{font-size:8.5px!important}
+.ud-dialog.dense2 .ud-card{padding:6px 10px 5px!important}
+.ud-dialog.dense2 .ud-card-head h3{font-size:11.5px!important}
+.ud-dialog.dense2 .ud-fact{font-size:9px!important}
+.ud-dialog.dense2 .ud-foot{padding:4px 16px 6px!important}
+}
 </style>
 <style id="ud-compact">
 /* Cửa sổ chi tiết đơn vị: thu gọn để vừa một màn hình, không phải cuộn */
