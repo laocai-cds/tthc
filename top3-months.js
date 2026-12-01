@@ -22,11 +22,11 @@
     '.tm-top3 .tm-toggle small{font-weight:600;opacity:.85;letter-spacing:0;margin-left:8px}' +
     '.tm-top3 .tm-chev{transition:transform .2s;font-size:18px}.tm-top3.open .tm-chev{transform:rotate(180deg)}' +
     '.tm-top3 .tm-body{display:none;padding:14px 16px 16px}.tm-top3.open .tm-body{display:block}' +
-    '.tm-top3 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}' +
+    '.tm-top3 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}' +
     '.tm-top3 .tm-card{border:1px solid #ecd9a6;border-radius:12px;background:linear-gradient(180deg,#fffaf0,#fff);padding:10px 12px;min-width:0}' +
     '.tm-top3 .tm-card h3{margin:0 0 6px;font-size:13px;color:#8f0b12;letter-spacing:.03em}' +
-    '.tm-top3 .tm-row{display:flex;align-items:center;gap:8px;width:100%;padding:5px 4px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;color:#182b44;min-width:0}' +
-    '.tm-top3 .tm-row:hover{background:#fdf0cf}.tm-top3 .tm-row span.n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px}' +
+    '.tm-top3 .tm-row{display:flex;align-items:flex-start;gap:8px;width:100%;padding:5px 4px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;color:#182b44;min-width:0}' +
+    '.tm-top3 .tm-row:hover{background:#fdf0cf}.tm-top3 .tm-row span.n{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-weight:700;font-size:13px}' +
     '.tm-top3 .tm-row b{font-variant-numeric:tabular-nums;color:#0c8f75;font-size:13px}' +
     '.tm-top3 .tm-note{margin:6px 0 0;font-size:11px;color:#8a6a1c}.tm-top3 .tm-msg{padding:10px 4px;color:#44566f;font-size:13px}';
   doc.head.appendChild(css);
@@ -97,14 +97,14 @@
   function cardHTML(k, r) {
     const t = '<h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3>';
     if (!r || !r.top.length) return '<div class="tm-card">' + t + '<div class="tm-msg">Chưa có số liệu.</div></div>';
-    return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit.replace(/^Đảng bộ /, '')) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + '</div>';
+    return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + '</div>';
   }
 
   let started = false;
   async function run() {
     if (started) return; started = true;
     const dm = root.DuesMonth, cur = dm && dm.currentKey ? dm.currentKey() : '';
-    const keys = ((dm && dm.available ? dm.available() : []).filter(k => /^\d{4}-\d{2}$/.test(k) && k < cur)).sort().reverse();
+    const keys = ((dm && dm.available ? dm.available() : []).filter(k => /^\d{4}-\d{2}$/.test(k) && k >= '2026-10' && k < cur)).sort().reverse();
     if (!keys.length) { body.innerHTML = '<div class="tm-msg">Chưa có tháng nào đã chốt số liệu.</div>'; return; }
     body.innerHTML = '<div class="tm-grid" id="tmGrid"></div>';
     const grid = body.querySelector('#tmGrid');
