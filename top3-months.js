@@ -18,16 +18,16 @@
 
   const css = doc.createElement('style');
   css.textContent = '.tm-top3{margin:0 0 14px;padding:0;overflow:hidden}' +
-    '.tm-top3 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 18px;border:0;background:linear-gradient(135deg,#7a0d14,#b3202a);color:#fff;font:800 13px/1.2 inherit;letter-spacing:.04em;cursor:pointer;text-align:left}' +
+    '.tm-top3 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 18px;border:0;background:linear-gradient(135deg,#7a0d14,#b3202a);color:#fff;font:800 var(--tm-fs,13px)/1.2 inherit;letter-spacing:.04em;cursor:pointer;text-align:left}' +
     '.tm-top3 .tm-toggle small{font-weight:600;opacity:.85;letter-spacing:0;margin-left:8px}' +
     '.tm-top3 .tm-chev{transition:transform .2s;font-size:18px}.tm-top3.open .tm-chev{transform:rotate(180deg)}' +
     '.tm-top3 .tm-body{display:none;padding:14px 16px 16px}.tm-top3.open .tm-body{display:block}' +
     '.tm-top3 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}' +
     '.tm-top3 .tm-card{border:1px solid #ecd9a6;border-radius:12px;background:linear-gradient(180deg,#fffaf0,#fff);padding:10px 12px;min-width:0}' +
-    '.tm-top3 .tm-card h3{margin:0 0 6px;font-size:12px!important;color:#8f0b12;letter-spacing:.03em}' +
-    '.tm-top3 .tm-row{display:flex;align-items:flex-start;gap:8px;width:100%;padding:3px 4px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;font-size:13px!important;color:#182b44;min-width:0}' +
-    '.tm-top3 .tm-row:hover{background:#fdf0cf}.tm-top3 .tm-row span.n{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-weight:500!important;font-size:13px!important;color:#0f1f38}' +
-    '.tm-top3 .tm-row b{font-variant-numeric:tabular-nums;color:#0c8f75;font-size:13px!important}' +
+    '.tm-top3 .tm-card h3{margin:0 0 6px;font-size:var(--tm-fs,13px)!important;color:#8f0b12;letter-spacing:.03em}' +
+    '.tm-top3 .tm-row{display:flex;align-items:flex-start;gap:8px;width:100%;padding:3px 4px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;font-size:var(--tm-fs,13px)!important;color:#182b44;min-width:0}' +
+    '.tm-top3 .tm-row:hover{background:#fdf0cf}.tm-top3 .tm-row span.n{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-weight:500!important;font-size:var(--tm-fs,13px)!important;color:#0f1f38}' +
+    '.tm-top3 .tm-row b{font-variant-numeric:tabular-nums;color:#0c8f75;font-size:var(--tm-fs,13px)!important}' +
     '.tm-top3 .tm-note{margin:6px 0 0;font-size:11px;color:#8a6a1c}.tm-top3 .tm-msg{padding:10px 4px;color:#44566f;font-size:13px}';
   doc.head.appendChild(css);
 
@@ -127,6 +127,9 @@
     await Promise.all([worker(), worker(), worker()]);
   }
 
+  /* Cỡ chữ lấy theo các mục khác của trang (tên đơn vị ở Top 03) để luôn đồng bộ */
+  const syncFs = () => { const ref = doc.querySelector('.top3-dues-name') || doc.querySelector('#leaderboard .lb-name'); const fs = ref && parseFloat(root.getComputedStyle(ref).fontSize); if (fs) box.style.setProperty('--tm-fs', fs + 'px'); };
+  syncFs(); root.addEventListener('resize', syncFs); [1500, 4000, 9000].forEach(t => setTimeout(syncFs, t));
   /* Mặc định mở; bấm vào thanh tiêu đề để thu gọn / mở lại */
   box.classList.add('open'); tog.setAttribute('aria-expanded', 'true');
   tog.addEventListener('click', () => {
