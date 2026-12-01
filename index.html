@@ -1809,6 +1809,12 @@ function build(){
  overlay.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('[data-ud-edit]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
  overlay.addEventListener('click',function(e){
   if(e.target===overlay||e.target.closest('.ud-close')||e.target.closest('[data-ud-close]'))return close();
+  var mb=e.target.closest('[data-ud-month]');
+  if(mb){var k=mb.dataset.udMonth,nm=String((overlay.querySelector('#udTitle')||{}).textContent||'').trim();
+   if(k==='cur'){open(nm);return}
+   var old=mb.textContent;mb.textContent='Đang tải…';mb.disabled=true;
+   window.TM.compute(k).then(function(m){if(m&&m.rows)open(nm,m);else{mb.textContent='Chưa có số liệu';setTimeout(function(){mb.textContent=old;mb.disabled=false},1800)}}).catch(function(){mb.textContent=old;mb.disabled=false});
+   return}
   var ed=e.target.closest('[data-ud-edit]');
   if(ed&&typeof openEditor==='function'){var pid=ed.dataset.udEdit,uid=ed.dataset.udUid,pp=procedure(pid),uu=pp&&pp.units.find(function(x){return String(x.id)===uid});if(uu){close();openEditor(pid,uu.id);return}}
   var go=e.target.closest('[data-ud-table]');
@@ -1826,6 +1832,8 @@ function openInner(name,mo){
  var done=0,run=0,none=0;data.procedures.forEach(function(p,i){var u=found[i];if(!u)return;var v=progressM(p,u);if(v>=.999)done++;else if(v>0)run++;else none++});
  var rank=idx+1,cls=rank===1?'gold':rank===2?'silver':rank===3?'bronze':'';
  body.innerHTML='<div class="ud-hero"><span class="ud-medal '+cls+'">'+(idx>=0?String(rank).padStart(2,'0'):'—')+'</span><div class="ud-title"><small>Chỉ số các thủ tục hành chính</small><h2 id="udTitle">'+esc(name)+'</h2><div class="ud-chips"><span class="ud-chip">Hạng <b>'+(idx>=0?rank:'—')+'</b> / '+fmt(rows.length)+' đơn vị</span><span class="ud-chip"><b>'+done+'</b> hoàn thành</span><span class="ud-chip"><b>'+run+'</b> đang triển khai</span><span class="ud-chip"><b>'+none+'</b> chưa triển khai</span></div></div><div class="ud-total ud-total-ring" style="--a:#f2ca63;--a2:#ffb347"><div class="ud-tr">'+udRing(avg,92,9)+'<div class="ud-tr-in"><strong>'+pct(avg)+'</strong></div></div><span>Tiến độ tổng</span></div></div><div class="ud-grid">'+data.procedures.map(function(p,i){return card(p,i,found[i])}).join('')+'</div><div class="ud-foot"><button class="ud-btn" type="button" data-ud-table="'+esc(name)+'">Cập nhật tiến độ</button><button class="ud-btn primary" type="button" data-ud-close>Đóng</button></div>';
+ var __mk=window.TM&&window.TM.keys?window.TM.keys():[];
+ if(__mk.length){var cur=mo?mo.key:'cur';body.querySelector('.ud-grid').insertAdjacentHTML('beforebegin','<div class="ud-months" role="group" aria-label="Xem theo tháng"><button type="button" class="ud-mchip'+(cur==='cur'?' on':'')+'" data-ud-month="cur">Hiện tại</button>'+__mk.map(function(k){return '<button type="button" class="ud-mchip'+(cur===k?' on':'')+'" data-ud-month="'+k+'">Tháng '+(+k.slice(5))+'/'+k.slice(0,4)+'</button>'}).join('')+'</div>')}
  if(mo){var sm=body.querySelector('.ud-title small');if(sm)sm.textContent='Chỉ số các thủ tục hành chính · Tháng '+(+mo.key.slice(5))+'/'+mo.key.slice(0,4);body.querySelectorAll('[data-ud-edit]').forEach(function(el){el.removeAttribute('data-ud-edit');el.classList.remove('ud-edit');el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('title')});var ub=body.querySelector('[data-ud-table]');if(ub)ub.remove()}
  lastFocus=document.activeElement;overlay.classList.add('open');document.body.style.overflow='hidden';
  var c=overlay.querySelector('.ud-close');if(c)c.focus({preventScroll:true});overlay.querySelector('.ud-dialog').scrollTop=0;
@@ -5250,7 +5258,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  load();start();
 })();
 </script>
-<script src="top3-months.js?v=20261201l"></script>
+<script src="top3-months.js?v=20261201m"></script>
 
 <style id="dd-slim">.dd-tw table th[data-k="stt"],.dd-tw table td.stt{width:64px}.dd-tw table th[data-k="nop"],.dd-tw td.dd-paid{width:24%}.dd-tw table th[data-k="mrate"]{width:22%}.dd-tw table td,.dd-tw table th{font-size:13.5px}.dd-tw table td.nm,.dd-tw table th.nm{text-align:left}</style>
 <style id="pf-pro-style">
@@ -5690,7 +5698,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
 .app .content>.heading.hero .hm-tabs button{font-size:8.5px}
 }
 </style>
-<style id="ud-edit-css">.ud-card.ud-edit{cursor:pointer;transition:transform .15s,box-shadow .15s}.ud-card.ud-edit:hover,.ud-card.ud-edit:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,90,.22);outline:2px solid var(--a,#3b82f6)}</style><style id="ud-update-btn">.ud-foot .ud-btn[data-ud-table]{background:linear-gradient(135deg,#1d4ed8,#3b82f6)!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 4px 12px rgba(29,78,216,.28)}.ud-foot .ud-btn[data-ud-table]:hover{background:linear-gradient(135deg,#1e40af,#2563eb)!important;box-shadow:0 6px 16px rgba(29,78,216,.38)}</style>
+<style id="ud-edit-css">.ud-months{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px 2px}.ud-mchip{border:1px solid #c9d6ea;background:#fff;border-radius:999px;padding:5px 14px;font:700 12.5px inherit;cursor:pointer;color:#1d3557}.ud-mchip:hover{background:#eef3fb}.ud-mchip.on{background:#1b4fa8;color:#fff;border-color:#1b4fa8}.ud-mchip:disabled{opacity:.7;cursor:wait}.ud-card.ud-edit{cursor:pointer;transition:transform .15s,box-shadow .15s}.ud-card.ud-edit:hover,.ud-card.ud-edit:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,90,.22);outline:2px solid var(--a,#3b82f6)}</style><style id="ud-update-btn">.ud-foot .ud-btn[data-ud-table]{background:linear-gradient(135deg,#1d4ed8,#3b82f6)!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 4px 12px rgba(29,78,216,.28)}.ud-foot .ud-btn[data-ud-table]:hover{background:linear-gradient(135deg,#1e40af,#2563eb)!important;box-shadow:0 6px 16px rgba(29,78,216,.38)}</style>
 <style id="tp-flash-css">#tpBody tr.tp-flash td{animation:tpFlash 2.4s ease}@keyframes tpFlash{0%,60%{background:#fff3c4}100%{background:transparent}}</style>
 <style id="hero-align">
 /* Căn đều 3 khối đầu trang: cùng chiều cao, tiêu đề 'Đơn vị thấp nhất' 1 dòng */

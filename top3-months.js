@@ -142,4 +142,7 @@
     const b = e.target.closest('.tm-row'); if (!b) return;
     if (typeof root.openUnitDetail === 'function') { const k = b.dataset.k; root.openUnitDetail(b.dataset.unit, k ? cache.get(k) : undefined); }
   });
+  /* Cho cửa sổ chi tiết đơn vị chọn xem theo tháng */
+  const monthKeys = () => { const dm = root.DuesMonth, cur = dm && dm.currentKey ? dm.currentKey() : ''; return ((dm && dm.available ? dm.available() : []).filter(k => /^\d{4}-\d{2}$/.test(k) && k >= '2026-10' && k < cur)).sort().reverse(); };
+  root.TM = { keys: monthKeys, compute };
 })(window);
