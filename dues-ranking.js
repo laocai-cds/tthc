@@ -243,5 +243,5 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const rows = parse(await fetchTab(tabFor(k)));
     return rows ? new Map(rows.map(r => [norm(r.name), Math.round(r.rate * 100) / 100])) : null;
   }
-  root.DuesRanking = { open, refresh, rates };
+  root.DuesRanking = { open, refresh, rates, load };
 })(window);
