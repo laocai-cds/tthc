@@ -122,9 +122,11 @@
     await Promise.all([worker(), worker(), worker()]);
   }
 
-  /* Luôn mở: không thu gọn được */
-  box.classList.add('open'); tog.setAttribute('aria-expanded', 'true'); tog.disabled = true; tog.style.cursor = 'default';
-  const chev = box.querySelector('.tm-chev'); if (chev) chev.style.display = 'none';
+  /* Mặc định mở; bấm vào thanh tiêu đề để thu gọn / mở lại */
+  box.classList.add('open'); tog.setAttribute('aria-expanded', 'true');
+  tog.addEventListener('click', () => {
+    const o = box.classList.toggle('open'); tog.setAttribute('aria-expanded', String(o));
+  });
   const start = () => run();
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
   body.addEventListener('click', e => {
