@@ -18,7 +18,7 @@
 
   const css = doc.createElement('style');
   css.textContent = '.tm-top3{margin:0 0 14px;padding:0;overflow:hidden}' +
-    '.tm-top3 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 18px;border:0;background:linear-gradient(135deg,#7a0d14,#b3202a);color:#fff;font:800 var(--tm-fs,13px)/1.2 inherit;letter-spacing:.04em;cursor:pointer;text-align:left}' +
+    '.tm-top3 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 16px;border:0;background:linear-gradient(135deg,#7a0d14,#b3202a);color:#fff;font-family:inherit;font-weight:800!important;font-size:calc(var(--tm-fs,13px)*.95)!important;line-height:1.2;letter-spacing:.03em;cursor:pointer;text-align:left}' +
     '.tm-top3 .tm-toggle small{font-weight:600;opacity:.85;letter-spacing:0;margin-left:8px}' +
     '.tm-top3 .tm-chev{transition:transform .2s;font-size:18px}.tm-top3.open .tm-chev{transform:rotate(180deg)}' +
     '.tm-top3 .tm-body{display:none;padding:14px 16px 16px}.tm-top3.open .tm-body{display:block}' +
