@@ -102,12 +102,17 @@
     return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + '</div>';
   }
 
-  let started = false;
+  let started = false, tries = 0;
   async function run() {
-    if (started) return; started = true;
+    if (started) return;
     const dm = root.DuesMonth, cur = dm && dm.currentKey ? dm.currentKey() : '';
     const keys = ((dm && dm.available ? dm.available() : []).filter(k => /^\d{4}-\d{2}$/.test(k) && k >= '2026-10' && k < cur)).sort().reverse();
-    if (!keys.length) { body.innerHTML = '<div class="tm-msg">Chưa có tháng nào đã chốt số liệu.</div>'; return; }
+    if (!keys.length) {   // danh sách tháng nạp muộn (bất đồng bộ): chờ và thử lại
+      if (++tries <= 20) { body.innerHTML = '<div class="tm-msg">Đang tải danh sách tháng…</div>'; setTimeout(run, 1500); }
+      else body.innerHTML = '<div class="tm-msg">Chưa có tháng nào đã chốt số liệu.</div>';
+      return;
+    }
+    started = true;
     body.innerHTML = '<div class="tm-grid" id="tmGrid"></div>';
     const grid = body.querySelector('#tmGrid');
     grid.innerHTML = keys.map(k => '<div class="tm-card" data-k="' + k + '"><h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3><div class="tm-msg">Đang tải…</div></div>').join('');
@@ -127,6 +132,7 @@
   tog.addEventListener('click', () => {
     const o = box.classList.toggle('open'); tog.setAttribute('aria-expanded', String(o));
   });
+  root.addEventListener('dues-month-change', () => { if (!started) { tries = 0; run(); } });
   const start = () => run();
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
   body.addEventListener('click', e => {
