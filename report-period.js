@@ -556,6 +556,23 @@
     } catch (e) { console.error(e); win.alert('Không tạo được PDF: ' + ((e && e.message) || e)); }
     finally { btn.disabled = false; btn.textContent = label; }
   }
+  const HELP_HTML = '<h3>Hướng dẫn lập báo cáo</h3><ol>' +
+    '<li><b>Chọn kỳ báo cáo:</b> “Lũy kế đến nay”, “Theo tháng”, “Theo quý” hoặc “Theo năm”, rồi chọn tháng/quý và năm. Báo cáo tự lập lại ngay khi đổi lựa chọn.</li>' +
+    '<li><b>Báo cáo toàn tỉnh hoặc một đơn vị:</b> để “Toàn tỉnh (tất cả đơn vị)” cho báo cáo chung. Muốn báo cáo riêng một đơn vị, gõ tên vào ô “Tìm đơn vị…” (không cần gõ dấu) rồi nhấn Enter, hoặc chọn trong danh sách.</li>' +
+    '<li><b>Bấm “Lập báo cáo”</b> để lập lại bằng số liệu mới nhất sau khi vừa đồng bộ dữ liệu.</li>' +
+    '<li><b>Xuất báo cáo đang xem:</b> “In / Lưu PDF”, “Word” hoặc “Excel” ở hàng “Xuất báo cáo này”. Khi in PDF: chọn khổ A4 và tắt mục “Đầu trang và chân trang” để không in ngày giờ, đường dẫn trình duyệt.</li>' +
+    '<li><b>Xuất cho tất cả đơn vị:</b> bấm nút vàng, chọn PDF gộp một file, PDF từng đơn vị (.zip) hoặc Word từng đơn vị (.zip). Việc này mất vài phút, đừng đóng cửa sổ khi đang tạo.</li></ol>' +
+    '<p class="hn">Lưu ý: báo cáo theo tháng lấy số liệu hồ sơ của chính tháng đó; ghi chú “Xuất báo cáo lúc” là thời điểm bạn mở báo cáo.</p>';
+  const HELP_CSS = '.hbk{display:none;position:fixed;inset:0;z-index:50;background:rgba(15,25,40,.55);align-items:center;justify-content:center;padding:16px}.hbk.open{display:flex}.hbx{max-width:620px;max-height:86vh;overflow:auto;background:#fff;color:#1f2f45;border-radius:14px;padding:20px 26px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:14px/1.55 "Segoe UI",Arial,sans-serif}.hbx h3{margin:0 0 8px;font-size:17px;color:#8f0b12}.hbx ol{margin:0;padding-left:20px}.hbx li{margin:0 0 8px}.hbx .hn{margin:10px 0 0;font-size:12.5px;color:#5b6b80}.hbx button{margin-top:14px;height:34px;padding:0 18px;border:0;border-radius:9px;background:#8f0b12;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}@media print{.hbk{display:none!important}}';
+  function addHelp(win) {
+    const d = win.document, row = d.querySelector('.bar .xr'); if (!row || d.getElementById('rptHelpBtn')) return;
+    const st = d.createElement('style'); st.textContent = HELP_CSS; d.head.appendChild(st);
+    const bk = d.createElement('div'); bk.className = 'hbk'; bk.innerHTML = '<div class="hbx">' + HELP_HTML + '<button type="button">Đã hiểu</button></div>';
+    d.body.appendChild(bk);
+    const b = d.createElement('button'); b.type = 'button'; b.id = 'rptHelpBtn'; b.textContent = '❓ Hướng dẫn'; b.style.cssText = 'background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);margin-left:auto';
+    b.onclick = () => bk.classList.add('open'); bk.onclick = e => { if (e.target === bk || e.target.tagName === 'BUTTON') bk.classList.remove('open'); };
+    row.appendChild(b);
+  }
   function addZipBtn(win, m) {
     const d = win.document, row = d.querySelector('.bar .xr'); if (!row || d.getElementById('rptBulkBtn')) return;
     const n = m.ranking.length, mk = (id, txt, tip, fn) => { const x = d.createElement('button'); x.type = 'button'; x.id = id; x.textContent = txt; x.title = tip; x.onclick = () => { box.classList.remove('open'); fn(x); }; return x; };
@@ -623,7 +640,7 @@
         dd.getElementById('rptPrint').onclick = () => { const e = dd.getElementById('rptStamp'); if (e) e.textContent = nowStamp(); win.print(); };
         dd.getElementById('rptXlsx').onclick = () => { try { unitXlsx(m, up.c, win); } catch (e) { console.error(e); win.alert('Không xuất được Excel: ' + ((e && e.message) || e)); } };
         dd.getElementById('rptDocx').onclick = () => { try { unitWord(m, up.c, win); } catch (e) { console.error(e); win.alert('Không xuất được Word: ' + ((e && e.message) || e)); } };
-        addZipBtn(win, m); bindPicker(win, per, unit); return;
+        addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit); return;
       }
     }
     write(root.rptHTML(m));
@@ -631,7 +648,7 @@
     d.getElementById('rptPrint').onclick = () => win.print();
     d.getElementById('rptXlsx').onclick = () => { try { root.exportReportXlsx(m, win); } catch (e) { console.error(e); win.alert('Không xuất được Excel: ' + ((e && e.message) || e)); } };
     d.getElementById('rptDocx').onclick = () => { try { root.exportReportDocx(m, win); } catch (e) { console.error(e); win.alert('Không xuất được Word: ' + ((e && e.message) || e)); } };
-    addZipBtn(win, m); bindPicker(win, per, unit);
+    addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit);
   }
   async function buildReport() {
     const win = window.open('', '_blank'); if (!win) { alert('Trình duyệt đang chặn cửa sổ báo cáo. Hãy cho phép cửa sổ bật lên rồi thử lại.'); return; }
