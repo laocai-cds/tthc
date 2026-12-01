@@ -1798,7 +1798,7 @@ function card(p,i,u){
   m=udMini('Hồ sơ đã tiếp nhận','Tiếp nhận',u.received,u.total)+udMini('Hồ sơ đã xử lý','Đã xử lý',u.done,u.need)+udMini('Hồ sơ đã hoàn thành','Hoàn thành',u.done,Math.max(u.total,u.need,1));
  }
  var note=p.kind==='fee'&&u.note?'<div class="ud-note">'+esc(u.note)+'</div>':'';
- return '<article class="ud-card" style="--a:'+a+';--a2:'+a2+'">'+head+pill(st[1],esc(st[0]))+'</div><div class="ud-viz"><div class="ud-big">'+udRing(pr,108,11)+'<div class="ud-big-in"><strong>'+pct(pr)+'</strong><span>Tiến độ</span></div></div><div class="ud-mrs" style="--n:'+(p.kind==='fee'?2:3)+'">'+m+'</div></div><div class="ud-facts">'+f+'</div>'+note+'</article>';
+ return '<article class="ud-card ud-edit" role="button" tabindex="0" title="Bấm để cập nhật tiến độ" data-ud-edit="'+esc(p.id)+'" data-ud-uid="'+esc(String(u.id))+'" style="--a:'+a+';--a2:'+a2+'">'+head+pill(st[1],esc(st[0]))+'</div><div class="ud-viz"><div class="ud-big">'+udRing(pr,108,11)+'<div class="ud-big-in"><strong>'+pct(pr)+'</strong><span>Tiến độ</span></div></div><div class="ud-mrs" style="--n:'+(p.kind==='fee'?2:3)+'">'+m+'</div></div><div class="ud-facts">'+f+'</div>'+note+'</article>';
 }
 function build(){
  if(overlay)return;
@@ -1806,8 +1806,11 @@ function build(){
  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','udTitle');
  overlay.innerHTML='<section class="ud-dialog"><button class="ud-close" type="button" aria-label="Đóng">×</button><div class="ud-body"></div></section>';
  body=overlay.querySelector('.ud-body');document.body.appendChild(overlay);
+ overlay.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('[data-ud-edit]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
  overlay.addEventListener('click',function(e){
   if(e.target===overlay||e.target.closest('.ud-close')||e.target.closest('[data-ud-close]'))return close();
+  var ed=e.target.closest('[data-ud-edit]');
+  if(ed&&typeof openEditor==='function'){var pid=ed.dataset.udEdit,uid=ed.dataset.udUid,pp=procedure(pid),uu=pp&&pp.units.find(function(x){return String(x.id)===uid});if(uu){close();openEditor(pid,uu.id);return}}
   var go=e.target.closest('[data-ud-table]');
   if(go){var name=go.dataset.udTable;close();
    if(window.openProgressTable){window.openProgressTable();setTimeout(function(){var q=document.getElementById('tpQ');if(!q)return;q.value=name;q.dispatchEvent(new Event('input',{bubbles:true}));var tr=document.querySelector('#tpBody tr[data-u="'+(window.CSS&&CSS.escape?CSS.escape(name):name)+'"]');if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('tp-flash');setTimeout(function(){tr.classList.remove('tp-flash')},2400)}},80)}
@@ -5680,7 +5683,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
 .app .content>.heading.hero .hm-tabs button{font-size:8.5px}
 }
 </style>
-<style id="ud-update-btn">.ud-foot .ud-btn[data-ud-table]{background:linear-gradient(135deg,#1d4ed8,#3b82f6)!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 4px 12px rgba(29,78,216,.28)}.ud-foot .ud-btn[data-ud-table]:hover{background:linear-gradient(135deg,#1e40af,#2563eb)!important;box-shadow:0 6px 16px rgba(29,78,216,.38)}</style>
+<style id="ud-edit-css">.ud-card.ud-edit{cursor:pointer;transition:transform .15s,box-shadow .15s}.ud-card.ud-edit:hover,.ud-card.ud-edit:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,90,.22);outline:2px solid var(--a,#3b82f6)}</style><style id="ud-update-btn">.ud-foot .ud-btn[data-ud-table]{background:linear-gradient(135deg,#1d4ed8,#3b82f6)!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 4px 12px rgba(29,78,216,.28)}.ud-foot .ud-btn[data-ud-table]:hover{background:linear-gradient(135deg,#1e40af,#2563eb)!important;box-shadow:0 6px 16px rgba(29,78,216,.38)}</style>
 <style id="tp-flash-css">#tpBody tr.tp-flash td{animation:tpFlash 2.4s ease}@keyframes tpFlash{0%,60%{background:#fff3c4}100%{background:transparent}}</style>
 <style id="hero-align">
 /* Căn đều 3 khối đầu trang: cùng chiều cao, tiêu đề 'Đơn vị thấp nhất' 1 dòng */
