@@ -122,10 +122,11 @@
     await Promise.all([worker(), worker(), worker()]);
   }
 
-  tog.addEventListener('click', () => {
-    const o = box.classList.toggle('open'); tog.setAttribute('aria-expanded', String(o));
-    if (o) run();
-  });
+  /* Luôn mở: không thu gọn được */
+  box.classList.add('open'); tog.setAttribute('aria-expanded', 'true'); tog.disabled = true; tog.style.cursor = 'default';
+  const chev = box.querySelector('.tm-chev'); if (chev) chev.style.display = 'none';
+  const start = () => run();
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
   body.addEventListener('click', e => {
     const b = e.target.closest('.tm-row'); if (!b) return;
     if (typeof root.openUnitDetail === 'function') { const k = b.dataset.k; root.openUnitDetail(b.dataset.unit, k ? cache.get(k) : undefined); }
