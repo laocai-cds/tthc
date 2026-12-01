@@ -1809,21 +1809,25 @@ function build(){
  overlay.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('[data-ud-edit]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
  overlay.addEventListener('click',function(e){
   if(e.target===overlay||e.target.closest('.ud-close')||e.target.closest('[data-ud-close]'))return close();
-  var mb=e.target.closest('[data-ud-month]');
-  if(mb){var k=mb.dataset.udMonth,nm=String((overlay.querySelector('#udTitle')||{}).textContent||'').trim(),sel=udSel.slice(),ix=sel.indexOf(k);
-   if(ix>=0){if(sel.length===1)return;sel.splice(ix,1)}else sel.push(k);
+  var mt=e.target.closest('[data-ud-mtoggle]');
+  if(mt){var pop=mt.parentNode.querySelector('.ud-mpop'),o=pop.hidden;pop.hidden=!o;mt.setAttribute('aria-expanded',String(o));return}
+  var mc=e.target.closest('[data-ud-mclear]');
+  if(mc){mc.closest('.ud-mpop').querySelectorAll('input[data-ud-mchk]').forEach(function(i){i.checked=i.dataset.udMchk==='cur'});return}
+  var mb=e.target.closest('[data-ud-mapply]');
+  if(mb){var nm=String((overlay.querySelector('#udTitle')||{}).textContent||'').trim(),sel=[].slice.call(mb.closest('.ud-mpop').querySelectorAll('input[data-ud-mchk]:checked')).map(function(i){return i.dataset.udMchk});
+   if(!sel.length){mb.textContent='Chọn ít nhất 1 tháng';setTimeout(function(){mb.textContent='Áp dụng'},1500);return}
    sel.sort(function(a,b){return a==='cur'?-1:b==='cur'?1:(a<b?1:-1)});
-   var old=mb.innerHTML;mb.disabled=true;mb.querySelector('.ud-bx').textContent='⏳';
-   var lab=function(k){return k==='cur'?'Hiện tại':'Tháng '+(+k.slice(5))+'/'+k.slice(0,4)};
+   mb.disabled=true;mb.textContent='Đang tải…';
    Promise.all(sel.map(function(x){return x==='cur'?Promise.resolve(null):window.TM.compute(x)})).then(function(ms){
      var bad=sel.some(function(x,i){return x!=='cur'&&!(ms[i]&&ms[i].rows)});
-     if(bad){mb.innerHTML='Chưa có số liệu';setTimeout(function(){mb.innerHTML=old;mb.disabled=false},1800);return}
+     if(bad){mb.textContent='Có tháng chưa có số liệu';setTimeout(function(){mb.textContent='Áp dụng';mb.disabled=false},1800);return}
      udSel=sel;keepSel=true;
      if(sel.length===1){if(sel[0]==='cur')open(nm);else open(nm,ms[0])}
-     else openCompare(nm,sel.map(function(x,i){return{label:lab(x),mo:ms[i]}}));
+     else openCompare(nm,sel.map(function(x,i){return{label:monLab(x),mo:ms[i]}}));
      keepSel=false;
-   }).catch(function(){mb.innerHTML=old;mb.disabled=false});
+   }).catch(function(){mb.textContent='Áp dụng';mb.disabled=false});
    return}
+  if(!e.target.closest('.ud-mdd')){var op=overlay.querySelector('.ud-mpop:not([hidden])');if(op){op.hidden=true;var tg=overlay.querySelector('[data-ud-mtoggle]');if(tg)tg.setAttribute('aria-expanded','false')}}
   var ed=e.target.closest('[data-ud-edit]');
   if(ed&&typeof openEditor==='function'){var pid=ed.dataset.udEdit,uid=ed.dataset.udUid,pp=procedure(pid),uu=pp&&pp.units.find(function(x){return String(x.id)===uid});if(uu){close();openEditor(pid,uu.id);return}}
   var go=e.target.closest('[data-ud-table]');
@@ -1834,7 +1838,9 @@ function build(){
 }
 var udSel=['cur'],keepSel=false;
 function monthKeysUD(){return window.TM&&window.TM.keys?window.TM.keys():[]}
-function chipsHTML(){var mk=monthKeysUD();if(!mk.length)return '';var all=['cur'].concat(mk);return '<div class="ud-months" role="group" aria-label="Chọn tháng để xem (chọn nhiều tháng để so sánh)">'+all.map(function(k){var on=udSel.indexOf(k)>=0;return '<button type="button" class="ud-mchip'+(on?' on':'')+'" aria-pressed="'+on+'" data-ud-month="'+k+'"><span class="ud-bx">'+(on?'☑':'☐')+'</span> '+(k==='cur'?'Hiện tại':'Tháng '+(+k.slice(5))+'/'+k.slice(0,4))+'</button>'}).join('')+'<span class="ud-mhint">Chọn từ 2 tháng trở lên để so sánh</span></div>'}
+function monLab(k){return k==='cur'?'Hiện tại':'Tháng '+(+k.slice(5))+'/'+k.slice(0,4)}
+function selSummary(sel){return sel.length===1?monLab(sel[0]):sel.length+' tháng đã chọn'}
+function chipsHTML(){var mk=monthKeysUD();if(!mk.length)return '';var all=['cur'].concat(mk);return '<div class="ud-months" role="group" aria-label="Chọn tháng"><span class="ud-mlbl">Xem theo tháng:</span><div class="ud-mdd"><button type="button" class="ud-msel" data-ud-mtoggle aria-haspopup="true" aria-expanded="false"><span class="ud-msum">'+selSummary(udSel)+'</span><span class="ud-car">▾</span></button><div class="ud-mpop" hidden><div class="ud-mlist">'+all.map(function(k){return '<label class="ud-mrow"><input type="checkbox" data-ud-mchk="'+k+'"'+(udSel.indexOf(k)>=0?' checked':'')+'><span>'+monLab(k)+'</span></label>'}).join('')+'</div><div class="ud-mfoot"><button type="button" class="ud-mclr" data-ud-mclear>Bỏ chọn</button><button type="button" class="ud-mok" data-ud-mapply>Áp dụng</button></div></div></div><span class="ud-mhint">Chọn từ 2 tháng để so sánh</span></div>'}
 function colData(name,mo){var sv=window.__m03cur;if(mo)window.__m03cur=null;try{var rows=mo?mo.rows:getOverallRankingRows(),idx=rows.findIndex(function(r){return r.unit===name});var vs=data.procedures.map(function(p){var u=p.units.find(function(u){return String(u.unit||'').trim()===name});var ov=u&&mo&&mo.ov[p.id]&&mo.ov[p.id].get(name);var uu=ov?Object.assign({},u,ov):(u&&mo&&mo.skip&&mo.skip[p.id]?null:u);return uu?progressM(p,uu):null});return{rank:idx>=0?idx+1:null,total:rows.length,avg:idx>=0?rows[idx].average:0,vs:vs}}finally{window.__m03cur=sv}}
 function openCompare(name,cols){
  build();var cd=cols.map(function(c){return colData(name,c.mo)});
@@ -5287,7 +5293,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  load();start();
 })();
 </script>
-<script src="top3-months.js?v=20261201n"></script>
+<script src="top3-months.js?v=20261201o"></script>
 
 <style id="dd-slim">.dd-tw table th[data-k="stt"],.dd-tw table td.stt{width:64px}.dd-tw table th[data-k="nop"],.dd-tw td.dd-paid{width:24%}.dd-tw table th[data-k="mrate"]{width:22%}.dd-tw table td,.dd-tw table th{font-size:13.5px}.dd-tw table td.nm,.dd-tw table th.nm{text-align:left}</style>
 <style id="pf-pro-style">
@@ -5727,7 +5733,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
 .app .content>.heading.hero .hm-tabs button{font-size:8.5px}
 }
 </style>
-<style id="ud-edit-css">.ud-months{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px 2px}.ud-mchip{border:1px solid #c9d6ea;background:#fff;border-radius:999px;padding:5px 14px;font:700 12.5px inherit;cursor:pointer;color:#1d3557}.ud-mchip:hover{background:#eef3fb}.ud-mchip.on{background:#1b4fa8;color:#fff;border-color:#1b4fa8}.ud-mchip:disabled{opacity:.7;cursor:wait}.ud-bx{font-size:14px;margin-right:2px}.ud-mhint{align-self:center;font-size:11.5px;color:#6a7a92;margin-left:4px}.ud-cmp-wrap{overflow:auto;padding:8px 4px 4px}.ud-cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13.5px}.ud-cmp th{text-align:left;padding:8px 12px;color:#1d3557;font-weight:700;white-space:nowrap}.ud-cmp thead th{text-align:center;background:#1b3a6b;color:#fff;border-radius:8px}.ud-cmp thead th:first-child{text-align:left}.ud-cmp .ud-cv{text-align:center;padding:8px 12px;border-radius:8px;font-variant-numeric:tabular-nums}.ud-cmp-total th{font-size:14px}.ud-cmp-total .ud-cv{font-size:14px}.ud-card.ud-edit{cursor:pointer;transition:transform .15s,box-shadow .15s}.ud-card.ud-edit:hover,.ud-card.ud-edit:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,90,.22);outline:2px solid var(--a,#3b82f6)}</style><style id="ud-update-btn">.ud-foot .ud-btn[data-ud-table]{background:linear-gradient(135deg,#1d4ed8,#3b82f6)!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 4px 12px rgba(29,78,216,.28)}.ud-foot .ud-btn[data-ud-table]:hover{background:linear-gradient(135deg,#1e40af,#2563eb)!important;box-shadow:0 6px 16px rgba(29,78,216,.38)}</style>
+<style id="ud-edit-css">.ud-months{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 4px 4px}.ud-mlbl{font-weight:700;font-size:13px;color:#1d3557}.ud-mdd{position:relative}.ud-msel{display:flex;align-items:center;gap:10px;border:1px solid #b9c8e0;background:#fff;border-radius:10px;padding:7px 14px;font:700 13px inherit;color:#1d3557;cursor:pointer;min-width:190px;justify-content:space-between}.ud-msel:hover{background:#eef3fb}.ud-mpop{position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:260px;background:#fff;border:1px solid #c9d6ea;border-radius:12px;box-shadow:0 14px 40px #13243c40;overflow:hidden}.ud-mpop[hidden]{display:none}.ud-mlist{max-height:230px;overflow:auto;padding:6px}.ud-mrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;color:#182b44}.ud-mrow:hover{background:#eef3fb}.ud-mrow input{width:16px;height:16px;accent-color:#1b4fa8}.ud-mfoot{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid #e2e9f4;background:#f7f9fd}.ud-mfoot button{border:0;border-radius:8px;padding:7px 14px;font:700 12.5px inherit;cursor:pointer}.ud-mclr{background:#e8edf5;color:#2a3d5c}.ud-mok{background:#1b4fa8;color:#fff}.ud-mok:disabled{opacity:.7;cursor:wait}.ud-bx{font-size:14px;margin-right:2px}.ud-mhint{align-self:center;font-size:11.5px;color:#6a7a92;margin-left:4px}.ud-cmp-wrap{overflow:auto;padding:8px 4px 4px}.ud-cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13.5px}.ud-cmp th{text-align:left;padding:8px 12px;color:#1d3557;font-weight:700;white-space:nowrap}.ud-cmp thead th{text-align:center;background:#1b3a6b;color:#fff;border-radius:8px}.ud-cmp thead th:first-child{text-align:left}.ud-cmp .ud-cv{text-align:center;padding:8px 12px;border-radius:8px;font-variant-numeric:tabular-nums}.ud-cmp-total th{font-size:14px}.ud-cmp-total .ud-cv{font-size:14px}.ud-card.ud-edit{cursor:pointer;transition:transform .15s,box-shadow .15s}.ud-card.ud-edit:hover,.ud-card.ud-edit:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,90,.22);outline:2px solid var(--a,#3b82f6)}</style><style id="ud-update-btn">.ud-foot .ud-btn[data-ud-table]{background:linear-gradient(135deg,#1d4ed8,#3b82f6)!important;color:#fff!important;border-color:#1d4ed8!important;box-shadow:0 4px 12px rgba(29,78,216,.28)}.ud-foot .ud-btn[data-ud-table]:hover{background:linear-gradient(135deg,#1e40af,#2563eb)!important;box-shadow:0 6px 16px rgba(29,78,216,.38)}</style>
 <style id="tp-flash-css">#tpBody tr.tp-flash td{animation:tpFlash 2.4s ease}@keyframes tpFlash{0%,60%{background:#fff3c4}100%{background:transparent}}</style>
 <style id="hero-align">
 /* Căn đều 3 khối đầu trang: cùng chiều cao, tiêu đề 'Đơn vị thấp nhất' 1 dòng */
