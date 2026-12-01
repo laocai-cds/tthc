@@ -34,7 +34,7 @@
   const box = doc.createElement('section');
   box.className = 'panel tm-top3'; box.id = 'tmTop3';
   box.setAttribute('aria-label', 'Đơn vị tiêu biểu các tháng');
-  box.innerHTML = '<button type="button" class="tm-toggle" aria-expanded="false" aria-controls="tmBody"><span>🏆 ĐƠN VỊ TIÊU BIỂU CÁC THÁNG<small>Top 03 từng tháng đã qua</small></span><span class="tm-chev" aria-hidden="true">⌄</span></button><div class="tm-body" id="tmBody"><div class="tm-msg">Bấm để xem.</div></div>';
+  box.innerHTML = '<button type="button" class="tm-toggle" aria-expanded="false" aria-controls="tmBody"><span>🏆 ĐƠN VỊ TIÊU BIỂU CÁC THÁNG</span><span class="tm-chev" aria-hidden="true">⌄</span></button><div class="tm-body" id="tmBody"><div class="tm-msg">Bấm để xem.</div></div>';
   const board = doc.querySelector('.mkb'), hero = doc.querySelector('.content > .heading.hero');
   if (board) board.parentNode.insertBefore(box, board);
   else if (hero) hero.insertAdjacentElement('afterend', box);
