@@ -75,21 +75,23 @@
     ]);
     let out = null;
     if (rates || m03) {
-      const rows = new Map();
+      const rows = new Map(), ov = {}, skip = {};
       data.procedures.forEach(p => {
+        skip[p.id] = p.kind === 'fee' ? !rates : !m03;
         const um = p.kind === 'case' ? m03 && m03[p.id] : null;
         p.units.forEach(u => {
           const unit = String(u.unit || '').trim(); if (!unit) return;
-          let v = null;
-          if (p.kind === 'fee') { if (rates) { const rt = rates.get(NF(unit)); v = progress(p, Object.assign({}, u, { collected: (rt == null ? 0 : rt) + '%' })); } }
-          else if (m03) { const a = (um && um.get(NF(unit))) || [0, 0, 0], rc = a[0] + a[1] + a[2]; v = progress(p, Object.assign({}, u, { received: rc, processed: a[2], need: rc - a[1], done: a[2] })); }
+          let v = null, f = null;
+          if (p.kind === 'fee') { if (rates) { const rt = rates.get(NF(unit)); f = { collected: (rt == null ? 0 : rt) + '%' }; v = progress(p, Object.assign({}, u, f)); } }
+          else if (m03) { const a = (um && um.get(NF(unit))) || [0, 0, 0], rc = a[0] + a[1] + a[2]; f = { received: rc, total: rc, processed: a[2], need: rc - a[1], done: a[2] }; v = progress(p, Object.assign({}, u, f)); }
           if (v == null) return;
+          (ov[p.id] || (ov[p.id] = new Map())).set(unit, f);
           const r = rows.get(unit) || { unit, sum: 0, n: 0 }; r.sum += v; r.n++; rows.set(unit, r);
         });
       });
       const list = [...rows.values()].map(r => ({ unit: r.unit, avg: r.n ? r.sum / r.n : 0 })).filter(r => r.avg > 0)
         .sort((a, b) => b.avg - a.avg || a.unit.localeCompare(b.unit, 'vi'));
-      out = { top: list.slice(0, 3), partial: !(rates && m03), note: !m03 ? 'Chỉ tính theo thu nộp đảng phí (chưa có số liệu 03 thủ tục của tháng này).' : !rates ? 'Chỉ tính theo 03 thủ tục (chưa có số liệu đảng phí của tháng này).' : '' };
+      out = { key: k, rows: list.map(r => ({ unit: r.unit, average: r.avg })), ov, skip, top: list.slice(0, 3), partial: !(rates && m03), note: !m03 ? 'Chỉ tính theo thu nộp đảng phí (chưa có số liệu 03 thủ tục của tháng này).' : !rates ? 'Chỉ tính theo 03 thủ tục (chưa có số liệu đảng phí của tháng này).' : '' };
     }
     cache.set(k, out); return out;
   }
@@ -97,7 +99,7 @@
   function cardHTML(k, r) {
     const t = '<h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3>';
     if (!r || !r.top.length) return '<div class="tm-card">' + t + '<div class="tm-msg">Chưa có số liệu.</div></div>';
-    return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + '</div>';
+    return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + '</div>';
   }
 
   let started = false;
@@ -126,6 +128,6 @@
   });
   body.addEventListener('click', e => {
     const b = e.target.closest('.tm-row'); if (!b) return;
-    if (typeof root.openUnitDetail === 'function') root.openUnitDetail(b.dataset.unit);
+    if (typeof root.openUnitDetail === 'function') { const k = b.dataset.k; root.openUnitDetail(b.dataset.unit, k ? cache.get(k) : undefined); }
   });
 })(window);

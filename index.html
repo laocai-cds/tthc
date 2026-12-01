@@ -1817,12 +1817,16 @@ function build(){
    else{var input=document.getElementById('search');if(input)input.value=name;query=name;page=1;renderTable();var tp=document.querySelector('.table-panel');if(tp)tp.scrollIntoView({behavior:'smooth',block:'start'})}}
  });
 }
-function open(name){
+function open(name,mo){
  build();name=String(name||'').trim();if(!name)return;
- var rows=getOverallRankingRows(),idx=rows.findIndex(function(r){return r.unit===name}),avg=idx>=0?rows[idx].average:0,found=data.procedures.map(function(p){return p.units.find(function(u){return String(u.unit||'').trim()===name})});
+ var __sv=window.__m03cur;if(mo)window.__m03cur=null;try{openInner(name,mo)}finally{window.__m03cur=__sv}
+}
+function openInner(name,mo){
+ var rows=mo?mo.rows:getOverallRankingRows(),idx=rows.findIndex(function(r){return r.unit===name}),avg=idx>=0?rows[idx].average:0,found=data.procedures.map(function(p){var u=p.units.find(function(u){return String(u.unit||'').trim()===name});var ov=u&&mo&&mo.ov[p.id]&&mo.ov[p.id].get(name);return ov?Object.assign({},u,ov):(u&&mo&&mo.skip&&mo.skip[p.id]?null:u)});
  var done=0,run=0,none=0;data.procedures.forEach(function(p,i){var u=found[i];if(!u)return;var v=progressM(p,u);if(v>=.999)done++;else if(v>0)run++;else none++});
  var rank=idx+1,cls=rank===1?'gold':rank===2?'silver':rank===3?'bronze':'';
  body.innerHTML='<div class="ud-hero"><span class="ud-medal '+cls+'">'+(idx>=0?String(rank).padStart(2,'0'):'—')+'</span><div class="ud-title"><small>Chỉ số các thủ tục hành chính</small><h2 id="udTitle">'+esc(name)+'</h2><div class="ud-chips"><span class="ud-chip">Hạng <b>'+(idx>=0?rank:'—')+'</b> / '+fmt(rows.length)+' đơn vị</span><span class="ud-chip"><b>'+done+'</b> hoàn thành</span><span class="ud-chip"><b>'+run+'</b> đang triển khai</span><span class="ud-chip"><b>'+none+'</b> chưa triển khai</span></div></div><div class="ud-total ud-total-ring" style="--a:#f2ca63;--a2:#ffb347"><div class="ud-tr">'+udRing(avg,92,9)+'<div class="ud-tr-in"><strong>'+pct(avg)+'</strong></div></div><span>Tiến độ tổng</span></div></div><div class="ud-grid">'+data.procedures.map(function(p,i){return card(p,i,found[i])}).join('')+'</div><div class="ud-foot"><button class="ud-btn" type="button" data-ud-table="'+esc(name)+'">Cập nhật tiến độ</button><button class="ud-btn primary" type="button" data-ud-close>Đóng</button></div>';
+ if(mo){var sm=body.querySelector('.ud-title small');if(sm)sm.textContent='Chỉ số các thủ tục hành chính · Tháng '+(+mo.key.slice(5))+'/'+mo.key.slice(0,4);body.querySelectorAll('[data-ud-edit]').forEach(function(el){el.removeAttribute('data-ud-edit');el.classList.remove('ud-edit');el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('title')});var ub=body.querySelector('[data-ud-table]');if(ub)ub.remove()}
  lastFocus=document.activeElement;overlay.classList.add('open');document.body.style.overflow='hidden';
  var c=overlay.querySelector('.ud-close');if(c)c.focus({preventScroll:true});overlay.querySelector('.ud-dialog').scrollTop=0;
 }
@@ -5244,7 +5248,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  load();start();
 })();
 </script>
-<script src="top3-months.js?v=20261201c"></script>
+<script src="top3-months.js?v=20261201d"></script>
 
 <style id="dd-slim">.dd-tw table th[data-k="stt"],.dd-tw table td.stt{width:64px}.dd-tw table th[data-k="nop"],.dd-tw td.dd-paid{width:24%}.dd-tw table th[data-k="mrate"]{width:22%}.dd-tw table td,.dd-tw table th{font-size:13.5px}.dd-tw table td.nm,.dd-tw table th.nm{text-align:left}</style>
 <style id="pf-pro-style">
