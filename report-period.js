@@ -557,16 +557,20 @@
     finally { btn.disabled = false; btn.textContent = label; }
   }
   function addZipBtn(win, m) {
-    const d = win.document, bar = d.querySelector('.bar'); if (!bar || d.getElementById('rptZipAll')) return;
-    const b = d.createElement('button'); b.type = 'button'; b.id = 'rptZipAll'; b.textContent = '⬇ Tải tất cả đơn vị (.zip)';
-    b.title = 'Tải báo cáo Word của toàn bộ ' + m.ranking.length + ' đơn vị trong tỉnh, gộp trong một file nén'; b.style.cssText = 'background:#7b3fb0;color:#fff';
-    bar.insertBefore(b, bar.querySelector('.tip')); b.onclick = () => allUnitsZip(m, win, b);
-    const p = d.createElement('button'); p.type = 'button'; p.id = 'rptPdfAll'; p.textContent = '🖨 PDF tất cả đơn vị';
-    p.title = 'Gộp báo cáo của toàn bộ ' + m.ranking.length + ' đơn vị thành một file PDF (mỗi đơn vị một trang mới)'; p.style.cssText = 'background:#b3261e;color:#fff';
-    bar.insertBefore(p, bar.querySelector('.tip')); p.onclick = () => allUnitsPdf(m, win, p);
-    const q = d.createElement('button'); q.type = 'button'; q.id = 'rptPdfZip'; q.textContent = '⬇ PDF từng đơn vị (.zip)';
-    q.title = 'Mỗi đơn vị một file PDF riêng, gộp trong một file nén; tên file theo tên đơn vị'; q.style.cssText = 'background:#c2410c;color:#fff';
-    bar.insertBefore(q, bar.querySelector('.tip')); q.onclick = () => allUnitsPdfZip(m, win, q);
+    const d = win.document, row = d.querySelector('.bar .xr'); if (!row || d.getElementById('rptBulkBtn')) return;
+    const n = m.ranking.length, mk = (id, txt, tip, fn) => { const x = d.createElement('button'); x.type = 'button'; x.id = id; x.textContent = txt; x.title = tip; x.onclick = () => { box.classList.remove('open'); fn(x); }; return x; };
+    const sep = d.createElement('span'); sep.className = 'xs';
+    const box = d.createElement('div'); box.className = 'xm';
+    const main = d.createElement('button'); main.type = 'button'; main.id = 'rptBulkBtn'; main.textContent = '📦 Xuất cho tất cả ' + n + ' đơn vị ▾'; main.title = 'Xuất báo cáo riêng của từng đơn vị trong tỉnh';
+    const menu = d.createElement('div'); menu.className = 'xmenu';
+    const h = d.createElement('div'); h.className = 'xh'; h.textContent = 'Chọn định dạng';
+    menu.appendChild(h);
+    menu.appendChild(mk('rptPdfAll', '🖨 PDF gộp một file (mỗi đơn vị một trang)', 'Gộp báo cáo của toàn bộ ' + n + ' đơn vị thành một file PDF, mỗi đơn vị một trang mới', x => allUnitsPdf(m, win, x)));
+    menu.appendChild(mk('rptPdfZip', '⬇ PDF từng đơn vị (.zip)', 'Mỗi đơn vị một file PDF riêng, gộp trong một file nén; tên file theo tên đơn vị', x => allUnitsPdfZip(m, win, x)));
+    menu.appendChild(mk('rptZipAll', '⬇ Word từng đơn vị (.zip)', 'Mỗi đơn vị một file Word riêng, gộp trong một file nén', x => allUnitsZip(m, win, x)));
+    main.onclick = e => { e.stopPropagation(); box.classList.toggle('open'); };
+    d.addEventListener('click', e => { if (!box.contains(e.target)) box.classList.remove('open'); });
+    box.appendChild(main); box.appendChild(menu); row.appendChild(sep); row.appendChild(box);
   }
   function unitXlsx(m, c, win) {
     const T = v => ({ v, s: 4 }), H = v => ({ v, s: 3 }), L = String.fromCharCode(64 + c.head.length);

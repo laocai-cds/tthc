@@ -812,8 +812,14 @@ body{margin:0;background:#e9edf3;color:#000;font:13pt/1.32 "Times New Roman",Tim
 .bar b{font-size:14px}.bar .sp{flex:1}.bar small{opacity:.85}
 .bar button{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border:0;border-radius:9px;font:700 12.5px "Segoe UI",Arial,sans-serif;cursor:pointer;transition:transform .15s,filter .15s,box-shadow .15s}
 .bar button:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 6px 16px rgba(0,0,0,.25)}
-.b-pdf{background:#fff;color:#8f0b12}.b-xls{background:#107c41;color:#fff}.b-doc{background:#185abd;color:#fff}
-.tip{width:100%;font-size:11px;opacity:.85}
+.b-pdf{background:#fff;color:#8f0b12}.bar .b-xls,.bar .b-doc{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.xr{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.xr .xl{font-size:12px;font-weight:700;opacity:.9;margin-right:2px}.xr .xs{width:1px;height:22px;background:rgba(255,255,255,.35);margin:0 6px}
+.xhelp{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);font-size:13px;cursor:help;outline:0}
+.xhelp .xtip{display:none;position:absolute;left:0;top:30px;width:290px;padding:9px 11px;border-radius:9px;background:#fff;color:#1f2f45;font-size:11.5px;line-height:1.45;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:9}
+.xhelp:hover .xtip,.xhelp:focus .xtip{display:block}
+.xm{position:relative}.xm>button{background:#ffd76a;color:#5a3a00}.xmenu{display:none;position:absolute;left:0;top:42px;min-width:290px;padding:6px;border-radius:11px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:9}.xm.open .xmenu{display:block}
+.bar .xmenu button{display:flex;width:100%;height:36px;background:transparent;color:#243247;border-radius:7px;justify-content:flex-start;font-weight:600}.bar .xmenu button:hover{background:#f1f4f9;transform:none;box-shadow:none;filter:none}
+.xmenu .xh{padding:5px 10px 3px;font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#98a3b4}
 .page{width:210mm;min-height:297mm;margin:18px auto;padding:20mm 20mm 20mm 30mm;background:#fff;box-shadow:0 8px 30px rgba(20,30,50,.15)}
 .page.land{width:297mm;min-height:210mm;padding:15mm}
 p{margin:0 0 3pt;line-height:1.32}
@@ -845,8 +851,7 @@ b.w{color:#8a3b12}b.g{color:#8a5a00}
 @media screen and (max-width:700px){body{font-size:12pt}.page,.page.land{margin:8px;padding:12px}.hd{grid-template-columns:1fr;gap:8pt}.hd .ln{width:60%}.gap{height:8pt}.t1{font-size:14pt}.i{text-indent:.6cm;text-align:left}.bar{padding:8px 12px}.bar button{height:34px;padding:0 12px}}
 </style></head><body>
 <div class="bar"><b>📄 Báo cáo tiến độ 04 thủ tục hành chính</b><span class="sp"></span>
-<button class="b-pdf" id="rptPrint" type="button">🖨 In / Lưu PDF</button><button class="b-xls" id="rptXlsx" type="button">⬇ Xuất Excel</button><button class="b-doc" id="rptDocx" type="button">⬇ Xuất Word</button>
-<div class="tip">Khi in/lưu PDF: chọn khổ A4 và tắt mục “Đầu trang và chân trang” (Headers and footers) để không in ngày giờ, đường dẫn trình duyệt.</div></div>
+<div class="xr"><span class="xl">Xuất báo cáo này:</span><button class="b-pdf" id="rptPrint" type="button">🖨 In / Lưu PDF</button><button class="b-doc" id="rptDocx" type="button">⬇ Word</button><button class="b-xls" id="rptXlsx" type="button">⬇ Excel</button><span class="xhelp" tabindex="0" aria-label="Hướng dẫn in PDF">ⓘ<span class="xtip">Khi in/lưu PDF: chọn khổ A4 và tắt mục “Đầu trang và chân trang” (Headers and footers) để không in ngày giờ, đường dẫn trình duyệt.</span></span></div></div>
 <section class="page">
 <div class="hd"><div><p class="b14">TỈNH ỦY LÀO CAI</p><p>HỆ THỐNG THEO DÕI TTHC</p><p>*</p></div><div><p class="b15">ĐẢNG CỘNG SẢN VIỆT NAM</p><div class="ln"></div><p><i>${esc(m.dateLine)}</i></p></div></div>
 <div class="gap"></div>
