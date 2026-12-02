@@ -62,6 +62,7 @@
     '#alertTonOv .at-cfg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;background:#fff4f2;border-bottom:1px solid #f1d3cf;font-size:12px;color:#7a1f1a}' +
     '#alertTonOv .at-cfg input{width:54px;padding:3px 5px;border:1px solid #e0b4af;border-radius:6px;font-weight:700;font-size:12px;font-family:inherit;text-align:center}' +
     '#alertTonOv .at-cfg button,#alertTonOv .at-zalo{padding:5px 12px;border:0;border-radius:8px;font-weight:800;font-size:12px;font-family:inherit;cursor:pointer;color:#fff;background:#0068ff}' +
+    '#alertTonOv #atReload{background:#169a4a}#alertTonOv #atReload:disabled{opacity:.7;cursor:default}' +
     '#alertTonOv .at-list{overflow:auto;padding:10px 14px;display:grid;gap:8px}' +
     '#alertTonOv .at-row{border:1px solid #f0c9c4;border-left:4px solid #d6281f;border-radius:10px;padding:8px 11px;background:#fff}' +
     '#alertTonOv .at-row b{display:block;font-size:13.5px;color:#8f0b12;margin-bottom:3px}' +
@@ -117,7 +118,7 @@
     ov.innerHTML = '<section class="pu-dlg"><button type="button" class="pu-x" aria-label="Đóng" data-at-close>×</button>' +
       '<header class="pu-head"><div class="pu-ttl"><small>Cần đôn đốc</small><h2 id="atTitle">Cảnh báo hồ sơ tồn</h2></div><div class="pu-avg"><b id="atNum">0</b><span>đơn vị</span></div></header>' +
       '<div class="at-cfg"><label>Từ chối từ <input id="atRate" type="number" min="1" max="100"> %</label><label>tối thiểu <input id="atMin" type="number" min="1"> hồ sơ</label>' +
-      '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" class="at-zalo" id="atZalo">Chép Zalo</button></div>' +
+      '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" id="atReload" title="Tải lại số 03 thủ tục và số hồ sơ tồn mới nhất">⟳ Làm mới</button><button type="button" class="at-zalo" id="atZalo">Chép Zalo</button></div>' +
       '<div class="at-list" id="atList"></div><div class="at-note" id="atNote"></div></section>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-at-close]')) close(); });
@@ -129,6 +130,20 @@
       if (changed) loadAged().then(function () { render(); refreshChip(); }); else { render(); refreshChip(); }
     };
     ov.querySelector('#atZalo').onclick = copyZalo;
+    ov.querySelector('#atReload').onclick = reloadAll;
+  }
+  /* Làm mới: tải lại số 03 (tháng hiện tại) + số hồ sơ tồn theo ngày nộp rồi vẽ lại */
+  var reloading = false;
+  function reloadAll() {
+    if (reloading) return; reloading = true;
+    var b = ov.querySelector('#atReload'), old = '⟳ Làm mới'; b.disabled = true; b.textContent = 'Đang tải…';
+    var p03 = typeof window.__reload03 === 'function' ? window.__reload03().catch(function () { return false; }) : Promise.resolve(false);
+    Promise.all([p03, loadAged()]).then(function (r) {
+      render(); refreshChip();
+      b.textContent = r[0] ? 'Đã làm mới ✓' : 'Đã làm mới (03 chưa đổi)';
+    }).catch(function () { b.textContent = 'Không tải được'; }).then(function () {
+      setTimeout(function () { b.textContent = old; b.disabled = false; reloading = false; }, 1800);
+    });
   }
   function render() {
     var rows = compute();

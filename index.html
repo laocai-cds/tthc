@@ -4242,7 +4242,9 @@ html body .dd-tools{padding:0 10px 8px!important}
   sc.onerror=()=>{clearTimeout(to);sy.className='tp-sync bad';sy.textContent='🔄 Không đọc được thời điểm đồng bộ 03 thủ tục.';lastT=0};
   sc.src=A03+'?action=tthc03_status&callback='+cb+'&_='+Date.now();document.head.appendChild(sc)}
  function refresh(){build();kpis();render()}
- (async()=>{const w=()=>new Promise(r=>setTimeout(r,600));for(let i=0;i<80&&!(typeof data!=='undefined'&&data&&data.procedures&&data.procedures.length);i++)await w();const k=curKey(),m=await load03(k);if(m){window.__m03cur=m;window.__m03key=k;try{render()}catch(e){try{renderOverview()}catch(e2){}}}})();
+ (async()=>{const w=()=>new Promise(r=>setTimeout(r,600));for(let i=0;i<80&&!(typeof data!=='undefined'&&data&&data.procedures&&data.procedures.length);i++)await w();const k=curKey(),m=await load03(k);if(m){window.__m03cur=m;window.__m03key=k;try{render()}catch(e){try{renderOverview()}catch(e2){}}}
+  /* nút Làm mới của popup Cảnh báo hồ sơ tồn: tải lại số 03 tháng hiện tại, true nếu có số mới */
+  window.__reload03=async()=>{const k2=curKey(),m2=await load03(k2);if(!m2)return false;window.__m03cur=m2;window.__m03key=k2;try{render()}catch(e){try{renderOverview()}catch(e2){}}return true}})();
  async function ensure03(){if(st.m03||st.month)return;const m=await load03(curKey());if(!st.month){st.m03=m;st.nodata=false;refresh()}}
  function open(){lastFocus=document.activeElement;monthOpts();refresh();ensure03();loadSync();ov.classList.add('open');ov.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';setTimeout(()=>$('tpQ').focus(),40)}
  function close(){ov.classList.remove('open');ov.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';try{lastFocus&&lastFocus.focus({preventScroll:true})}catch(e){}}
@@ -7803,7 +7805,7 @@ html body::before{top:4px;left:4px;transform:scaleY(-1)}html body::after{top:4px
 }
 </style>
 <script src="status-popup.js?v=1"></script>
-<script src="alert-ton.js?v=20261202c"></script>
+<script src="alert-ton.js?v=20261202d"></script>
 <script src="panel-tiles.js?v=1"></script>
 <script src="kpi-board.js?v=20261202a"></script>
 <script>/* Nạp giao diện app (chỉ khi html.app-mode). Đặt cuối trang để đè được các kiểu đã có. */if(document.documentElement.classList.contains('app-mode')){var __l=document.createElement('link');__l.rel='stylesheet';__l.href='app-mode.css?v=1';document.body.appendChild(__l);var __s=document.createElement('script');__s.src='app-mode.js?v=1';document.body.appendChild(__s)}</script>
