@@ -57,8 +57,8 @@
   /* ---------- nút trên Tổng quan ---------- */
   var css = document.createElement('style'); css.id = 'alert-ton-css';
   css.textContent =
-    '.at-chip{display:inline-flex;align-items:center;gap:7px;margin:6px 0 0 8px;padding:5px 13px;border:0;border-radius:999px;cursor:pointer;font-weight:800;font-size:11px;line-height:1.2;font-family:inherit;letter-spacing:.3px;color:#fff;background:linear-gradient(135deg,#d6281f,#9d0b12);box-shadow:0 2px 10px rgba(180,20,20,.35);vertical-align:middle}' +
-    '.at-chip i{width:8px;height:8px;border-radius:50%;background:#ffd34d;animation:atp 1.4s infinite}.at-chip.ok{background:linear-gradient(135deg,#1f9d63,#0d6e44);box-shadow:0 2px 10px rgba(20,120,70,.3)}.at-chip.ok i{animation:none;background:#c9ffdf}' +
+    '.at-bar{display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 52px);margin:8px 26px 0;padding:8px 14px;border:0;border-radius:14px;cursor:pointer;font-weight:800;font-size:13px;line-height:1.2;font-family:inherit;letter-spacing:.3px;color:#fff;background:linear-gradient(100deg,#b4161f,#d6281f 55%,#e8452c);box-shadow:0 6px 16px rgba(180,22,31,.28)}' +
+    '.at-bar:hover{filter:brightness(1.07)}.at-bar i{width:9px;height:9px;border-radius:50%;background:#ffd34d;animation:atp 1.4s infinite}.at-bar.ok{background:linear-gradient(100deg,#1f9d63,#0d6e44);box-shadow:0 6px 16px rgba(20,120,70,.28)}.at-bar.ok i{animation:none;background:#c9ffdf}' +
     '@keyframes atp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.5)}}' +
     '#alertTonOv .at-cfg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;background:#fff4f2;border-bottom:1px solid #f1d3cf;font-size:12px;color:#7a1f1a}' +
     '#alertTonOv .at-cfg input{width:54px;padding:3px 5px;border:1px solid #e0b4af;border-radius:6px;font-weight:700;font-size:12px;font-family:inherit;text-align:center}' +
@@ -70,42 +70,23 @@
     '#alertTonOv .at-tag{display:inline-block;margin:2px 5px 2px 0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}' +
     '#alertTonOv .t-fin{background:#dff5e8;color:#0d6e44}#alertTonOv .t-rej{background:#fde3e0;color:#a3231b}#alertTonOv .t-old{background:#fff0d6;color:#9a5a00}#alertTonOv .t-late{background:#d6281f;color:#fff}#alertTonOv .t-pend{background:#eef1f6;color:#4a5a73}' +
     '#alertTonOv .at-note{padding:6px 14px 10px;font-size:11.5px;color:#6b7a90}' +
-    '.hm-alert{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;font-weight:800;font-size:10.5px;line-height:1.2;font-family:inherit;color:#fff;background:linear-gradient(135deg,#d6281f,#9d0b12);box-shadow:0 1px 6px rgba(180,20,20,.35);white-space:nowrap}.hm-alert i{width:7px;height:7px;border-radius:50%;background:#ffd34d;animation:atp 1.4s infinite}.hm-alert.ok{background:linear-gradient(135deg,#1f9d63,#0d6e44)}.hm-alert.ok i{animation:none;background:#c9ffdf}' +
-    '@media(max-width:560px){.at-chip{margin-left:0}#alertTonOv .at-cfg{gap:6px 10px}}';
+    '@media(max-width:760px){.at-bar{width:calc(100% - 28px);margin:8px 14px 0;font-size:12px}}#alertTonOv .at-cfg{gap:6px 10px}';
   document.head.appendChild(css);
 
   function mountChip() {
-    if (chip) return true;
-    var host = document.getElementById('heroPeriod');
+    if (chip && chip.isConnected) return true;
+    var host = document.getElementById('adStrip');
     if (!host || !host.parentNode) return false;
-    chip = document.createElement('button'); chip.type = 'button'; chip.className = 'at-chip'; chip.id = 'alertTonChip';
+    chip = document.createElement('button'); chip.type = 'button'; chip.className = 'at-bar'; chip.id = 'alertTonChip';
     chip.title = 'Đơn vị có tỷ lệ từ chối cao hoặc hồ sơ tồn quá hạn';
     chip.innerHTML = '<i></i><span>Cảnh báo hồ sơ tồn</span>';
     chip.onclick = open;
     host.parentNode.insertBefore(chip, host.nextSibling);
     return true;
   }
-  var lastN = 0;
-  function mountMapBtn() {
-    var hosts = document.querySelectorAll('.hm-head [data-hm-zoom], .hmz-head .hmz-x');
-    Array.prototype.forEach.call(hosts, function (z) {
-      var par = z.parentNode; if (!par || par.querySelector('.hm-alert')) return;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'hm-alert' + (lastN ? '' : ' ok'); b.setAttribute('data-at-open', '');
-      b.title = 'Đơn vị có tỷ lệ từ chối cao hoặc hồ sơ tồn quá hạn';
-      b.innerHTML = '<i></i><span>' + (lastN ? 'Cảnh báo ' + fmt(lastN) : 'Hồ sơ ổn') + '</span>';
-      par.insertBefore(b, z);
-    });
-  }
-  function paintMapBtn() {
-    mountMapBtn();
-    Array.prototype.forEach.call(document.querySelectorAll('.hm-alert'), function (b) {
-      b.classList.toggle('ok', !lastN); b.querySelector('span').textContent = lastN ? 'Cảnh báo ' + fmt(lastN) : 'Hồ sơ ổn';
-    });
-  }
-  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-at-open]'); if (t) { e.preventDefault(); e.stopPropagation(); open(); } }, true);
   function refreshChip() {
     if (!mountChip()) return;
-    var n = compute().length; lastN = n; paintMapBtn();
+    var n = compute().length;
     chip.classList.toggle('ok', n === 0);
     chip.querySelector('span').textContent = n ? 'Cảnh báo hồ sơ tồn · ' + fmt(n) + ' đơn vị' : 'Không có đơn vị cảnh báo';
   }
@@ -211,6 +192,6 @@
   }
 
   function boot() { mountChip(); try { refreshChip(); } catch (e) {} }
-  var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(autoRefresh, 120000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000); setInterval(function () { try { paintMapBtn(); } catch (e) {} }, 1500); } else if (tries > 80) clearInterval(iv); }, 500);
+  var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(autoRefresh, 120000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000);  } else if (tries > 80) clearInterval(iv); }, 500);
   window.AlertTon = { compute: compute, text: zaloText, open: open, refresh: refreshChip };
 })();
