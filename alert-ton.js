@@ -19,7 +19,7 @@
   /* ---------- tính toán ---------- */
   function compute() {
     var map = {};
-    var get = function (u) { return map[u] || (map[u] = { unit: u, rej: [], pend: [], old: [], late: [] }); };
+    var get = function (u) { return map[u] || (map[u] = { unit: u, rej: [], pend: [], fin: [], old: [], late: [] }); };
     try {
       data.procedures.forEach(function (p) {
         if (p.kind !== 'case') return;
@@ -30,6 +30,7 @@
           if (rc >= cfg.min && rate * 100 >= cfg.rate) get(name).rej.push({ p: p.short || p.name, rc: rc, rej: rej, rate: rate });
           var pend = Math.max(0, need - done);
           if (pend > 0) get(name).pend.push({ p: p.short || p.name, n: pend });
+          else get(name).fin.push({ p: p.short || p.name, need: need, done: done });
         });
       });
     } catch (e) { console.error('alert-ton', e); }
@@ -67,7 +68,7 @@
     '#alertTonOv .at-row{border:1px solid #f0c9c4;border-left:4px solid #d6281f;border-radius:10px;padding:8px 11px;background:#fff}' +
     '#alertTonOv .at-row b{display:block;font-size:13.5px;color:#8f0b12;margin-bottom:3px}' +
     '#alertTonOv .at-tag{display:inline-block;margin:2px 5px 2px 0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}' +
-    '#alertTonOv .t-rej{background:#fde3e0;color:#a3231b}#alertTonOv .t-old{background:#fff0d6;color:#9a5a00}#alertTonOv .t-late{background:#d6281f;color:#fff}#alertTonOv .t-pend{background:#eef1f6;color:#4a5a73}' +
+    '#alertTonOv .t-fin{background:#dff5e8;color:#0d6e44}#alertTonOv .t-rej{background:#fde3e0;color:#a3231b}#alertTonOv .t-old{background:#fff0d6;color:#9a5a00}#alertTonOv .t-late{background:#d6281f;color:#fff}#alertTonOv .t-pend{background:#eef1f6;color:#4a5a73}' +
     '#alertTonOv .at-note{padding:6px 14px 10px;font-size:11.5px;color:#6b7a90}' +
     '.hm-alert{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;font-weight:800;font-size:10.5px;line-height:1.2;font-family:inherit;color:#fff;background:linear-gradient(135deg,#d6281f,#9d0b12);box-shadow:0 1px 6px rgba(180,20,20,.35);white-space:nowrap}.hm-alert i{width:7px;height:7px;border-radius:50%;background:#ffd34d;animation:atp 1.4s infinite}.hm-alert.ok{background:linear-gradient(135deg,#1f9d63,#0d6e44)}.hm-alert.ok i{animation:none;background:#c9ffdf}' +
     '@media(max-width:560px){.at-chip{margin-left:0}#alertTonOv .at-cfg{gap:6px 10px}}';
@@ -155,6 +156,7 @@
       x.old.forEach(function (r) { tags += '<span class="at-tag t-old">Tồn quá ' + cfg.days + ' ngày: ' + fmt(r.n) + ' · ' + esc(r.p) + '</span>'; });
       x.rej.forEach(function (r) { tags += '<span class="at-tag t-rej">Từ chối ' + pc2(r.rate) + ' (' + fmt(r.rej) + '/' + fmt(r.rc) + ') · ' + esc(r.p) + '</span>'; });
       x.pend.forEach(function (r) { tags += '<span class="at-tag t-pend">Chưa xong ' + fmt(r.n) + ' · ' + esc(r.p) + '</span>'; });
+      x.fin.forEach(function (r) { tags += '<span class="at-tag t-fin">' + (r.need > 0 ? 'Đã xử lý xong ' + fmt(r.done) + '/' + fmt(r.need) : 'Không còn hồ sơ phải xử lý') + ' · ' + esc(r.p) + '</span>'; });
       return '<div class="at-row"><b>' + esc(x.unit) + '</b>' + tags + '</div>';
     }).join('') : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
     ov.querySelector('#atNote').textContent = aged ? ('Hồ sơ tồn tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.') :
