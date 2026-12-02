@@ -124,7 +124,7 @@
   /* "Hoàn thành thu trong kỳ" của đảng phí: trang tính lại = tỷ lệ đảng viên đã nộp (8)÷((2)+(3)−(4)−(5)) của tháng
      (applyFeeRates); ảnh chụp chỉ có giá trị thô trên Sheet nên áp lại theo bảng đảng phí của tháng chứa ngày ảnh chụp. */
   const normName = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim().replace(/ tinh lao cai$/, ' tinh');
-  function feeRate(d) { const den = d.ct + d.tt - d.chuyen - d.mien; return (Math.round((den > 0 ? Math.min(100, d.dn / den * 100) : 0) * 100) / 100) + '%'; }
+  function feeRate(d) { const den = d.ct + d.tt - d.chuyen - d.mien; return (Math.round((den > 0 ? Math.min(100, d.dn / den * 100) : 0) * 100) / 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; }
   function procsFrom(snap, duesList) {
     const dues = duesList ? new Map(duesList.map(d => [normName(d.name), d])) : null;
     return data.procedures.map(p => {

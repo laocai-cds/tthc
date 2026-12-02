@@ -355,7 +355,7 @@ const ORIGINAL={"procedures":[{"id":"chinh-thuc","name":"Chuyển sinh hoạt ch
 const KEY='dvc-dang-progress-v1';
 let data=loadData(),activeId='overview',page=1,pageSize=12,editing=null,query='',status='all',sortBy='progress-desc';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function pctF(v){v=Number(v)||0;if(v>=100-1e-9)return '100%';const t=Math.floor(v*100+1e-9)/100;return t.toLocaleString('vi-VN',Number.isInteger(t)?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2})+'%'}/* số tròn (10%, 100%) bỏ phần thập phân; còn lại 2 chữ số sau dấu phẩy, cắt không làm tròn lên */
+function pctF(v){v=Number(v)||0;if(v>=100-1e-9)return '100,00%';const t=Math.floor(v*100+1e-9)/100;return t.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'}/* luôn 2 chữ số sau dấu phẩy (10,00%, 100,00%), cắt không làm tròn lên */
 const fmt=n=>Number(n||0).toLocaleString('vi-VN'),pct=n=>pctF(100*Number(n||0));
 function loadData(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.procedures?.length===4){if(saved.admin?.accounts===265&&saved.admin?.activated===241)saved.admin={accounts:274,activated:256};return saved;}}catch(e){}return structuredClone(ORIGINAL)}
 function saveData(){localStorage.setItem(KEY,JSON.stringify(data))}const AUTO_RX=/\s*\[\[AUTO:([^\]]*)\]\]\s*$/;
@@ -2063,9 +2063,9 @@ tbody tr:hover{filter:brightness(1.04);background:linear-gradient(90deg,#fff1ee,
 @media(hover:none){.panel:hover,.card:hover,.leaderboard:hover,.mini:hover{transform:none}}
 </style>
 
-<script src="dues-month.js?v=20261119a"></script><script src="dues-report.js?v=20261125f" defer></script><script src="report-period.js?v=20261125g" defer></script><script src="dues-ranking.js?v=20261201a" defer></script>
+<script src="dues-month.js?v=20261119a"></script><script src="dues-report.js?v=20261202a" defer></script><script src="report-period.js?v=20261202a" defer></script><script src="dues-ranking.js?v=20261202a" defer></script>
 <script id="top3-dues-script">
-(function(){const sheetId='1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g',gid='193289320',list=document.getElementById('top3DuesList'),status=document.getElementById('top3DuesStatus'),button=document.getElementById('top3DuesRefresh');const number=value=>{if(typeof value==='number')return value;const parsed=Number(String(value??'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'));return Number.isFinite(parsed)?parsed:0};function sync(){if(button)button.disabled=true;status.classList.remove('error');status.textContent='Đang tải dữ liệu mới nhất từ Google Sheets…';const callback='__top3Dues_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');let finished=false;const timer=setTimeout(()=>finish(new Error('Google Sheets không phản hồi.')),20000);function finish(error,payload){if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();if(button)button.disabled=false;if(error){status.classList.add('error');status.textContent='Chưa tải được dữ liệu Google Sheets. Hãy kiểm tra quyền xem của bảng rồi đồng bộ lại.';return}try{const rows=payload?.table?.rows||[],records=rows.map(row=>{const cells=row.c||[],unit=String(cells[1]?.f??cells[1]?.v??'').trim(),rawRate=cells[13]?.f??cells[13]?.v;let rate=number(rawRate);return{unit,rate,hasRate:rawRate!==undefined&&rawRate!==null&&rawRate!==''}}).filter(r=>r.unit&&r.hasRate&&Number.isFinite(r.rate)&&!/^(tổng|cộng|grand total)$/i.test(r.unit));records.sort((a,b)=>b.rate-a.rate||a.unit.localeCompare(b.unit,'vi'));const top=records.slice(0,3);list.replaceChildren();if(!top.length){status.textContent='Google Sheets chưa có đơn vị có dữ liệu ở cột “Tỉ lệ”.';return}top.forEach((record,index)=>{const item=document.createElement('div'),medal=document.createElement('span'),copy=document.createElement('div'),name=document.createElement('span'),score=document.createElement('span');item.className='top3-dues-item';medal.className='top3-dues-medal';medal.textContent=String(index+1).padStart(2,'0');copy.className='top3-dues-copy';name.className='top3-dues-name';name.textContent=record.unit;name.title=record.unit;score.className='top3-dues-score';score.textContent=record.rate.toLocaleString('vi-VN',{maximumFractionDigits:2})+'% hoàn thành';copy.append(name,score);item.append(medal,copy);list.appendChild(item)});status.textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' · Nguồn: Google Sheets'}catch(error){status.classList.add('error');status.textContent='Dữ liệu Google Sheets chưa đúng định dạng dự kiến.'}}window[callback]=payload=>finish(null,payload);script.onerror=()=>finish(new Error('Không tải được Google Sheets.'));DuesMonth.attach(script,callback,'main');script.async=true;document.head.appendChild(script)}button?.addEventListener('click',sync)})();
+(function(){const sheetId='1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g',gid='193289320',list=document.getElementById('top3DuesList'),status=document.getElementById('top3DuesStatus'),button=document.getElementById('top3DuesRefresh');const number=value=>{if(typeof value==='number')return value;const parsed=Number(String(value??'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'));return Number.isFinite(parsed)?parsed:0};function sync(){if(button)button.disabled=true;status.classList.remove('error');status.textContent='Đang tải dữ liệu mới nhất từ Google Sheets…';const callback='__top3Dues_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');let finished=false;const timer=setTimeout(()=>finish(new Error('Google Sheets không phản hồi.')),20000);function finish(error,payload){if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();if(button)button.disabled=false;if(error){status.classList.add('error');status.textContent='Chưa tải được dữ liệu Google Sheets. Hãy kiểm tra quyền xem của bảng rồi đồng bộ lại.';return}try{const rows=payload?.table?.rows||[],records=rows.map(row=>{const cells=row.c||[],unit=String(cells[1]?.f??cells[1]?.v??'').trim(),rawRate=cells[13]?.f??cells[13]?.v;let rate=number(rawRate);return{unit,rate,hasRate:rawRate!==undefined&&rawRate!==null&&rawRate!==''}}).filter(r=>r.unit&&r.hasRate&&Number.isFinite(r.rate)&&!/^(tổng|cộng|grand total)$/i.test(r.unit));records.sort((a,b)=>b.rate-a.rate||a.unit.localeCompare(b.unit,'vi'));const top=records.slice(0,3);list.replaceChildren();if(!top.length){status.textContent='Google Sheets chưa có đơn vị có dữ liệu ở cột “Tỉ lệ”.';return}top.forEach((record,index)=>{const item=document.createElement('div'),medal=document.createElement('span'),copy=document.createElement('div'),name=document.createElement('span'),score=document.createElement('span');item.className='top3-dues-item';medal.className='top3-dues-medal';medal.textContent=String(index+1).padStart(2,'0');copy.className='top3-dues-copy';name.className='top3-dues-name';name.textContent=record.unit;name.title=record.unit;score.className='top3-dues-score';score.textContent=record.rate.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'% hoàn thành';copy.append(name,score);item.append(medal,copy);list.appendChild(item)});status.textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' · Nguồn: Google Sheets'}catch(error){status.classList.add('error');status.textContent='Dữ liệu Google Sheets chưa đúng định dạng dự kiến.'}}window[callback]=payload=>finish(null,payload);script.onerror=()=>finish(new Error('Không tải được Google Sheets.'));DuesMonth.attach(script,callback,'main');script.async=true;document.head.appendChild(script)}button?.addEventListener('click',sync)})();
 </script><script id="top3-dues-sheet-loader">
 (()=>{
  const list=document.getElementById('top3DuesList'),status=document.getElementById('top3DuesStatus');
@@ -2090,14 +2090,14 @@ tbody tr:hover{filter:brightness(1.04);background:linear-gradient(90deg,#fff1ee,
   const level=rate>=95?['Xuất sắc','#0d8a62']:rate>=80?['Tốt','#2f6df0']:rate>=50?['Khá','#d99412']:['Cần đẩy mạnh','#e0623f'];
   let body='';
   if(structured){
-   body+=`<div class="tdd-hero"><div class="tdd-ring" style="--p:${rate.toFixed(2)}" role="img" aria-label="Tỉ lệ hoàn thành ${rate.toLocaleString('vi-VN',{maximumFractionDigits:2})}%"><div class="tdd-ring-in"><strong>${rate.toLocaleString('vi-VN',{maximumFractionDigits:2})}<small>%</small></strong><span>ĐV đã nộp</span></div></div><div class="tdd-kpis"><div class="tdd-kpi k1"><span>Tổng tiền đã nộp</span><b>${money(paid)}</b></div><div class="tdd-kpi k2"><span>Tổng tiền theo hồ sơ khai báo</span><b>${money(declared)}</b></div><div class="tdd-kpi k3"><span>Còn phải thu</span><b>${money(remain)}</b></div><div class="tdd-level" style="--lv:${level[1]}"><i></i>Mức độ: <b>${level[0]}</b></div></div></div>`;
+   body+=`<div class="tdd-hero"><div class="tdd-ring" style="--p:${rate.toFixed(2)}" role="img" aria-label="Tỉ lệ hoàn thành ${rate.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}%"><div class="tdd-ring-in"><strong>${rate.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}<small>%</small></strong><span>ĐV đã nộp</span></div></div><div class="tdd-kpis"><div class="tdd-kpi k1"><span>Tổng tiền đã nộp</span><b>${money(paid)}</b></div><div class="tdd-kpi k2"><span>Tổng tiền theo hồ sơ khai báo</span><b>${money(declared)}</b></div><div class="tdd-kpi k3"><span>Còn phải thu</span><b>${money(remain)}</b></div><div class="tdd-level" style="--lv:${level[1]}"><i></i>Mức độ: <b>${level[0]}</b></div></div></div>`;
    body+=`<section class="tdd-sec"><h3><i></i>Tình hình hồ sơ đảng phí</h3><div class="tdd-stack" role="img" aria-label="Cơ cấu hồ sơ đảng phí">${seg.map(x=>`<span style="width:${segTotal?(x[1]/segTotal*100).toFixed(2):0}%;background:${x[2]}" title="${x[0]}: ${fmtN(x[1])}"></span>`).join('')}</div><div class="tdd-legend">${seg.map(x=>`<div><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${fmtN(x[1])}</b></div>`).join('')}</div></section>`;
 
   }
   const rest=m.filter((x,i)=>i>=2&&String(x.value||'').trim()!=='');
 
   const band=rate>=80?'g':rate>=50?'b':rate>=20?'y':rate>0?'r':'z',medal=['🥇','🥈','🥉'][rank-1]||'';
-  const pctTxt=rate.toLocaleString('vi-VN',{maximumFractionDigits:2});
+  const pctTxt=rate.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
   const inner=structured?`<div class="mc-stats"><div><span>Đã nộp</span><b>${money(paid)}</b></div><div><span>Theo khai báo</span><b>${money(declared)}</b></div></div>
     <div class="mc-stack" role="img" aria-label="Cơ cấu hồ sơ đảng phí">${seg.map(x=>`<span style="width:${segTotal?(x[1]/segTotal*100).toFixed(2):0}%;background:${x[2]}" title="${x[0]}: ${fmtN(x[1])}"></span>`).join('')}</div>
     <div class="mc-leg">${seg.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} <b>${fmtN(x[1])}</b></span>`).join('')}</div>`:'';
@@ -2561,7 +2561,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   const byName=new Map(DATA.map(d=>[NORM(d.name),d]));let changed=false;const miss=[];
   for(const proc of data.procedures){if(proc.kind!=='fee')continue;
    for(const u of proc.units){const d=byName.get(NORM(u.unit));if(!d){miss.push(u.unit);continue}
-    const v=(Math.round(d.mrate*100)/100)+'%'; /* Tỷ lệ đảng viên đã nộp = (8)÷((2)+(3)−(4)−(5)) */
+    const v=(Math.round(d.mrate*100)/100).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; /* Tỷ lệ đảng viên đã nộp = (8)÷((2)+(3)−(4)−(5)) */
     if(u.collected!==v){u.collected=v;if(typeof progress==='function')u.progress=progress(proc,u);changed=true}}}
   if(miss.length)console.warn('Chưa ghép được Tỉ lệ cho đơn vị:',miss);
   if(changed){try{saveData()}catch(e){}if(!silent&&!(typeof editing!=='undefined'&&editing))try{window.render()}catch(e){console.warn(e)}}
@@ -2588,7 +2588,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   const seg=[['Đã duyệt, đã nộp',d.dn,'#12a07a'],['Đã duyệt, chưa nộp',d.dcn,'#f0a62b'],['Chưa duyệt',d.cd,'#e0623f'],['Chưa có hồ sơ',d.chua,'#9aa7b8']];
   const segT=seg.reduce((s,x)=>s+x[1],0)||1;
   const diff=d.mrate-prov,mcls=rank===1?'':rank===2?'m2':rank===3?'m3':'mx';
-  const r2=n=>(Number(n)||0).toLocaleString('vi-VN',{maximumFractionDigits:2});
+  const r2=n=>(Number(n)||0).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
   const todo=Math.max(0,den-d.dn);
   du.innerHTML=`<section class="du-dlg" role="dialog" aria-modal="true" aria-labelledby="duTitle">
    <header class="du-head"><span class="du-medal ${mcls}">${rank}</span><div class="du-title"><small>THÔNG TIN THU ĐẢNG PHÍ TRONG KỲ <span data-dues-period>${periodText()}</span></small><h2 id="duTitle">${esc(d.name)}</h2>
@@ -2993,7 +2993,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
  function showZero(mode){
   closeZero();mode=mode==='low'?'low':'zero';
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const money=v=>Math.round(v).toLocaleString('vi-VN')+' ₫',pc=v=>(Math.round(v*10000)/100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
+  const money=v=>Math.round(v).toLocaleString('vi-VN')+' ₫',pc=v=>(Math.round(v*10000)/100).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
   const zero=lastRows.filter(r=>r.amount===0).sort((a,b)=>a.unit.localeCompare(b.unit,'vi'));
   const low=lastRows.filter(r=>r.amount>0&&r.rate!=null&&r.rate<0.2).sort((a,b)=>a.rate-b.rate||a.amount-b.amount||a.unit.localeCompare(b.unit,'vi'));
   const overlay=document.createElement('div');overlay.id='top3MoneyZeroOverlay';overlay.className='zl-overlay';
@@ -3905,7 +3905,7 @@ body.dp-lock{overflow:hidden}
 const w=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const ICONS=[w('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>'),w('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),w('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),w('<circle cx="12" cy="12" r="9"/><path d="M12 7v5M12 16h.01"/>'),w('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>')];
 const n=t=>parseFloat(String(t||'').replace(/\./g,'').replace(',','.'))||0;
-const f2=x=>{const r=Math.round(x*100)/100,d=Number.isInteger(r)?0:2;return r.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d})};function enhance(){const cards=[...box.querySelectorAll('.card')];if(cards.length<5||box.querySelector('.kpi-meter'))return;
+const f2=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})};function enhance(){const cards=[...box.querySelectorAll('.card')];if(cards.length<5||box.querySelector('.kpi-meter'))return;
 const v=cards.map(c=>n(c.querySelector('.card-value')?.textContent));const sum=Math.max(1,v[1]+v[2]+v[3]);
 const pcts=[v[0],v[1]/sum*100,v[2]/sum*100,v[3]/sum*100,100];
 const labels=['bình quân','tỷ trọng','tỷ trọng','tỷ trọng','theo dõi'];
@@ -4923,7 +4923,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const N=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9%]+/g,' ').trim();
- const F=n=>Math.round(Number(n)||0).toLocaleString('vi-VN'),PC=v=>pct(v),P2=v=>(Number(v)||0).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
+ const F=n=>Math.round(Number(n)||0).toLocaleString('vi-VN'),PC=v=>pct(v),P2=v=>(Number(v)||0).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
  const SH=u=>String(u).replace(/^Đảng bộ (xã |phường )?/,'');
  const SHORTP={'chinh-thuc':'Chính thức','tam-thoi':'Tạm thời','nhan-xet':'Nhận xét','dang-phi':'Đảng phí'};
  const PSRC=p=>p.kind==='fee'?'fee':'track';
@@ -5185,7 +5185,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
   const tape=[...units].reverse().map(u=>{const d=(u.v-avg)*100;return `<em data-u="${esc(u.name)}"><b>${esc(SH(u.name).toUpperCase())}</b> ${pct(u.v)} <span class="${d>=0?'up':'dn'}">${d>=0?'▲ +':'▼ '}${Math.abs(d).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></em>`}).join('');
   const tp=document.getElementById('mkbTape');tp.innerHTML=tape;tp.style.setProperty('--d',Math.max(150,units.length*3.8)+'s');
   // lớp số liệu mờ phía sau
-  bg=units.map((u,i)=>({i,txt:SH(u.name)+' '+(u.v*100).toFixed(1).replace('.',',')+'%',a:.09+Math.random()*.05,warm:u.v>=.5}));bgLanes=[];
+  bg=units.map((u,i)=>({i,txt:SH(u.name)+' '+(u.v*100).toFixed(2).replace('.',',')+'%',a:.09+Math.random()*.05,warm:u.v>=.5}));bgLanes=[];
   t0=performance.now()}
  function size(){dpr=Math.min(1.5,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
  const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
@@ -5248,7 +5248,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
    if(fa>0){ctx.globalAlpha=fa*.85;ctx.fillStyle='#fff';ctx.fillRect(p.x-bw/2,top,bw,bh);ctx.globalAlpha=fa*.35;ctx.fillStyle=c;ctx.fillRect(p.x-bw/2-2,top-2,bw+4,bh+4)}
    ctx.globalAlpha=1;ctx.shadowBlur=0;
    // chỉ số tổng trên đỉnh cột
-   const lab=(u.v*100).toLocaleString('vi-VN',{maximumFractionDigits:u.v>=.995?0:1})+'%',ly=Math.max(T-14,Math.min(yh,top)-9);
+   const lab=(u.v*100).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%',ly=Math.max(T-14,Math.min(yh,top)-9);
    ctx.fillStyle=hv||fa>.4?'#fff':(up?'#7dffc8':mid?'#ffe7a3':'#ffc2cd');ctx.lineWidth=3;ctx.strokeStyle='rgba(10,8,30,.6)';
    const every=Math.max(1,Math.ceil((W<700?30:10)/cw)),showLab=cw>=10||p.j%every===0||p.j===units.length-1||hv;
    if(!showLab){}else if(cw<26){const lb=(u.v*100).toFixed(u.v>=.995?0:1).replace('.',',');ctx.save();ctx.translate(p.x+3.5,Math.min(yh,top)-4);ctx.rotate(-Math.PI/2);ctx.font=`800 ${cw<9?8:9.5}px "Segoe UI",Arial`;ctx.textAlign='left';ctx.strokeText(lb,0,0);ctx.fillText(lb,0,0);ctx.restore()}
@@ -5295,7 +5295,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  load();start();
 })();
 </script>
-<script src="top3-months.js?v=20261201o"></script>
+<script src="top3-months.js?v=20261202a"></script>
 
 <style id="dd-slim">.dd-tw table th[data-k="stt"],.dd-tw table td.stt{width:64px}.dd-tw table th[data-k="nop"],.dd-tw td.dd-paid{width:24%}.dd-tw table th[data-k="mrate"]{width:22%}.dd-tw table td,.dd-tw table th{font-size:13.5px}.dd-tw table td.nm,.dd-tw table th.nm{text-align:left}</style>
 <style id="pf-pro-style">
@@ -6299,7 +6299,7 @@ body.unp-lock{overflow:hidden}
     if(!lastCtx)return;
     if(lastCtx.d.provTotal!=null){getPool().then(f=>{lastCtx.d=f;openStats()}).catch(()=>{});return} /* thống kê toàn tỉnh cần file chung: chỉ tải khi mở */
     const {d,matched,isToday,fm,cur:cu}=lastCtx;
-    const all=d.items,pct=(a,b)=>b?Math.round(a*100/b)+'%':'0%';
+    const all=d.items,pct=(a,b)=>(b?Math.round(a*10000/b)/100:0).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
     const withImg=all.filter(i=>i.img).length,tdAll=all.filter(isToday).length;
     const count=(arr,f)=>{const m=new Map();arr.forEach(i=>{const k=f(i);if(k)m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1])};
     const bySrc=count(all,i=>i.source);
@@ -7804,7 +7804,7 @@ html body::before{top:4px;left:4px;transform:scaleY(-1)}html body::after{top:4px
 </style>
 <script src="status-popup.js?v=1"></script>
 <script src="panel-tiles.js?v=1"></script>
-<script src="kpi-board.js?v=3"></script>
+<script src="kpi-board.js?v=20261202a"></script>
 <script>/* Nạp giao diện app (chỉ khi html.app-mode). Đặt cuối trang để đè được các kiểu đã có. */if(document.documentElement.classList.contains('app-mode')){var __l=document.createElement('link');__l.rel='stylesheet';__l.href='app-mode.css?v=1';document.body.appendChild(__l);var __s=document.createElement('script');__s.src='app-mode.js?v=1';document.body.appendChild(__s)}</script>
 <script>/* PWA: cho phép cài lên màn hình chính / đóng gói APK. */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}</script>
 <style id="pct2-nav">html body .sidebar:not(.is-collapsed) #proceduresNav button .count{width:46px!important;height:46px!important;font-size:10px!important;font-weight:850!important;letter-spacing:-.3px!important;white-space:nowrap!important;padding:0!important;text-indent:0!important;line-height:1!important}html body .sidebar:not(.is-collapsed) #proceduresNav button{min-height:64px;height:auto!important;margin-block:2px;overflow:visible}html body .sidebar:not(.is-collapsed) #proceduresNav button .count{box-shadow:none!important;filter:none!important}html body #proceduresNav button .count{background:none!important}html body #proceduresNav button .count::before,html body #proceduresNav button.active .count::before{inset:0!important;border-radius:50%!important;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.16) 0)!important;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}</style>

@@ -24,7 +24,7 @@
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const num2 = n => { const r = Math.round(n * 100) / 100, d = Number.isInteger(r) ? 0 : 2; return r.toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  const num2 = n => { const r = Math.round(n * 100) / 100; return r.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   const pct = n => num2(n) + '%';
   const groupOf = r => GROUPS.slice(1).find(g => g.test(r));
   const cellText = c => String(c ? (c.v != null ? c.v : (c.f != null ? c.f : '')) : '').trim();

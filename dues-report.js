@@ -16,7 +16,7 @@
   /* ---------- Tiện ích ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fm = n => Math.round(Number(n) || 0).toLocaleString('vi-VN');
-  const pc = v => (Math.round((Number(v) || 0) * 10000) / 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '%';
+  const pc = v => (Math.round((Number(v) || 0) * 10000) / 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   const keyOf = (y, m) => y + '-' + String(m).padStart(2, '0');
   const DM = () => root.DuesMonth;
   const cellNum = c => {

@@ -10,7 +10,7 @@
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var norm = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); };
   var nf = function (n, d) { return Number(n || 0).toLocaleString('vi-VN', { maximumFractionDigits: d == null ? 0 : d }); };
-  var pc = function (x) { return nf(x * 100, 1) + '%'; };
+  var pc = function (x) { return (x * 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; };
   var svg = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
   var ICON = {
     avg: svg('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>'),
