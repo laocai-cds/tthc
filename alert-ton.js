@@ -82,7 +82,7 @@
     if (!host || !host.parentNode) return false;
     chip = document.createElement('button'); chip.type = 'button'; chip.className = 'at-bar'; chip.id = 'alertTonChip';
     chip.title = 'Đơn vị có tỷ lệ từ chối cao hoặc hồ sơ tồn quá hạn';
-    chip.innerHTML = '<i></i><span>Cảnh báo hồ sơ tồn</span><b class="at-tk"></b>';
+    chip.innerHTML = '<i></i><span>Cảnh báo hồ sơ tồn - Trực tuyến</span><b class="at-tk"></b>';
     chip.onclick = open;
     host.parentNode.insertBefore(chip, host.nextSibling);
     return true;
@@ -91,7 +91,7 @@
     if (!mountChip()) return;
     var n = compute().length;
     chip.classList.toggle('ok', n === 0);
-    chip.querySelector('span').textContent = n ? 'Cảnh báo hồ sơ tồn · ' + fmt(n) + ' đơn vị' : 'Không có đơn vị cảnh báo';
+    chip.querySelector('span').textContent = n ? 'Cảnh báo hồ sơ tồn - Trực tuyến · ' + fmt(n) + ' đơn vị' : 'Không có đơn vị cảnh báo';
     tkItems = n ? compute().filter(function (x) { return x.late.length || x.old.length || x.pend.length; }).map(tkText) : []; if (!tkItems.length) { var t0 = chip.querySelector('.at-tk'); if (t0) t0.textContent = ''; }
     if (tkItems.length && !tkTimer) { tkIdx = 0; tkShow(); tkTimer = setInterval(tkShow, 3200); }
   }
@@ -118,7 +118,7 @@
     ov = document.createElement('div'); ov.className = 'pu-ov'; ov.id = 'alertTonOv';
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'atTitle');
     ov.innerHTML = '<section class="pu-dlg"><button type="button" class="pu-x" aria-label="Đóng" data-at-close>×</button>' +
-      '<header class="pu-head"><div class="pu-ttl"><small>Cần đôn đốc</small><h2 id="atTitle">Cảnh báo hồ sơ tồn</h2></div><div class="pu-avg"><b id="atNum">0</b><span>đơn vị</span></div></header>' +
+      '<header class="pu-head"><div class="pu-ttl"><small>Cần đôn đốc</small><h2 id="atTitle">Cảnh báo hồ sơ tồn - Trực tuyến</h2></div><div class="pu-avg"><b id="atNum">0</b><span>đơn vị</span></div></header>' +
       '<div class="at-cfg"><label>Từ chối từ <input id="atRate" type="number" min="1" max="100"> %</label><label>tối thiểu <input id="atMin" type="number" min="1"> hồ sơ</label>' +
       '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" id="atReload" title="Tải lại số 03 thủ tục và số hồ sơ tồn mới nhất">⟳ Làm mới</button><button type="button" class="at-zalo" id="atZalo">Chép Zalo</button></div>' +
       '<div class="at-list" id="atList"></div><div class="at-note" id="atNote"></div></section>';
