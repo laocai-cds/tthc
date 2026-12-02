@@ -214,5 +214,7 @@
 
   function boot() { mountChip(); try { refreshChip(); } catch (e) {} }
   var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(autoRefresh, 120000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000);  } else if (tries > 80) clearInterval(iv); }, 500);
+  /* Mở thẳng popup khi vào bằng ?alert=1 (nút "Cảnh báo tồn" trong app Android) */
+  try { if (/[?&]alert=1/.test(location.search)) setTimeout(function () { try { open(); } catch (e) {} }, 3000); } catch (e) {}
   window.AlertTon = { compute: compute, text: zaloText, open: open, refresh: refreshChip };
 })();
