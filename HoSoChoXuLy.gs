@@ -64,7 +64,7 @@ function doPost(e) {
   try {
     const raw = (e.parameter && e.parameter.payload) || (e.postData && e.postData.contents) || '{}';
     data = JSON.parse(raw);
-    else if (data.type !== 'hoso') throw new Error('Sai loại dữ liệu.');
+    if (data.type !== 'hoso') throw new Error('Sai loại dữ liệu.');
     else out = hsWrite_(data);
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
