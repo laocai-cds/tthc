@@ -136,7 +136,8 @@ function hsRead_(idToken) {
 }
 
 /* Số đếm hồ sơ tồn theo đơn vị và TTHC (CÔNG KHAI, chỉ số đếm, không có họ tên/mã hồ sơ):
- * quaN = số hồ sơ đã nộp quá `days` ngày; quaHan = số hồ sơ đã quá "Hạn xử lý toàn quy trình". */
+ * quaN = số hồ sơ đã nộp quá `days` ngày; quaHan = số hồ sơ đã quá "Hạn xử lý toàn quy trình";
+ * conHan = số hồ sơ còn hạn (hoặc chưa có hạn); maxDays = tuổi (ngày) của hồ sơ nộp cũ nhất. */
 function hsTon_(daysRaw) {
   const days = Math.min(90, Math.max(1, Number(daysRaw) || 7));
   const sh = hsSheet_(), last = sh.getLastRow();
@@ -149,11 +150,12 @@ function hsTon_(daysRaw) {
     const unit = String(r[idx.coQuan] || '').trim(); if (!unit) return;
     const tthc = String(r[idx.tthc] || '').trim();
     const key = unit + '||' + tthc;
-    const o = agg[key] || (agg[key] = { coQuan: unit, tthc: tthc, tong: 0, quaN: 0, quaHan: 0 });
+    const o = agg[key] || (agg[key] = { coQuan: unit, tthc: tthc, tong: 0, quaN: 0, quaHan: 0, conHan: 0, maxDays: 0 });
     o.tong++;
     const nop = hsParseDate_(r[idx.ngayNop]), han = hsParseDate_(r[idx.han]);
     if (nop && now - nop > days * DAY) o.quaN++;
-    if (han && now > han) o.quaHan++;
+    if (nop) { const age = Math.floor((now - nop) / DAY); if (age > o.maxDays) o.maxDays = age; }
+    if (han && now > han) o.quaHan++; else o.conHan++;
   });
   return { ok: true, days: days, rows: Object.keys(agg).map(function (k) { return agg[k]; }), updatedAtText: meta.updatedAtText || '' };
 }
