@@ -51,6 +51,7 @@ function doGet(e) {
   try {
     if (p.action === 'hoso') out = hsRead_(p.idToken);
     else if (p.action === 'hoso_status') out = hsStatus_();
+    else if (p.action === 'hoso_ton') out = hsTon_(p.days);
     else out = { ok: true, service: 'ho-so-cho-xu-ly' };
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
@@ -132,6 +133,39 @@ function hsRead_(idToken) {
     return o;
   });
   return { ok: true, total: rows.length, rows: rows, updatedAtText: meta.updatedAtText || '' };
+}
+
+/* Số đếm hồ sơ tồn theo đơn vị và TTHC (CÔNG KHAI, chỉ số đếm, không có họ tên/mã hồ sơ):
+ * quaN = số hồ sơ đã nộp quá `days` ngày; quaHan = số hồ sơ đã quá "Hạn xử lý toàn quy trình". */
+function hsTon_(daysRaw) {
+  const days = Math.min(90, Math.max(1, Number(daysRaw) || 7));
+  const sh = hsSheet_(), last = sh.getLastRow();
+  const meta = JSON.parse(PropertiesService.getScriptProperties().getProperty('LAST') || '{}');
+  if (last < 2) return { ok: true, days: days, rows: [], updatedAtText: meta.updatedAtText || '' };
+  const idx = {}; HS_COLS.forEach(function (c, i) { idx[c[0]] = i; });
+  const vals = sh.getRange(2, 1, last - 1, HS_COLS.length).getDisplayValues();
+  const now = new Date().getTime(), DAY = 86400000, agg = {};
+  vals.forEach(function (r) {
+    const unit = String(r[idx.coQuan] || '').trim(); if (!unit) return;
+    const tthc = String(r[idx.tthc] || '').trim();
+    const key = unit + '||' + tthc;
+    const o = agg[key] || (agg[key] = { coQuan: unit, tthc: tthc, tong: 0, quaN: 0, quaHan: 0 });
+    o.tong++;
+    const nop = hsParseDate_(r[idx.ngayNop]), han = hsParseDate_(r[idx.han]);
+    if (nop && now - nop > days * DAY) o.quaN++;
+    if (han && now > han) o.quaHan++;
+  });
+  return { ok: true, days: days, rows: Object.keys(agg).map(function (k) { return agg[k]; }), updatedAtText: meta.updatedAtText || '' };
+}
+
+/* Đọc "dd/MM/yyyy", "dd/MM/yyyy HH:mm(:ss)" hoặc ISO "yyyy-MM-dd..." -> mili giây, hoặc 0 nếu không đọc được. */
+function hsParseDate_(v) {
+  const t = String(v || '').trim(); if (!t) return 0;
+  let m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  m = t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime();
+  return 0;
 }
 
 function hsStatus_() {
