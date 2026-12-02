@@ -169,7 +169,7 @@
 
   /* ---------- nguồn 2: hồ sơ tồn theo ngày nộp ---------- */
   function loadAged() {
-    var api = window.HOSO_TON_API || ''; try { api = api || localStorage.getItem('hscx.api') || ''; } catch (e) {}
+    var api = window.HOSO_TON_API || 'https://script.google.com/macros/s/AKfycbwDSyjO2wZsqcNs40-VR_E5G6czcqmNkjVziKBRXqVay18wlHqaTaJUiK5Wsz2tFaHJ/exec'; try { api = api || localStorage.getItem('hscx.api') || ''; } catch (e) {}
     if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(api)) return Promise.resolve();
     return new Promise(function (res) {
       var cb = '__atTon' + Date.now(), s = document.createElement('script');
