@@ -40,7 +40,7 @@ const HEADER_ROWS = 2;                       // 2 dòng tiêu đề giữ nguyê
 const COLS = 14;                             // STT, Tên đơn vị, (1)…(9), tiền khai báo, tiền đã nộp, tỷ lệ
 const COLS_S02 = 17;                         // 14 cột trên + 3 cột sổ S02 (O, P, Q)
 const S02_HEADERS = ['Phải nộp cấp trên (đ)', 'Đã nộp cấp trên (đ)', 'Còn nợ cấp trên cuối kỳ (đ)'];
-const VERSION = 10; // v10: tự đọc Sheet các xã có site (SITES) và ghi hàng của xã đúng theo các đơn vị site xã hiển thị; sau mỗi lần đồng bộ cả tỉnh cũng chạy lại; hẹn giờ 10 phút (setupSiteSync). v9: unit-row nhận thêm unit.delta (= số cấp tỉnh − tổng các đơn vị hiển thị trên site xã); đồng bộ cả tỉnh trừ delta này để hàng của xã luôn khớp site xã. v8: thêm cập nhật MỘT hàng đơn vị (nút ĐP của xã, source 'unit-row', payload.unit) + doGet?action=unit. v7: ghi nhanh hơn (bỏ xóa-rồi-ghi, định dạng 1 lần), báo LAST_SYNC trước phần nhật ký/danh mục
+const VERSION = 11; // v11: thêm Theo dõi phân bổ đảng phí (tab PhanBo). v10: tự đọc Sheet các xã có site (SITES) và ghi hàng của xã đúng theo các đơn vị site xã hiển thị; sau mỗi lần đồng bộ cả tỉnh cũng chạy lại; hẹn giờ 10 phút (setupSiteSync). v9: unit-row nhận thêm unit.delta (= số cấp tỉnh − tổng các đơn vị hiển thị trên site xã); đồng bộ cả tỉnh trừ delta này để hàng của xã luôn khớp site xã. v8: thêm cập nhật MỘT hàng đơn vị (nút ĐP của xã, source 'unit-row', payload.unit) + doGet?action=unit. v7: ghi nhanh hơn (bỏ xóa-rồi-ghi, định dạng 1 lần), báo LAST_SYNC trước phần nhật ký/danh mục
 const TZ = 'Asia/Ho_Chi_Minh';
 
 /** Định dạng số chỉ để cho đẹp: nếu ô thuộc "bảng"/cột có kiểu dữ liệu cố định thì Sheets từ chối → bỏ qua, không làm hỏng đồng bộ. */
@@ -65,6 +65,7 @@ function doGet(e) {
     if (p.action === 'unit') out = readUnit_(p);
     else if (p.action === 'chunk') out = saveChunk_(p);
     else if (p.action === 'commit') out = commit_(p);
+    else if (p.action === 'phanbo') out = pbRead_(p.idToken);
     else out = status_();
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
@@ -77,12 +78,90 @@ function doPost(e) { // nhận cả gói trong 1 lần POST (payload=JSON) — c
   try {
     const raw = (e.parameter && e.parameter.payload) || (e.postData && e.postData.contents) || '{}';
     data = JSON.parse(raw);
-    out = write_(data);
+    out = data.type === 'phanbo' ? pbWrite_(data) : write_(data);
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
     saveError_(data && data.syncId, out.error);
   }
   return reply_(out);
+}
+
+/* ---------- Theo dõi phân bổ đảng phí (tab 'PhanBo') ----------
+ * Dữ liệu tổng hợp theo tổ chức đảng từ gqtthc (không có thông tin cá nhân). Cột đầu tiên luôn là kỳ (mm/yyyy).
+ * Mỗi lần đồng bộ thay các dòng của kỳ đó, giữ nguyên các kỳ khác. */
+
+function pbSheet_() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  return ss.getSheetByName('PhanBo') || ss.insertSheet('PhanBo');
+}
+
+function pbWrite_(data) {
+  const props = PropertiesService.getScriptProperties();
+  const want = props.getProperty('SYNC_TOKEN') || props.getProperty('MAT_KHAU');
+  if (!want) throw new Error('Chưa đặt SYNC_TOKEN (hoặc MAT_KHAU) trong Thuộc tính tập lệnh.');
+  if (String(data.token || '') !== want) throw new Error('Mật khẩu đồng bộ không đúng.');
+  const ky = String(data.ky || '').slice(0, 10);
+  if (!/^\d{2}\/\d{4}$/.test(ky)) throw new Error('Kỳ không hợp lệ.');
+  const cols = (Array.isArray(data.cols) ? data.cols : []).map(function (c) { return String(c).slice(0, 120); });
+  const rows = (Array.isArray(data.rows) ? data.rows : []).slice(0, 3000);
+  if (!cols.length || !rows.length) throw new Error('Không có dữ liệu.');
+  const width = cols.length + 1;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = pbSheet_();
+    const last = sh.getLastRow();
+    let keep = [];
+    if (last >= 2 && sh.getLastColumn() >= 1) {
+      keep = sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), width)).getValues().filter(function (r) { return String(r[0]) !== ky; });
+    }
+    const body = rows.map(function (r) { return [ky].concat(cols.map(function (_, i) { const v = r[i]; return v == null ? '' : String(v).slice(0, 300); })); });
+    // Nếu cột khác bộ cột đang lưu, bỏ các kỳ cũ để không lệch cột.
+    const oldHead = last >= 1 ? sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].slice(1, width).join('|') : '';
+    if (oldHead && oldHead !== cols.join('|')) keep = [];
+    const all = keep.map(function (r) { return r.slice(0, width); }).concat(body);
+    sh.clearContents();
+    try { sh.getRange(1, 1, all.length + 1, width).setNumberFormat('@'); SpreadsheetApp.flush(); } catch (e) { /* bỏ qua */ }
+    sh.getRange(1, 1, 1, width).setValues([['Kỳ'].concat(cols)]).setFontWeight('bold').setBackground('#f3e6e6');
+    sh.getRange(2, 1, all.length, width).setValues(all);
+    SpreadsheetApp.flush();
+    const nowText = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm:ss');
+    props.setProperty('PB_LAST', JSON.stringify({ syncId: String(data.syncId || ''), rowCount: body.length, ky: ky, updatedAtText: nowText }));
+    return { ok: true, rowCount: body.length, ky: ky, updatedAtText: nowText };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function pbRead_(idToken) {
+  if (!pbIsAdmin_(idToken)) return { ok: false, error: 'forbidden' };
+  const sh = pbSheet_();
+  const last = sh.getLastRow(), lc = sh.getLastColumn();
+  const meta = JSON.parse(PropertiesService.getScriptProperties().getProperty('PB_LAST') || '{}');
+  if (last < 2 || lc < 2) return { ok: true, cols: [], rows: [], updatedAtText: meta.updatedAtText || '' };
+  const vals = sh.getRange(1, 1, last, lc).getDisplayValues();
+  return { ok: true, cols: vals[0], rows: vals.slice(1), updatedAtText: meta.updatedAtText || '' };
+}
+
+
+/* Quyền xem: dùng lại whoami của dự án đăng nhập quản trị (nhóm Toàn quyền hoặc Thu đảng phí). */
+const PB_AUTH_DEFAULT = 'https://script.google.com/macros/s/AKfycbym3FHqtE20kg8F3SCuc6LizXSwGhSFT-KBY90c58BuOuRigFbOdyruPkTx4uBscZ-ibw/exec';
+function pbIsAdmin_(idToken) {
+  if (!idToken) return false;
+  const cache = CacheService.getScriptCache();
+  const key = 'pbadm_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(idToken), Utilities.Charset.UTF_8));
+  const hit = cache.get(key);
+  if (hit) return hit === '1';
+  const base = PropertiesService.getScriptProperties().getProperty('AUTH_ENDPOINT') || PB_AUTH_DEFAULT;
+  let ok = false;
+  try {
+    const res = UrlFetchApp.fetch(base + '?action=whoami&idToken=' + encodeURIComponent(idToken), { muteHttpExceptions: true, followRedirects: true });
+    const d = JSON.parse(res.getContentText());
+    const perms = Array.isArray(d.perms) && d.perms.length ? d.perms : ['all'];
+    ok = !!(d && d.ok && d.role === 'admin' && ['all', 'dp'].some(function (k) { return perms.indexOf(k) >= 0; }));
+  } catch (err) { ok = false; }
+  cache.put(key, ok ? '1' : '0', ok ? 300 : 30);
+  return ok;
 }
 
 function saveError_(syncId, error) {
