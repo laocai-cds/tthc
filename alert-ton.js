@@ -59,7 +59,7 @@
   var css = document.createElement('style'); css.id = 'alert-ton-css';
   css.textContent =
     '.at-bar{display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 52px);margin:8px 26px 0;padding:8px 14px;border:0;border-radius:14px;cursor:pointer;font-weight:800;font-size:13px;line-height:1.2;font-family:inherit;letter-spacing:.3px;color:#fff;background:linear-gradient(100deg,#b4161f,#d6281f 55%,#e8452c);box-shadow:0 6px 16px rgba(180,22,31,.28)}' +
-    '.at-bar:hover{filter:brightness(1.07)}.at-bar i{width:9px;height:9px;border-radius:50%;background:#ffd34d;animation:atp 1.4s infinite}.at-bar.ok{background:linear-gradient(100deg,#1f9d63,#0d6e44);box-shadow:0 6px 16px rgba(20,120,70,.28)}.at-bar.ok i{animation:none;background:#c9ffdf}' +
+    '.at-tk{font-weight:800;padding:3px 10px;border-radius:8px;background:rgba(255,255,255,.18);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-tk:empty{display:none}.at-tk.fl{animation:atfl 3.2s both}@keyframes atfl{0%{opacity:0;transform:translateY(6px);background:#ffd34d;color:#8a1018}12%{opacity:1;transform:none;background:#ffd34d;color:#8a1018}28%{background:rgba(255,255,255,.18);color:#fff}88%{opacity:1}100%{opacity:.15}}.at-bar:hover{filter:brightness(1.07)}.at-bar i{width:9px;height:9px;border-radius:50%;background:#ffd34d;animation:atp 1.4s infinite}.at-bar.ok{background:linear-gradient(100deg,#1f9d63,#0d6e44);box-shadow:0 6px 16px rgba(20,120,70,.28)}.at-bar.ok i{animation:none;background:#c9ffdf}' +
     '@keyframes atp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.5)}}' +
     '#alertTonOv .at-cfg{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:6px 14px;background:#fff4f2;border-bottom:1px solid #f1d3cf;font-size:12px;color:#7a1f1a}' +
     '#alertTonOv .at-cfg input{width:54px;padding:3px 5px;border:1px solid #e0b4af;border-radius:6px;font-weight:700;font-size:12px;font-family:inherit;text-align:center}' +
@@ -82,7 +82,7 @@
     if (!host || !host.parentNode) return false;
     chip = document.createElement('button'); chip.type = 'button'; chip.className = 'at-bar'; chip.id = 'alertTonChip';
     chip.title = 'Đơn vị có tỷ lệ từ chối cao hoặc hồ sơ tồn quá hạn';
-    chip.innerHTML = '<i></i><span>Cảnh báo hồ sơ tồn</span>';
+    chip.innerHTML = '<i></i><span>Cảnh báo hồ sơ tồn</span><b class="at-tk"></b>';
     chip.onclick = open;
     host.parentNode.insertBefore(chip, host.nextSibling);
     return true;
@@ -92,6 +92,23 @@
     var n = compute().length;
     chip.classList.toggle('ok', n === 0);
     chip.querySelector('span').textContent = n ? 'Cảnh báo hồ sơ tồn · ' + fmt(n) + ' đơn vị' : 'Không có đơn vị cảnh báo';
+    tkItems = n ? compute().map(tkText) : []; if (!tkItems.length) { var t0 = chip.querySelector('.at-tk'); if (t0) t0.textContent = ''; }
+    if (tkItems.length && !tkTimer) { tkIdx = 0; tkShow(); tkTimer = setInterval(tkShow, 3200); }
+  }
+  var tkItems = [], tkIdx = 0, tkTimer = null;
+  function tkText(x) {
+    var nm = (typeof short === 'function' ? short(x.unit) : x.unit), t;
+    var sum = function (arr) { return arr.reduce(function (s, r) { return s + r.n; }, 0); };
+    if (x.late.length) t = 'quá hạn ' + sum(x.late) + ' hồ sơ';
+    else if (x.old.length) t = 'tồn quá ' + cfg.days + ' ngày: ' + sum(x.old) + ' hồ sơ';
+    else { var r = x.rej.slice().sort(function (a, b) { return b.rate - a.rate; })[0]; t = 'từ chối ' + (r.rate * 100).toFixed(2).replace('.', ',') + '% (' + r.rej + '/' + r.rc + ') · ' + r.p; }
+    return nm + ' – ' + t;
+  }
+  function tkShow() {
+    if (!chip || !chip.isConnected || !tkItems.length) return;
+    var el = chip.querySelector('.at-tk'); if (!el) return;
+    el.textContent = tkItems[tkIdx % tkItems.length]; tkIdx++;
+    el.classList.remove('fl'); void el.offsetWidth; el.classList.add('fl');
   }
 
   /* ---------- popup ---------- */
