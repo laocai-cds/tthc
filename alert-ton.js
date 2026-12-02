@@ -92,7 +92,7 @@
     var n = compute().length;
     chip.classList.toggle('ok', n === 0);
     chip.querySelector('span').textContent = n ? 'Cảnh báo hồ sơ tồn · ' + fmt(n) + ' đơn vị' : 'Không có đơn vị cảnh báo';
-    tkItems = n ? compute().map(tkText) : []; if (!tkItems.length) { var t0 = chip.querySelector('.at-tk'); if (t0) t0.textContent = ''; }
+    tkItems = n ? compute().filter(function (x) { return x.late.length || x.old.length || x.pend.length; }).map(tkText) : []; if (!tkItems.length) { var t0 = chip.querySelector('.at-tk'); if (t0) t0.textContent = ''; }
     if (tkItems.length && !tkTimer) { tkIdx = 0; tkShow(); tkTimer = setInterval(tkShow, 3200); }
   }
   var tkItems = [], tkIdx = 0, tkTimer = null;
@@ -101,7 +101,7 @@
     var sum = function (arr) { return arr.reduce(function (s, r) { return s + r.n; }, 0); };
     if (x.late.length) t = 'quá hạn ' + sum(x.late) + ' hồ sơ';
     else if (x.old.length) t = 'tồn quá ' + cfg.days + ' ngày: ' + sum(x.old) + ' hồ sơ';
-    else { var r = x.rej.slice().sort(function (a, b) { return b.rate - a.rate; })[0]; t = 'từ chối ' + (r.rate * 100).toFixed(2).replace('.', ',') + '% (' + r.rej + '/' + r.rc + ') · ' + r.p; }
+    else { var ps = x.pend.slice().sort(function (a, b) { return b.n - a.n; }); t = 'chưa xong ' + sum(ps) + ' hồ sơ · ' + ps.map(function (r) { return r.p + ' ' + r.n; }).join(', '); }
     return nm + ' – ' + t;
   }
   function tkShow() {
