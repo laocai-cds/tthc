@@ -135,6 +135,14 @@
   }
   /* Làm mới: tải lại số 03 (tháng hiện tại) + số hồ sơ tồn theo ngày nộp rồi vẽ lại */
   var reloading = false;
+  /* Tự làm mới mỗi 2 phút (chỉ khi tab đang hiện): tải lại số 03 + hồ sơ tồn, vẽ lại popup nếu đang mở */
+  function autoRefresh() {
+    if (reloading || document.hidden) return; reloading = true;
+    var p03 = typeof window.__reload03 === 'function' ? window.__reload03().catch(function () { return false; }) : Promise.resolve(false);
+    Promise.all([p03, loadAged()]).then(function () {
+      refreshChip(); if (ov && ov.classList.contains('open')) render();
+    }).catch(function () {}).then(function () { reloading = false; });
+  }
   function reloadAll() {
     if (reloading) return; reloading = true;
     var b = ov.querySelector('#atReload'), old = '⟳ Làm mới'; b.disabled = true; b.textContent = 'Đang tải…';
@@ -203,6 +211,6 @@
   }
 
   function boot() { mountChip(); try { refreshChip(); } catch (e) {} }
-  var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(function () { loadAged().then(refreshChip); }, 600000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000); setInterval(function () { try { paintMapBtn(); } catch (e) {} }, 1500); } else if (tries > 80) clearInterval(iv); }, 500);
+  var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(autoRefresh, 120000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000); setInterval(function () { try { paintMapBtn(); } catch (e) {} }, 1500); } else if (tries > 80) clearInterval(iv); }, 500);
   window.AlertTon = { compute: compute, text: zaloText, open: open, refresh: refreshChip };
 })();
