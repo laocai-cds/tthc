@@ -125,12 +125,25 @@
     document.body.appendChild(ov);
     ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-at-close]')) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('open')) close(); });
-    ov.querySelector('#atApply').onclick = function () {
+    var PH = 'cfb789f892fdf2a45ab1bc1f046932df431a7708165393e0f13fab2c9267c0eb', unlocked = false;
+    function sha(t) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); }
+    function askPass() {
+      if (unlocked) return Promise.resolve(true);
+      try { if (sessionStorage.getItem('tthc.alertTon.ok') === '1') return Promise.resolve(true); } catch (e) {}
+      var v = prompt('Nhập mật khẩu để áp dụng ngưỡng cảnh báo:');
+      if (v == null) return Promise.resolve(false);
+      return sha(v.trim()).then(function (h) {
+        if (h !== PH) { alert('Mật khẩu không đúng.'); return false; }
+        unlocked = true; try { sessionStorage.setItem('tthc.alertTon.ok', '1'); } catch (e) {} return true;
+      }).catch(function () { return false; });
+    }
+    ov.querySelector('#atApply').onclick = function () { askPass().then(function (ok) { if (ok) applyCfg(); }); };
+    function applyCfg() {
       cfg.rate = +ov.querySelector('#atRate').value || 30; cfg.min = +ov.querySelector('#atMin').value || 5; var d = +ov.querySelector('#atDays').value || 7;
       var changed = d !== cfg.days; cfg.days = d;
       try { localStorage.setItem(LSK, JSON.stringify(cfg)); } catch (e) {}
       if (changed) loadAged().then(function () { render(); refreshChip(); }); else { render(); refreshChip(); }
-    };
+    }
     ov.querySelector('#atZalo').onclick = copyZalo;
     ov.querySelector('#atReload').onclick = reloadAll;
   }
