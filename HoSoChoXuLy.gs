@@ -52,6 +52,7 @@ function doGet(e) {
     if (p.action === 'hoso') out = hsRead_(p.idToken);
     else if (p.action === 'hoso_status') out = hsStatus_();
     else if (p.action === 'hoso_ton') out = hsTon_(p.days);
+    else if (p.action === 'phanbo') out = pbRead_(p.idToken);
     else out = { ok: true, service: 'ho-so-cho-xu-ly' };
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
@@ -64,8 +65,9 @@ function doPost(e) {
   try {
     const raw = (e.parameter && e.parameter.payload) || (e.postData && e.postData.contents) || '{}';
     data = JSON.parse(raw);
-    if (data.type !== 'hoso') throw new Error('Sai loại dữ liệu.');
-    out = hsWrite_(data);
+    if (data.type === 'phanbo') out = pbWrite_(data);
+    else if (data.type !== 'hoso') throw new Error('Sai loại dữ liệu.');
+    else out = hsWrite_(data);
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
     hsSaveError_(data && data.syncId, out.error);
@@ -201,6 +203,64 @@ function hsIsAdmin_(idToken) {
   }
   cache.put(key, ok ? '1' : '0', ok ? 300 : 30);
   return ok;
+}
+
+/* ---------- Theo dõi phân bổ đảng phí (tab 'PhanBo') ----------
+ * Dữ liệu tổng hợp theo tổ chức đảng từ gqtthc (không có thông tin cá nhân). Cột đầu tiên luôn là kỳ (mm/yyyy).
+ * Mỗi lần đồng bộ thay các dòng của kỳ đó, giữ nguyên các kỳ khác. */
+
+function pbSheet_() {
+  const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive();
+  return ss.getSheetByName('PhanBo') || ss.insertSheet('PhanBo');
+}
+
+function pbWrite_(data) {
+  const props = PropertiesService.getScriptProperties();
+  const want = props.getProperty('SYNC_TOKEN');
+  if (!want) throw new Error('Máy chủ chưa cấu hình SYNC_TOKEN.');
+  if (hsHash_(String(data.token || '')) !== hsHash_(want)) throw new Error('Mật khẩu đồng bộ không đúng.');
+  const ky = String(data.ky || '').slice(0, 10);
+  if (!/^\d{2}\/\d{4}$/.test(ky)) throw new Error('Kỳ không hợp lệ.');
+  const cols = (Array.isArray(data.cols) ? data.cols : []).map(function (c) { return String(c).slice(0, 120); });
+  const rows = (Array.isArray(data.rows) ? data.rows : []).slice(0, 3000);
+  if (!cols.length || !rows.length) throw new Error('Không có dữ liệu.');
+  const width = cols.length + 1;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = pbSheet_();
+    const last = sh.getLastRow();
+    let keep = [];
+    if (last >= 2 && sh.getLastColumn() >= 1) {
+      keep = sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), width)).getValues().filter(function (r) { return String(r[0]) !== ky; });
+    }
+    const body = rows.map(function (r) { return [ky].concat(cols.map(function (_, i) { const v = r[i]; return v == null ? '' : String(v).slice(0, 300); })); });
+    // Nếu cột khác bộ cột đang lưu, bỏ các kỳ cũ để không lệch cột.
+    const oldHead = last >= 1 ? sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].slice(1, width).join('|') : '';
+    if (oldHead && oldHead !== cols.join('|')) keep = [];
+    const all = keep.map(function (r) { return r.slice(0, width); }).concat(body);
+    sh.clearContents();
+    try { sh.getRange(1, 1, all.length + 1, width).setNumberFormat('@'); SpreadsheetApp.flush(); } catch (e) { /* bỏ qua */ }
+    sh.getRange(1, 1, 1, width).setValues([['Kỳ'].concat(cols)]).setFontWeight('bold').setBackground('#f3e6e6');
+    sh.getRange(2, 1, all.length, width).setValues(all);
+    SpreadsheetApp.flush();
+    const nowText = Utilities.formatDate(new Date(), HS.TZ, 'dd/MM/yyyy HH:mm:ss');
+    props.setProperty('PB_LAST', JSON.stringify({ syncId: String(data.syncId || ''), rowCount: body.length, ky: ky, updatedAtText: nowText }));
+    return { ok: true, rowCount: body.length, ky: ky, updatedAtText: nowText };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function pbRead_(idToken) {
+  if (!hsIsAdmin_(idToken)) return { ok: false, error: 'forbidden' };
+  const sh = pbSheet_();
+  const last = sh.getLastRow(), lc = sh.getLastColumn();
+  const meta = JSON.parse(PropertiesService.getScriptProperties().getProperty('PB_LAST') || '{}');
+  if (last < 2 || lc < 2) return { ok: true, cols: [], rows: [], updatedAtText: meta.updatedAtText || '' };
+  const vals = sh.getRange(1, 1, last, lc).getDisplayValues();
+  return { ok: true, cols: vals[0], rows: vals.slice(1), updatedAtText: meta.updatedAtText || '' };
 }
 
 /* ---------- Tiện ích ---------- */
