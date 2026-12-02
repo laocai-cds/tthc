@@ -68,6 +68,7 @@
     '#alertTonOv .at-tag{display:inline-block;margin:2px 5px 2px 0;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}' +
     '#alertTonOv .t-rej{background:#fde3e0;color:#a3231b}#alertTonOv .t-old{background:#fff0d6;color:#9a5a00}#alertTonOv .t-late{background:#d6281f;color:#fff}#alertTonOv .t-pend{background:#eef1f6;color:#4a5a73}' +
     '#alertTonOv .at-note{padding:6px 14px 10px;font-size:11.5px;color:#6b7a90}' +
+    '.hm-alert{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;font-weight:800;font-size:10.5px;line-height:1.2;font-family:inherit;color:#fff;background:linear-gradient(135deg,#d6281f,#9d0b12);box-shadow:0 1px 6px rgba(180,20,20,.35);white-space:nowrap}.hm-alert i{width:7px;height:7px;border-radius:50%;background:#ffd34d;animation:atp 1.4s infinite}.hm-alert.ok{background:linear-gradient(135deg,#1f9d63,#0d6e44)}.hm-alert.ok i{animation:none;background:#c9ffdf}' +
     '@media(max-width:560px){.at-chip{margin-left:0}#alertTonOv .at-cfg{gap:6px 10px}}';
   document.head.appendChild(css);
 
@@ -82,9 +83,27 @@
     host.parentNode.insertBefore(chip, host.nextSibling);
     return true;
   }
+  var lastN = 0;
+  function mountMapBtn() {
+    var hosts = document.querySelectorAll('.hm-head [data-hm-zoom], .hmz-head .hmz-x');
+    Array.prototype.forEach.call(hosts, function (z) {
+      var par = z.parentNode; if (!par || par.querySelector('.hm-alert')) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'hm-alert' + (lastN ? '' : ' ok'); b.setAttribute('data-at-open', '');
+      b.title = 'Đơn vị có tỷ lệ từ chối cao hoặc hồ sơ tồn quá hạn';
+      b.innerHTML = '<i></i><span>' + (lastN ? 'Cảnh báo ' + fmt(lastN) : 'Hồ sơ ổn') + '</span>';
+      par.insertBefore(b, z);
+    });
+  }
+  function paintMapBtn() {
+    mountMapBtn();
+    Array.prototype.forEach.call(document.querySelectorAll('.hm-alert'), function (b) {
+      b.classList.toggle('ok', !lastN); b.querySelector('span').textContent = lastN ? 'Cảnh báo ' + fmt(lastN) : 'Hồ sơ ổn';
+    });
+  }
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-at-open]'); if (t) { e.preventDefault(); e.stopPropagation(); open(); } }, true);
   function refreshChip() {
     if (!mountChip()) return;
-    var n = compute().length;
+    var n = compute().length; lastN = n; paintMapBtn();
     chip.classList.toggle('ok', n === 0);
     chip.querySelector('span').textContent = n ? 'Cảnh báo hồ sơ tồn · ' + fmt(n) + ' đơn vị' : 'Không có đơn vị cảnh báo';
   }
@@ -167,6 +186,6 @@
   }
 
   function boot() { mountChip(); try { refreshChip(); } catch (e) {} }
-  var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(function () { loadAged().then(refreshChip); }, 600000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000); } else if (tries > 80) clearInterval(iv); }, 500);
+  var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(function () { loadAged().then(refreshChip); }, 600000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000); setInterval(function () { try { paintMapBtn(); } catch (e) {} }, 1500); } else if (tries > 80) clearInterval(iv); }, 500);
   window.AlertTon = { compute: compute, text: zaloText, open: open, refresh: refreshChip };
 })();
