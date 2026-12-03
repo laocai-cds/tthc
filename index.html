@@ -7196,7 +7196,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var t=setTimeout(function(){done();rej(new Error('timeout'))},ms||25000);
     window[cb]=function(d){done();res(d)};s.onerror=function(){done();rej(new Error('net'))};
     s.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+cb;document.head.appendChild(s)})}
-  function filtered(){var q=fold(g('pbQ').value.trim());var li=lvIdx(),lc=li>0?li-1:-1;var l=rows.filter(function(r){if(lc>=0&&lvF!=='all'){var lv=+r[lc+1]||1;if(lvF==='1'?lv!==1:lv<2)return false}return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)});
+  function filtered(){var q=fold(g('pbQ').value.trim());var li=lvIdx(),lc=li>0?li-1:-1;var l=rows.filter(function(r){if(lc>=0&&lvF!=='all'&&!q){var lv=+r[lc+1]||1;if(lvF==='1'?lv!==1:lv<2)return false}return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)});
     baseL=l;if(rF!==''){var G=GRP.filter(function(x){return x[0]===rF})[0];l=l.filter(function(r){var v=rateOf(r);return v>=G[3]&&v<G[4]})}
     var c=sCol;if(c==null){if(lc>=0&&lvF==='all')return l;c=cols.slice(1).findIndex(function(x){return /^tỉ lệ/i.test(x)});if(c<0)return l}
     var key=function(r){var v=r[c+1];if(/%\s*$/.test(String(v)))return parseFloat(String(v).replace('%','').replace(',','.'))||0;return isNum(v)?toNum(v):String(v==null?'':v)};
@@ -7226,7 +7226,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     list.forEach(function(r,i){var tr=document.createElement('tr');tr.appendChild(Object.assign(document.createElement('td'),{textContent:i+1}));
       dc.forEach(function(c,j){if(HID.test(c))return;var v=r[j+1],td=document.createElement('td');
         if(isNum(v)&&!/^(mã|stt|cấp)/i.test(c)&&String(v).replace(/\D/g,'').length<14){td.className='n';td.textContent=v;if(lcx<0||lvF!=='2'?(lcx<0||(+r[lcx+1]||1)===1):false)sum[j]=(sum[j]||0)+toNum(v)}else td.textContent=v==null||v===''?'—':v;
-        if(/^tên đơn vị/i.test(c)&&lcx>=0){var lvl=+r[lcx+1]||1;if(lvl>1){td.style.paddingLeft=(8+(lvl-1)*16)+'px';td.textContent='↳ '+td.textContent;td.style.fontWeight='600'}}
+        if(/^tên đơn vị/i.test(c)&&lcx>=0){var lvl=+r[lcx+1]||1;if(lvl>1){td.style.paddingLeft=(8+(lvl-1)*16)+'px';td.textContent='↳ '+td.textContent;td.style.fontWeight='600';var pci=dc.indexOf('Đơn vị cấp trên');if(pci>=0&&r[pci+1]){var ps=document.createElement('small');ps.style.cssText='display:block;font-weight:600;color:#6b7280;font-size:10.5px';ps.textContent='thuộc '+r[pci+1];td.appendChild(ps)}}}
         if(/^tên đơn vị/i.test(c)){var cd=codeOf(r),kn=kidIdx.d[cd]||0;if(kn){td.className='pb-nm has';td.title='Bấm để xem đơn vị con';td.textContent='';td.appendChild(document.createTextNode(lcx>=0&&(+r[lcx+1]||1)>1?'↳ '+r[j+1]:r[j+1]));var bg=document.createElement('span');bg.className='pb-kid';bg.textContent='▸ '+kn+' đơn vị con';td.appendChild(bg);td.onclick=(function(c2,n2){return function(){openKids(c2,n2)}})(cd,r[j+1])}}
         if(/^tỉ lệ/i.test(c)){td.className='n pb-rate';var pv=parseFloat(String(v).replace('%','').replace(',','.'))||0;rateClr(td,pv)}
         tr.appendChild(td)});b.appendChild(tr)});
