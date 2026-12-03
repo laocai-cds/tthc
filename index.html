@@ -7149,6 +7149,10 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 #pcBox .pc-act{display:flex;gap:8px}#pcBox .pc-act button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:9px;cursor:pointer;font-weight:700}
 #pcBox .pc-bar{display:flex;gap:8px;padding:10px 18px;flex-wrap:wrap;border-bottom:1px solid #e6d6f0}
 #pcBox .pc-bar input,#pcBox .pc-bar select{padding:7px 10px;border:1px solid #d5bfe6;border-radius:9px;font:inherit}#pcBox .pc-bar input{flex:1 1 240px}
+#pcBox .pc-grp{padding:6px 12px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #e6d6f0}
+#pcBox .pb-g{border:2px solid var(--gc);background:#fff;color:var(--gc);border-radius:10px;padding:2px 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;gap:7px;align-items:center}
+#pcBox .pb-g b{background:var(--gc);color:#fff;border-radius:999px;padding:0 8px;font-size:12px}
+#pcBox .pb-g.on{background:var(--gc);color:#fff}#pcBox .pb-g.on b{background:#fff;color:var(--gc)}
 #pcBox .pc-tbl{overflow:auto;padding:0 12px 10px}
 #pcBox table{border-collapse:collapse;width:100%;font-size:12px;table-layout:auto}#pcBox th{position:sticky;top:0;background:#f3e9fa;color:#5b1a8f;text-align:left;padding:6px 5px;font-size:11.5px;line-height:1.25;white-space:normal;vertical-align:bottom;border-bottom:2px solid #d5bfe6;font-weight:800;cursor:pointer}
 #pcBox td{padding:5px 5px;border-bottom:1px solid #eee3f5;font-weight:700;color:#1b2a41}#pcBox td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -7171,6 +7175,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <div class="pc-head"><div><h3 id="pcTtl">Đơn vị con</h3><p class="pc-sub" id="pcSub"></p></div><div class="pc-act"><button type="button" id="pcCsv">⬇ CSV</button><button type="button" id="pcClose" aria-label="Đóng">✕</button></div></div>
 <div class="pc-crumb" id="pcCrumb"></div>
 <div class="pc-bar"><input type="search" id="pcQ" placeholder="Tìm đơn vị con…" autocomplete="off"><select id="pcMode" aria-label="Phạm vi"><option value="d">Cấp kế tiếp (trực tiếp)</option><option value="a">Tất cả cấp dưới</option></select></div>
+<div class="pb-grp pc-grp" id="pcGrp"></div>
 <div class="pc-tbl"><table><thead><tr id="pcHead"></tr></thead><tbody id="pcBody"></tbody><tfoot><tr id="pcFoot"></tr></tfoot></table><div class="pc-msg" id="pcMsg" hidden></div></div>
 </div></div>
 <script id="pbJs">
@@ -7286,16 +7291,18 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     }catch(e){setMsg('Lỗi nhập Excel: '+(e&&e.message||e),true)}
   }
   g('pbXls').onclick=function(){g('pbFile').value='';g('pbFile').click()};g('pbFile').onchange=function(){var f=this.files&&this.files[0];if(f)importXls(f)};
-  var stk=[],pcSort=null,pcDir=1;
+  var stk=[],pcSort=null,pcDir=1,pcR='';
   function kidRows(code,mode){var out=[];rows.forEach(function(r){if(ky&&String(r[0])!==ky)return;var c=codeOf(r);if(!c||c===code||c.indexOf(code+'.')!==0)return;if(mode==='d'&&parOf(c)!==code)return;out.push(r)});
     out.sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});return out}
   function nameOf(code){var ni=cols.slice(1).findIndex(function(x){return /^tên đơn vị/i.test(x)});for(var i=0;i<rows.length;i++){if(codeOf(rows[i])===code&&(!ky||String(rows[i][0])===ky))return rows[i][ni+1]}return code}
-  function openKids(code,name){stk=stk.filter(function(x){return x.code!==code&&code.indexOf(x.code+'.')===0});stk.push({code:code,name:name||nameOf(code)});pcSort=null;pcDir=1;g('pcQ').value='';g('pcMode').value='d';g('pcOv').classList.add('on');pcRender()}
+  function openKids(code,name){stk=stk.filter(function(x){return x.code!==code&&code.indexOf(x.code+'.')===0});stk.push({code:code,name:name||nameOf(code)});pcSort=null;pcDir=1;pcR='';g('pcQ').value='';g('pcMode').value='d';g('pcOv').classList.add('on');pcRender()}
   function pcRender(){
     var top=stk[stk.length-1];if(!top)return;var mode=g('pcMode').value,q=fold(g('pcQ').value.trim());
     var dc=cols.slice(1),li=dc.indexOf('Cấp'),ni=dc.findIndex(function(x){return /^tên đơn vị/i.test(x)});
     var show=dc.map(function(c,j){return j}).filter(function(j){return !/^(cấp|đơn vị cấp trên|trạng thái)$/i.test(dc[j])});
-    var all=kidRows(top.code,mode),list=all.filter(function(r){return !q||fold(r.slice(1).join(' ')).indexOf(q)>=0});
+    var all=kidRows(top.code,mode),list=all.filter(function(r){return !q||fold(r.slice(1).join(' ')).indexOf(q)>=0}),qL=list;
+    var gp=g('pcGrp');gp.innerHTML='';GRP.forEach(function(G){var n=G[0]===''?qL.length:qL.filter(function(r){var v=rateOf(r);return v>=G[3]&&v<G[4]}).length;var b=document.createElement('button');b.type='button';b.className='pb-g'+(pcR===G[0]?' on':'');b.style.setProperty('--gc',G[2]);b.innerHTML=G[1]+' <b>'+n+'</b>';b.onclick=function(){pcR=G[0];pcRender()};gp.appendChild(b)});
+    if(pcR!==''){var GG=GRP.filter(function(x){return x[0]===pcR})[0];list=list.filter(function(r){var v=rateOf(r);return v>=GG[3]&&v<GG[4]})}
     var base=top.code.split('.').length;
     if(pcSort!=null){var key=function(r){var v=r[pcSort+1];if(/%\s*$/.test(String(v)))return parseFloat(String(v).replace('%','').replace(',','.'))||0;return isNum(v)?toNum(v):String(v==null?'':v)};
       list=list.slice().sort(function(a,b){var x=key(a),y=key(b);return((typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y),'vi'))*pcDir})}
@@ -7319,7 +7326,10 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       if(kn){tr.className='pc-go';tr.title='Bấm để xem đơn vị con của '+r[ni+1];tr.onclick=(function(c2,n2){return function(){openKids(c2,n2)}})(c,r[ni+1])}
       bd.appendChild(tr)});
     ft.appendChild(document.createElement('td'));
-    show.forEach(function(j,k){var td=document.createElement('td');td.className='n';td.textContent=k===0?'Tổng ('+list.length+')':(sum[k]==null?'':fmtN(sum[k]));ft.appendChild(td)});
+    show.forEach(function(j,k){var td=document.createElement('td');td.className='n';td.textContent=k===0?'Tổng ('+list.length+')':(sum[k]==null?'':fmtN(sum[k]));
+      if(/^tỉ lệ/i.test(dc[j])){var a1=show.findIndex(function(x){return /\(1\)/.test(dc[x])}),a2=show.findIndex(function(x){return /\(2\)/.test(dc[x])}),a3=show.findIndex(function(x){return /\(3\)/.test(dc[x])});
+        if(a1>=0&&a3>=0&&sum[a1]!=null&&sum[a3]!=null){var dn=sum[a1]-(a2>=0&&sum[a2]?sum[a2]:0);if(dn>0){var tq=Math.floor(sum[a3]/dn*10000)/100;td.className='n pb-rate';td.textContent=tq.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';td.title='Tỉ lệ phân bổ chung = (3) ÷ ((1) − (2))';rateClr(td,tq)}}}
+      ft.appendChild(td)});
     var m=g('pcMsg');m.hidden=!!list.length;m.textContent=list.length?'':(all.length?'Không có đơn vị phù hợp.':'Đơn vị này không có đơn vị con có số liệu.');
     pcCur={show:show,list:list,dc:dc};setTimeout(function(){fit(g('pcBox'))},0)}
   var pcCur=null;
