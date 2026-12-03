@@ -7146,7 +7146,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <button type="button" id="pbOpen" hidden>Theo dõi phân bổ đảng phí</button>
 <div id="pbOv" role="dialog" aria-modal="true" aria-labelledby="pbTtl"><div id="pbBox">
 <div class="pb-head"><div><h3 id="pbTtl">📊 Theo dõi phân bổ đảng phí</h3><p class="pb-sub" id="pbSub">Nguồn: gqtthc.dcs.vn · Quản lý theo dõi phân bổ Đảng phí tổ chức Đảng · không gồm đơn vị hết hiệu lực.</p></div>
-<div class="pb-act"><button type="button" class="btn" id="pbXls" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
+<div class="pb-act"><button type="button" class="btn" id="pbXls" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbGx" title="Xuất Excel: đơn vị và tỉ lệ, chia theo nhóm %">⬇ Excel theo nhóm %</button><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
 <div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><select id="pbKy" aria-label="Kỳ đảng phí"></select><select id="pbLv" aria-label="Cấp đơn vị" hidden><option value="1">Đơn vị cấp 1</option><option value="2">Chỉ đơn vị con</option><option value="all">Tất cả (theo cây)</option></select></div>
 <div class="pb-grp" id="pbGrp" hidden></div>
 <div class="pb-tbl"><table><thead><tr id="pbHead"></tr></thead><tbody id="pbBody"></tbody><tfoot><tr id="pbFoot"></tr></tfoot></table><div class="pb-msg" id="pbMsg" hidden></div></div>
@@ -7309,6 +7309,19 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     a.download='don-vi-con-'+stk[stk.length-1].code+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
   g('pcClose').onclick=pcClose;g('pcCsv').onclick=pcCsv;g('pcQ').oninput=pcRender;g('pcMode').onchange=function(){pcSort=null;pcRender()};
   g('pcOv').addEventListener('click',function(e){if(e.target.id==='pcOv')pcClose()});
+  function xlsGroup(){
+    if(typeof XLSX==='undefined'){setMsg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.',true);return}
+    filtered();var ci=cols.slice(1).findIndex(function(x){return /^mã đơn vị/i.test(x)}),ni=cols.slice(1).findIndex(function(x){return /^tên đơn vị/i.test(x)});
+    if(!baseL.length||ni<0){setMsg('Không có dữ liệu để xuất.',true);return}
+    var aoa=[['TỈ LỆ HOÀN THÀNH PHÂN BỔ ĐẢNG PHÍ THEO NHÓM'+(ky?' – KỲ '+ky:'')],[stamp?'Cập nhật '+stamp:''],[]],merges=[],pct=[];
+    GRP.slice(1).forEach(function(G){var l=baseL.filter(function(r){var v=rateOf(r);return v>=G[3]&&v<G[4]}).sort(function(a,b){return rateOf(b)-rateOf(a)});
+      merges.push({s:{r:aoa.length,c:0},e:{r:aoa.length,c:3}});aoa.push(['Nhóm '+G[1]+' – '+l.length+' đơn vị']);aoa.push(['STT','Mã đơn vị','Tên đơn vị','Tỉ lệ phân bổ hoàn thành']);
+      l.forEach(function(r,i){pct.push(aoa.length);aoa.push([i+1,ci>=0?r[ci+1]:'',r[ni+1],Math.floor(rateOf(r)*100)/10000])});aoa.push([])});
+    var ws=XLSX.utils.aoa_to_sheet(aoa);ws['!merges']=merges;ws['!cols']=[{wch:6},{wch:14},{wch:42},{wch:24}];
+    pct.forEach(function(r){var c=ws[XLSX.utils.encode_cell({r:r,c:3})];if(c)c.z='0.00%'});
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Theo nhóm');
+    XLSX.writeFile(wb,'ti-le-phan-bo-theo-nhom-'+(ky||'').replace('/','-')+'.xlsx')}
+  g('pbGx').onclick=xlsGroup;
   function open(){g('pbOv').classList.add('on');render();load()}
   function close(){g('pbOv').classList.remove('on')}
   g('pbOpen').onclick=open;g('pbClose').onclick=close;g('pbReload').onclick=load;g('pbCsv').onclick=csv;
