@@ -7121,7 +7121,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <button type="button" id="pbOpen" hidden>Theo dõi phân bổ đảng phí</button>
 <div id="pbOv" role="dialog" aria-modal="true" aria-labelledby="pbTtl"><div id="pbBox">
 <div class="pb-head"><div><h3 id="pbTtl">📊 Theo dõi phân bổ đảng phí</h3><p class="pb-sub" id="pbSub">Nguồn: gqtthc.dcs.vn · Quản lý theo dõi phân bổ Đảng phí tổ chức Đảng · không gồm đơn vị hết hiệu lực.</p></div>
-<div class="pb-act"><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
+<div class="pb-act"><button type="button" class="btn" id="pbXls" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
 <div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><select id="pbKy" aria-label="Kỳ đảng phí"></select></div>
 <div class="pb-tbl"><table><thead><tr id="pbHead"></tr></thead><tbody id="pbBody"></tbody><tfoot><tr id="pbFoot"></tr></tfoot></table><div class="pb-msg" id="pbMsg" hidden></div></div>
 </div></div>
@@ -7178,6 +7178,35 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var out=[['STT'].concat(cols.slice(1))];list.forEach(function(r,i){out.push([i+1].concat(r.slice(1)))});
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+out.map(function(r){return r.map(q).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}));
     a.download='theo-doi-phan-bo-dang-phi-'+(ky||'').replace('/','-')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  /* Nhập file Excel "Theo dõi phân bổ Đảng phí tổ chức Đảng" (xuất từ gqtthc): hiện ngay, rồi (nếu có mật khẩu đồng bộ) lưu lên Sheet */
+  var XCOLS=['Mã đơn vị','Tên đơn vị','Số tiền đảng phí thu (1)','Số tiền đã hoàn/chờ hoàn (2)','Cần phân bổ: số tiền được giữ lại','Cần phân bổ: số tiền lên cấp trên','Số tiền đã phân bổ (3)','Đã phân bổ: số tiền đã giữ lại','Đã phân bổ: số tiền lên cấp trên','Tỉ lệ phân bổ hoàn thành (4)','Số tiền chưa phân bổ (5)','Trạng thái'];
+  var nv=function(v){var n=typeof v==='number'?v:Number(String(v==null?'':v).replace(/[^\d.-]/g,''));return isNaN(n)?0:n};
+  var fm=function(n){return Math.round(n).toLocaleString('vi-VN')};
+  async function importXls(file){
+    try{
+      if(typeof XLSX==='undefined'){setMsg('Chưa tải được thư viện đọc Excel. Kiểm tra mạng rồi thử lại.',true);return}
+      var wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+      var all=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),out=[],skip=0;
+      all.forEach(function(r){var ma=String(r[1]||'').trim();if(!/^A\d+\.\d+/i.test(ma))return;
+        var st=String(r[12]||'').trim();if(/hết hiệu lực/i.test(st)){skip++;return}
+        var rate=String(r[10]==null?'':r[10]);var rt=typeof r[10]==='number'?(r[10]<=1.0001&&r[10]>0?r[10]*100:r[10]):nv(rate);
+        out.push([ma,String(r[2]||'').trim()].concat([3,4,5,6,7,8,9].map(function(i){return fm(nv(r[i]))}),[rt.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%',fm(nv(r[11])),st&&st!=='-'?st:'—']))});
+      if(!out.length){setMsg('Không đọc được dòng đơn vị nào. Hãy dùng file "Theo dõi phân bổ Đảng phí tổ chức Đảng" xuất từ gqtthc.',true);return}
+      var d=new Date(),def=String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+      var k=prompt('Kỳ đảng phí của file này (MM/YYYY):',def);if(k==null)return;k=k.trim();
+      if(!/^\d{2}\/\d{4}$/.test(k)){setMsg('Kỳ không hợp lệ, cần dạng MM/YYYY (vd 12/2026).',true);return}
+      cols=['Kỳ'].concat(XCOLS);rows=out.map(function(r){return [k].concat(r)});kys=[k];
+      g('pbKy').innerHTML='<option value="'+k+'">Kỳ '+k+'</option>';ky=k;stamp='nhập từ Excel '+new Date().toLocaleString('vi-VN');render();
+      var pw=prompt('Nhập mật khẩu đồng bộ để LƯU lên Sheet (bấm Hủy nếu chỉ muốn xem tạm):');
+      if(!pw){setMsg(out.length+' đơn vị (bỏ '+skip+' đơn vị hết hiệu lực) — mới hiển thị tạm, CHƯA lưu lên Sheet.',false);return}
+      setMsg('Đang lưu '+out.length+' đơn vị lên Sheet…');
+      await fetch(getApi(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'phanbo',token:pw.trim(),ky:k,cols:XCOLS,rows:out,syncId:'xls-'+Date.now()})});
+      await new Promise(function(r){setTimeout(r,2500)});
+      loading=false;await load();var ok=rows.length&&String(rows[0][0])===k&&rows.length>=out.length;
+      if(ok)setMsg('Đã lưu '+out.length+' đơn vị (bỏ '+skip+' đơn vị hết hiệu lực).',false);else{setMsg('Chưa xác nhận được việc lưu (có thể sai mật khẩu đồng bộ). Dữ liệu vừa nhập chỉ hiển thị tạm.',true);cols=['Kỳ'].concat(XCOLS);rows=out.map(function(r){return [k].concat(r)});kys=[k];ky=k;render();setMsg('Chưa lưu được lên Sheet (sai mật khẩu đồng bộ?). Đang hiển thị tạm.',true)}
+    }catch(e){setMsg('Lỗi nhập Excel: '+(e&&e.message||e),true)}
+  }
+  g('pbXls').onclick=function(){g('pbFile').value='';g('pbFile').click()};g('pbFile').onchange=function(){var f=this.files&&this.files[0];if(f)importXls(f)};
   function open(){g('pbOv').classList.add('on');render();load()}
   function close(){g('pbOv').classList.remove('on')}
   g('pbOpen').onclick=open;g('pbClose').onclick=close;g('pbReload').onclick=load;g('pbCsv').onclick=csv;
