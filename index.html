@@ -7959,6 +7959,17 @@ html body .topbar .top-actions .date small{font-size:10px!important;padding:3px 
 }
 </style>
 
-<style id="hero-period-css">html body .hero-period{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 12px;border-radius:20px;background:linear-gradient(90deg,#b3111b,#d9252f);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;box-shadow:0 3px 8px rgba(179,17,27,.22);width:fit-content}html body .hero-period::before{content:"";width:6px;height:6px;border-radius:50%;background:#ffd97a;animation:livePulse 1.4s ease-in-out infinite}@media(max-width:600px){html body .hero-period{font-size:9.5px;padding:3px 10px}}</style>
-<script>(function(){function t(){var e=document.getElementById("heroPeriod");if(!e)return;var d=new Date();e.textContent="Kỳ triển khai - tháng "+(d.getMonth()+1)+"/"+d.getFullYear()}t();setInterval(t,60000)})();</script>
+<style id="hero-period-css">html body .hero-period{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;padding:0;background:none;box-shadow:none;width:fit-content;text-transform:uppercase}
+html body .hero-period .hp-cal{position:relative;flex:none;width:50px;border-radius:7px;background:#fff;border:1.5px solid #b3111b;box-shadow:0 4px 10px rgba(179,17,27,.25),0 1px 0 #e8c9c6 inset;overflow:visible;text-align:center;line-height:1}
+html body .hero-period .hp-cal::before,html body .hero-period .hp-cal::after{content:"";position:absolute;top:-5px;width:5px;height:10px;border-radius:3px;background:linear-gradient(#f6e3a6,#c9962b);box-shadow:0 1px 2px rgba(0,0,0,.35);z-index:2}
+html body .hero-period .hp-cal::before{left:10px}html body .hero-period .hp-cal::after{right:10px}
+html body .hero-period .hp-cal b{display:block;padding:5px 0 3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#d9252f,#a50f19);color:#fff;font-size:8.5px;font-weight:800;letter-spacing:1.4px}
+html body .hero-period .hp-cal em{display:block;padding:3px 0 2px;font-style:normal;font-family:var(--display,'Noto Serif',serif);font-size:25px;font-weight:800;color:#b3111b;letter-spacing:-1px}
+html body .hero-period .hp-cal small{display:block;padding:0 0 4px;font-size:8px;font-weight:800;color:#7a4a46;letter-spacing:1px}
+html body .hero-period .hp-t{display:flex;flex-direction:column;gap:3px;color:#b3111b;font-size:11px;font-weight:800;letter-spacing:.9px;line-height:1.15}
+html body .hero-period .hp-t i{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+html body .hero-period .hp-t i::before{content:"";width:6px;height:6px;border-radius:50%;background:#e8a317;animation:livePulse 1.4s ease-in-out infinite}
+html body .hero-period .hp-t u{text-decoration:none;color:#7a1a1a;font-size:12.5px;letter-spacing:.7px}
+@media(max-width:600px){html body .hero-period .hp-cal{width:44px}html body .hero-period .hp-cal em{font-size:21px}html body .hero-period .hp-t{font-size:9.5px}html body .hero-period .hp-t u{font-size:11px}}</style>
+<script>(function(){function t(){var e=document.getElementById("heroPeriod");if(!e)return;var d=new Date();var mo=d.getMonth()+1,yr=d.getFullYear(),txt="Kỳ triển khai - tháng "+mo+"/"+yr;e.setAttribute("aria-label",txt);e.innerHTML='<span class="hp-cal" aria-hidden="true"><b>THÁNG</b><em>'+mo+'</em><small>'+yr+'</small></span><span class="hp-t" aria-hidden="true"><i>Kỳ triển khai</i><u>Tháng '+mo+'/'+yr+'</u></span>'}t();setInterval(t,60000)})();</script>
 </body></html>
