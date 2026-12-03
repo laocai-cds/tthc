@@ -7231,7 +7231,10 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
         if(/^tỉ lệ/i.test(c)){td.className='n pb-rate';var pv=parseFloat(String(v).replace('%','').replace(',','.'))||0;rateClr(td,pv)}
         tr.appendChild(td)});b.appendChild(tr)});
     f.appendChild(Object.assign(document.createElement('td'),{textContent:''}));
-    dc.forEach(function(c,j){if(HID.test(c))return;var td=document.createElement('td');td.className='n';td.textContent=j===0?'Tổng ('+list.length+')':(sum[j]==null?'':fmtN(sum[j]));f.appendChild(td)});
+    dc.forEach(function(c,j){if(HID.test(c))return;var td=document.createElement('td');td.className='n';td.textContent=j===0?'Tổng ('+list.length+')':(sum[j]==null?'':fmtN(sum[j]));
+      if(/^tỉ lệ/i.test(c)){var i1=dc.findIndex(function(x){return /\(1\)/.test(x)}),i2=dc.findIndex(function(x){return /\(2\)/.test(x)}),i3=dc.findIndex(function(x){return /\(3\)/.test(x)});
+        if(i1>=0&&i3>=0&&sum[i1]!=null&&sum[i3]!=null){var den=sum[i1]-(i2>=0&&sum[i2]?sum[i2]:0);if(den>0){var tp=Math.floor(sum[i3]/den*10000)/100;td.className='n pb-rate';td.textContent=tp.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';td.title='Tỉ lệ phân bổ chung = Số tiền đã phân bổ (3) ÷ (Thu (1) − Hoàn (2)) của '+list.length+' đơn vị';rateClr(td,tp)}}}
+      f.appendChild(td)});
     setMsg(list.length?'':'Không có đơn vị phù hợp.');
     setTimeout(function(){fit(g('pbBox'))},0);
     g('pbSub').textContent='Nguồn: gqtthc.dcs.vn · không gồm đơn vị hết hiệu lực'+(stamp?' · cập nhật '+stamp:'');
