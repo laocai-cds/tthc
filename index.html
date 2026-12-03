@@ -7135,6 +7135,9 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 #pcBox tbody tr:nth-child(even) td{background:#faf5fd}
 #pcBox tfoot td{background:#efe0f9!important;color:#4c1585!important;border-top:2px solid #7c3aed}
 #pcBox td.pb-rate{min-width:78px;text-align:center!important}
+#pbBox td.n,#pcBox td.n{min-width:0!important;padding-right:6px!important}
+#pbBox td,#pcBox td{font-size:12px!important}#pbBox th,#pcBox th{font-size:11.5px!important;padding:6px 4px!important}
+#pbBox td:nth-child(3){white-space:normal;min-width:190px}
 #pcOv{position:fixed;inset:0;z-index:100000;background:rgba(15,25,40,.55);display:none;align-items:center;justify-content:center;padding:16px}
 #pcOv.on{display:flex}
 #pcBox{background:#fff;border-radius:16px;width:min(1500px,98vw);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.45);overflow:hidden;animation:pcIn .18s ease-out}
@@ -7229,6 +7232,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     f.appendChild(Object.assign(document.createElement('td'),{textContent:''}));
     dc.forEach(function(c,j){if(HID.test(c))return;var td=document.createElement('td');td.className='n';td.textContent=j===0?'Tổng ('+list.length+')':(sum[j]==null?'':fmtN(sum[j]));f.appendChild(td)});
     setMsg(list.length?'':'Không có đơn vị phù hợp.');
+    setTimeout(function(){fit(g('pbBox'))},0);
     g('pbSub').textContent='Nguồn: gqtthc.dcs.vn · không gồm đơn vị hết hiệu lực'+(stamp?' · cập nhật '+stamp:'');
   }
   async function load(){
@@ -7313,7 +7317,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     ft.appendChild(document.createElement('td'));
     show.forEach(function(j,k){var td=document.createElement('td');td.className='n';td.textContent=k===0?'Tổng ('+list.length+')':(sum[k]==null?'':fmtN(sum[k]));ft.appendChild(td)});
     var m=g('pcMsg');m.hidden=!!list.length;m.textContent=list.length?'':(all.length?'Không có đơn vị phù hợp.':'Đơn vị này không có đơn vị con có số liệu.');
-    pcCur={show:show,list:list,dc:dc}}
+    pcCur={show:show,list:list,dc:dc};setTimeout(function(){fit(g('pcBox'))},0)}
   var pcCur=null;
   function pcClose(){g('pcOv').classList.remove('on');stk=[]}
   function pcCsv(){if(!pcCur||!pcCur.list.length)return;var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
@@ -7335,6 +7339,8 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Theo nhóm');
     XLSX.writeFile(wb,'ti-le-phan-bo-theo-nhom-'+(ky||'').replace('/','-')+'.xlsx')}
   g('pbGx').onclick=xlsGroup;
+  function fit(box){try{var t=box.querySelector('table'),w=box.querySelector('.pb-tbl,.pc-tbl');if(!t||!w)return;t.style.zoom=1;var cw=w.clientWidth-4,tw=t.scrollWidth;if(tw>cw)t.style.zoom=Math.max(.55,cw/tw)}catch(_){}}
+  var fitAll=function(){fit(g('pbBox'));fit(g('pcBox'))};window.addEventListener('resize',fitAll);
   function open(){g('pbOv').classList.add('on');render();load()}
   function close(){g('pbOv').classList.remove('on')}
   g('pbOpen').onclick=open;g('pbClose').onclick=close;g('pbReload').onclick=load;g('pbCsv').onclick=csv;
