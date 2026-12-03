@@ -7116,6 +7116,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 #pbBox td{padding:7px 9px;border-bottom:1px solid #f3e4e2}#pbBox td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pbBox tfoot td{font-weight:800;background:#fff6f5;position:sticky;bottom:0}
 #pbBox .pb-msg{padding:22px;text-align:center;color:#5d6b82}
+#pbBox td,#pbBox tfoot td{font-weight:700;color:#1b2a41}#pbBox td.pb-rate{font-weight:800}#pbBox thead th{font-weight:800}
 @media(max-width:760px){#pbOv{padding:0}#pbBox{max-height:100vh;height:100%;border-radius:0}}
 </style>
 <button type="button" id="pbOpen" hidden>Theo dõi phân bổ đảng phí</button>
@@ -7131,7 +7132,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   var g=function(id){return document.getElementById(id)};
   var API0='https://script.google.com/macros/s/AKfycbzM63_09XGNRPq8S6lcItzJRnb8BjwL4f-EBN-FZA_wbIbEUBQ7MBApN7GHwAdYH82kbw/exec';
   var getApi=function(){try{return (localStorage.getItem('hscx.api')||'').trim()||API0}catch(_){return API0}};
-  var cols=[],rows=[],kys=[],ky='',stamp='',loading=false;
+  var cols=[],rows=[],kys=[],ky='',stamp='',loading=false,sCol=null,sDir=-1;
   var fold=function(s){return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase()};
   var isNum=function(v){return v!==''&&v!=null&&/^-?[\d.,\s]+$/.test(String(v))&&/\d/.test(String(v))};
   var toNum=function(v){var s=String(v).replace(/\s/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');var n=Number(s);return isNaN(n)?0:n};
@@ -7143,17 +7144,22 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var t=setTimeout(function(){done();rej(new Error('timeout'))},ms||25000);
     window[cb]=function(d){done();res(d)};s.onerror=function(){done();rej(new Error('net'))};
     s.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+cb;document.head.appendChild(s)})}
-  function filtered(){var q=fold(g('pbQ').value.trim());return rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)})}
+  function filtered(){var q=fold(g('pbQ').value.trim());var l=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)});
+    var c=sCol;if(c==null){c=cols.slice(1).findIndex(function(x){return /^tỉ lệ/i.test(x)});if(c<0)return l}
+    var key=function(r){var v=r[c+1];if(/%\s*$/.test(String(v)))return parseFloat(String(v).replace('%','').replace(',','.'))||0;return isNum(v)?toNum(v):String(v==null?'':v)};
+    return l.slice().sort(function(a,b){var x=key(a),y=key(b);var d=(typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y),'vi');return d*sDir})}
   function render(){
     var h=g('pbHead'),b=g('pbBody'),f=g('pbFoot');h.innerHTML='';b.innerHTML='';f.innerHTML='';
     var dc=cols.slice(1);
     if(!dc.length){setMsg(loading?'Đang tải…':'Chưa có dữ liệu. Bấm “Theo dõi phân bổ” trong app Đồng bộ DVC Lào Cai (hàng Đảng phí) để đồng bộ.');return}
     h.appendChild(Object.assign(document.createElement('th'),{textContent:'STT'}));
-    dc.forEach(function(c){h.appendChild(Object.assign(document.createElement('th'),{textContent:c}))});
+    var ac=sCol!=null?sCol:dc.findIndex(function(x){return /^tỉ lệ/i.test(x)});
+    dc.forEach(function(c,j){var th=Object.assign(document.createElement('th'),{textContent:c+(j===ac?(sDir<0?' ▼':' ▲'):'')});th.style.cursor='pointer';th.title='Bấm để sắp xếp';th.onclick=function(){if(sCol===j||(sCol==null&&j===ac))sDir=-sDir;else{sCol=j;sDir=/^(mã|tên|trạng)/i.test(c)?1:-1}render()};h.appendChild(th)});
     var list=filtered(),sum=dc.map(function(){return null});
     list.forEach(function(r,i){var tr=document.createElement('tr');tr.appendChild(Object.assign(document.createElement('td'),{textContent:i+1}));
       dc.forEach(function(c,j){var v=r[j+1],td=document.createElement('td');
         if(isNum(v)&&!/^(mã|stt)/i.test(c)&&String(v).replace(/\D/g,'').length<14){td.className='n';td.textContent=v;sum[j]=(sum[j]||0)+toNum(v)}else td.textContent=v==null||v===''?'—':v;
+        if(/^tỉ lệ/i.test(c)){td.className='n pb-rate';var pv=parseFloat(String(v).replace('%','').replace(',','.'))||0;td.style.color=pv>=100?'#0d7a3f':pv>=80?'#1d4ed8':pv>=50?'#b45309':'#b91c1c'}
         tr.appendChild(td)});b.appendChild(tr)});
     f.appendChild(Object.assign(document.createElement('td'),{textContent:''}));
     dc.forEach(function(c,j){var td=document.createElement('td');td.className='n';td.textContent=j===0?'Tổng ('+list.length+')':(sum[j]==null?'':fmtN(sum[j]));f.appendChild(td)});
