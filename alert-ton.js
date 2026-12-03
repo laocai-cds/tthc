@@ -72,6 +72,7 @@
     '#alertTonOv .at-row b{display:block;font-size:12.5px;color:#8f0b12;margin-bottom:1px}' +
     '#alertTonOv .at-tag{display:inline-block;margin:1px 4px 1px 0;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700}' +
     '#alertTonOv .t-age{background:#e8eefc;color:#1d3f91}#alertTonOv .t-fin{background:#dff5e8;color:#0d6e44}#alertTonOv .t-rej{background:#fde3e0;color:#a3231b}#alertTonOv .t-old{background:#fff0d6;color:#9a5a00}#alertTonOv .t-late{background:#d6281f;color:#fff}#alertTonOv .t-pend{background:#eef1f6;color:#4a5a73}' +
+    '#alertTonOv .at-sync{margin-left:auto;padding:5px 12px;border-radius:16px;font-size:12px;font-weight:800;background:#eef2f7;color:#41526b;white-space:nowrap}#alertTonOv .at-sync.ok{background:#e3f6ec;color:#0d6e44}#alertTonOv .at-sync.warn{background:#fff3d6;color:#8a5a00}#alertTonOv .at-sync.bad{background:#fde4e4;color:#a11a1a}' +
     '#alertTonOv .at-note{padding:6px 14px 10px;font-size:11.5px;color:#6b7a90}' +
     '@media(max-width:760px){.at-bar{width:calc(100% - 28px);margin:8px 14px 0;font-size:12px}}#alertTonOv .at-cfg{gap:6px 10px}';
   document.head.appendChild(css);
@@ -120,7 +121,7 @@
     ov.innerHTML = '<section class="pu-dlg"><button type="button" class="pu-x" aria-label="Đóng" data-at-close>×</button>' +
       '<header class="pu-head"><div class="pu-ttl"><small>Cần đôn đốc</small><h2 id="atTitle">Cảnh báo hồ sơ tồn - Trực tuyến</h2></div><div class="pu-avg"><b id="atNum">0</b><span>đơn vị</span></div></header>' +
       '<div class="at-cfg"><label>Từ chối từ <input id="atRate" type="number" min="1" max="100"> %</label><label>tối thiểu <input id="atMin" type="number" min="1"> hồ sơ</label>' +
-      '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" id="atReload" title="Tải lại số 03 thủ tục và số hồ sơ tồn mới nhất">⟳ Làm mới</button><button type="button" class="at-zalo" id="atZalo">Chép Zalo</button></div>' +
+      '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" id="atReload" title="Tải lại số 03 thủ tục và số hồ sơ tồn mới nhất">⟳ Làm mới</button><button type="button" class="at-zalo" id="atZalo">Chép Zalo</button><span class="at-sync" id="atSync">Đang đọc giờ đồng bộ…</span></div>' +
       '<div class="at-list" id="atList"></div><div class="at-note" id="atNote"></div></section>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-at-close]')) close(); });
@@ -153,7 +154,7 @@
   function autoRefresh() {
     if (reloading || document.hidden) return; reloading = true;
     var p03 = typeof window.__reload03 === 'function' ? window.__reload03().catch(function () { return false; }) : Promise.resolve(false);
-    Promise.all([p03, loadAged()]).then(function () {
+    Promise.all([p03, loadAged(), loadSync()]).then(function () {
       refreshChip(); if (ov && ov.classList.contains('open')) render();
     }).catch(function () {}).then(function () { reloading = false; });
   }
@@ -161,7 +162,7 @@
     if (reloading) return; reloading = true;
     var b = ov.querySelector('#atReload'), old = '⟳ Làm mới'; b.disabled = true; b.textContent = 'Đang tải…';
     var p03 = typeof window.__reload03 === 'function' ? window.__reload03().catch(function () { return false; }) : Promise.resolve(false);
-    Promise.all([p03, loadAged()]).then(function (r) {
+    Promise.all([p03, loadAged(), loadSync()]).then(function (r) {
       render(); refreshChip();
       b.textContent = r[0] ? 'Đã làm mới ✓' : 'Đã làm mới (03 chưa đổi)';
     }).catch(function () { b.textContent = 'Không tải được'; }).then(function () {
@@ -169,7 +170,7 @@
     });
   }
   function render() {
-    var rows = compute();
+    var rows = compute(); renderSync();
     ov.querySelector('#atRate').value = cfg.rate; ov.querySelector('#atMin').value = cfg.min; ov.querySelector('#atDays').value = cfg.days;
     ov.querySelector('#atNum').textContent = fmt(rows.length);
     ov.querySelector('#atList').innerHTML = rows.length ? rows.map(function (x) {
@@ -185,7 +186,7 @@
     ov.querySelector('#atNote').textContent = aged ? ('Hồ sơ tồn tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.') :
       'Chưa có dữ liệu ngày nộp hồ sơ nên mới cảnh báo theo tỷ lệ từ chối. Cần cập nhật Apps Script Hồ sơ chờ xử lý (action=hoso_ton) để cảnh báo tồn quá ' + cfg.days + ' ngày.';
   }
-  function open() { build(); render(); ov.classList.add('open'); }
+  function open() { build(); render(); ov.classList.add('open'); loadSync().then(renderSync); }
   function close() { if (ov) ov.classList.remove('open'); }
 
   /* ---------- chép Zalo ---------- */
@@ -205,6 +206,30 @@
     var t = zaloText(), btn = ov.querySelector('#atZalo'), done = function () { btn.textContent = 'Đã chép ✓'; setTimeout(function () { btn.textContent = 'Chép Zalo'; }, 1800); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
     function fallback() { var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
+  }
+
+  /* thời điểm "Đồng bộ 03" lần cuối (Apps Script 03 thủ tục, action=tthc03_status) */
+  var sync03 = null;
+  function loadSync() {
+    var api = 'https://script.google.com/macros/s/AKfycbym3FHqtE20kg8F3SCuc6LizXSwGhSFT-KBY90c58BuOuRigFbOdyruPkTx4uBscZ-ibw/exec';
+    return new Promise(function (res) {
+      var cb = '__atSy' + Date.now(), s = document.createElement('script');
+      var t = setTimeout(function () { delete window[cb]; s.remove(); sync03 = { err: 1 }; res(); }, 12000);
+      window[cb] = function (v) { clearTimeout(t); delete window[cb]; s.remove(); sync03 = v && v.last03 ? v.last03 : { none: 1 }; res(); };
+      s.onerror = function () { clearTimeout(t); sync03 = { err: 1 }; res(); };
+      s.src = api + '?action=tthc03_status&callback=' + cb + '&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
+  function renderSync() {
+    var e = ov && ov.querySelector('#atSync'); if (!e) return; var l = sync03 || {};
+    if (l.err) { e.className = 'at-sync bad'; e.textContent = '🔄 Không đọc được giờ đồng bộ'; return; }
+    if (l.none) { e.className = 'at-sync'; e.textContent = '🔄 Đồng bộ 03: chưa có lần nào'; return; }
+    if (!sync03) { e.className = 'at-sync'; e.textContent = 'Đang đọc giờ đồng bộ…'; return; }
+    var at = l.monthsAt || l.at || '—';
+    if (l.ok === false) { e.className = 'at-sync bad'; e.textContent = '🔄 Đồng bộ lần cuối THẤT BẠI lúc ' + at; }
+    else if ((l.failed || []).length) { e.className = 'at-sync warn'; e.textContent = '🔄 Đồng bộ lần cuối lúc ' + at + ' · có thủ tục lỗi'; }
+    else { e.className = 'at-sync ok'; e.textContent = '🔄 Đồng bộ lần cuối lúc ' + at; }
   }
 
   /* ---------- nguồn 2: hồ sơ tồn theo ngày nộp ---------- */
