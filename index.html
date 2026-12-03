@@ -7188,9 +7188,9 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       var wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
       var all=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),out=[],skip=0;
       all.forEach(function(r){var ma=String(r[1]||'').trim();if(!/^A\d+\.\d+/i.test(ma))return;
-        var st=String(r[12]||'').trim();if(/hết hiệu lực/i.test(st)){skip++;return}
+        var st=String(r[12]||'').trim();if(!/^còn hiệu lực$/i.test(st)){skip++;return}
         var rate=String(r[10]==null?'':r[10]);var rt=typeof r[10]==='number'?(r[10]<=1.0001&&r[10]>0?r[10]*100:r[10]):nv(rate);
-        out.push([ma,String(r[2]||'').trim()].concat([3,4,5,6,7,8,9].map(function(i){return fm(nv(r[i]))}),[rt.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%',fm(nv(r[11])),st&&st!=='-'?st:'—']))});
+        out.push([ma,String(r[2]||'').trim()].concat([3,4,5,6,7,8,9].map(function(i){return fm(nv(r[i]))}),[rt.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%',fm(nv(r[11])),st]))});
       if(!out.length){setMsg('Không đọc được dòng đơn vị nào. Hãy dùng file "Theo dõi phân bổ Đảng phí tổ chức Đảng" xuất từ gqtthc.',true);return}
       var d=new Date(),def=String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
       var k=prompt('Kỳ đảng phí của file này (MM/YYYY):',def);if(k==null)return;k=k.trim();
@@ -7198,12 +7198,12 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       cols=['Kỳ'].concat(XCOLS);rows=out.map(function(r){return [k].concat(r)});kys=[k];
       g('pbKy').innerHTML='<option value="'+k+'">Kỳ '+k+'</option>';ky=k;stamp='nhập từ Excel '+new Date().toLocaleString('vi-VN');render();
       var pw=prompt('Nhập mật khẩu đồng bộ để LƯU lên Sheet (bấm Hủy nếu chỉ muốn xem tạm):');
-      if(!pw){setMsg(out.length+' đơn vị (bỏ '+skip+' đơn vị hết hiệu lực) — mới hiển thị tạm, CHƯA lưu lên Sheet.',false);return}
+      if(!pw){setMsg(out.length+' đơn vị (bỏ '+skip+' đơn vị hết hiệu lực/không hiệu lực) — mới hiển thị tạm, CHƯA lưu lên Sheet.',false);return}
       setMsg('Đang lưu '+out.length+' đơn vị lên Sheet…');
       await fetch(getApi(),{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'phanbo',token:pw.trim(),ky:k,cols:XCOLS,rows:out,syncId:'xls-'+Date.now()})});
       await new Promise(function(r){setTimeout(r,2500)});
       loading=false;await load();var ok=rows.length&&String(rows[0][0])===k&&rows.length>=out.length;
-      if(ok)setMsg('Đã lưu '+out.length+' đơn vị (bỏ '+skip+' đơn vị hết hiệu lực).',false);else{setMsg('Chưa xác nhận được việc lưu (có thể sai mật khẩu đồng bộ). Dữ liệu vừa nhập chỉ hiển thị tạm.',true);cols=['Kỳ'].concat(XCOLS);rows=out.map(function(r){return [k].concat(r)});kys=[k];ky=k;render();setMsg('Chưa lưu được lên Sheet (sai mật khẩu đồng bộ?). Đang hiển thị tạm.',true)}
+      if(ok)setMsg('Đã lưu '+out.length+' đơn vị (bỏ '+skip+' đơn vị hết hiệu lực/không hiệu lực).',false);else{setMsg('Chưa xác nhận được việc lưu (có thể sai mật khẩu đồng bộ). Dữ liệu vừa nhập chỉ hiển thị tạm.',true);cols=['Kỳ'].concat(XCOLS);rows=out.map(function(r){return [k].concat(r)});kys=[k];ky=k;render();setMsg('Chưa lưu được lên Sheet (sai mật khẩu đồng bộ?). Đang hiển thị tạm.',true)}
     }catch(e){setMsg('Lỗi nhập Excel: '+(e&&e.message||e),true)}
   }
   g('pbXls').onclick=function(){g('pbFile').value='';g('pbFile').click()};g('pbFile').onchange=function(){var f=this.files&&this.files[0];if(f)importXls(f)};
