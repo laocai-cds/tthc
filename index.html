@@ -7123,7 +7123,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <div id="pbOv" role="dialog" aria-modal="true" aria-labelledby="pbTtl"><div id="pbBox">
 <div class="pb-head"><div><h3 id="pbTtl">📊 Theo dõi phân bổ đảng phí</h3><p class="pb-sub" id="pbSub">Nguồn: gqtthc.dcs.vn · Quản lý theo dõi phân bổ Đảng phí tổ chức Đảng · không gồm đơn vị hết hiệu lực.</p></div>
 <div class="pb-act"><button type="button" class="btn" id="pbXls" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
-<div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><select id="pbKy" aria-label="Kỳ đảng phí"></select></div>
+<div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><select id="pbKy" aria-label="Kỳ đảng phí"></select><select id="pbLv" aria-label="Cấp đơn vị" hidden><option value="1">Đơn vị cấp 1</option><option value="2">Chỉ đơn vị con</option><option value="all">Tất cả (theo cây)</option></select></div>
 <div class="pb-tbl"><table><thead><tr id="pbHead"></tr></thead><tbody id="pbBody"></tbody><tfoot><tr id="pbFoot"></tr></tfoot></table><div class="pb-msg" id="pbMsg" hidden></div></div>
 </div></div>
 <script id="pbJs">
@@ -7132,7 +7132,8 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   var g=function(id){return document.getElementById(id)};
   var API0='https://script.google.com/macros/s/AKfycbzM63_09XGNRPq8S6lcItzJRnb8BjwL4f-EBN-FZA_wbIbEUBQ7MBApN7GHwAdYH82kbw/exec';
   var getApi=function(){try{return (localStorage.getItem('hscx.api')||'').trim()||API0}catch(_){return API0}};
-  var cols=[],rows=[],kys=[],ky='',stamp='',loading=false,sCol=null,sDir=-1;
+  var cols=[],rows=[],kys=[],ky='',stamp='',loading=false,sCol=null,sDir=-1,lvF='1';
+  var lvIdx=function(){return cols.indexOf('Cấp')};
   var fold=function(s){return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase()};
   var isNum=function(v){return v!==''&&v!=null&&/^-?[\d.,\s]+$/.test(String(v))&&/\d/.test(String(v))};
   var toNum=function(v){var s=String(v).replace(/\s/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');var n=Number(s);return isNaN(n)?0:n};
@@ -7144,8 +7145,8 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var t=setTimeout(function(){done();rej(new Error('timeout'))},ms||25000);
     window[cb]=function(d){done();res(d)};s.onerror=function(){done();rej(new Error('net'))};
     s.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+cb;document.head.appendChild(s)})}
-  function filtered(){var q=fold(g('pbQ').value.trim());var l=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)});
-    var c=sCol;if(c==null){c=cols.slice(1).findIndex(function(x){return /^tỉ lệ/i.test(x)});if(c<0)return l}
+  function filtered(){var q=fold(g('pbQ').value.trim());var li=lvIdx(),lc=li>0?li-1:-1;var l=rows.filter(function(r){if(lc>=0&&lvF!=='all'){var lv=+r[lc+1]||1;if(lvF==='1'?lv!==1:lv<2)return false}return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)});
+    var c=sCol;if(c==null){if(lc>=0&&lvF==='all')return l;c=cols.slice(1).findIndex(function(x){return /^tỉ lệ/i.test(x)});if(c<0)return l}
     var key=function(r){var v=r[c+1];if(/%\s*$/.test(String(v)))return parseFloat(String(v).replace('%','').replace(',','.'))||0;return isNum(v)?toNum(v):String(v==null?'':v)};
     return l.slice().sort(function(a,b){var x=key(a),y=key(b);var d=(typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y),'vi');return d*sDir})}
   function render(){
@@ -7153,12 +7154,14 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var dc=cols.slice(1);
     if(!dc.length){setMsg(loading?'Đang tải…':'Chưa có dữ liệu. Bấm “Theo dõi phân bổ” trong app Đồng bộ DVC Lào Cai (hàng Đảng phí) để đồng bộ.');return}
     h.appendChild(Object.assign(document.createElement('th'),{textContent:'STT'}));
-    var ac=sCol!=null?sCol:dc.findIndex(function(x){return /^tỉ lệ/i.test(x)});
+    var lcx=dc.indexOf('Cấp'),pbLv=g('pbLv');pbLv.hidden=lcx<0;pbLv.value=lvF;
+    var ac=sCol!=null?sCol:((lcx>=0&&lvF==='all')?-1:dc.findIndex(function(x){return /^tỉ lệ/i.test(x)}));
     dc.forEach(function(c,j){var th=Object.assign(document.createElement('th'),{textContent:c+(j===ac?(sDir<0?' ▼':' ▲'):'')});th.style.cursor='pointer';th.title='Bấm để sắp xếp';th.onclick=function(){if(sCol===j||(sCol==null&&j===ac))sDir=-sDir;else{sCol=j;sDir=/^(mã|tên|trạng)/i.test(c)?1:-1}render()};h.appendChild(th)});
     var list=filtered(),sum=dc.map(function(){return null});
     list.forEach(function(r,i){var tr=document.createElement('tr');tr.appendChild(Object.assign(document.createElement('td'),{textContent:i+1}));
       dc.forEach(function(c,j){var v=r[j+1],td=document.createElement('td');
-        if(isNum(v)&&!/^(mã|stt)/i.test(c)&&String(v).replace(/\D/g,'').length<14){td.className='n';td.textContent=v;sum[j]=(sum[j]||0)+toNum(v)}else td.textContent=v==null||v===''?'—':v;
+        if(isNum(v)&&!/^(mã|stt|cấp)/i.test(c)&&String(v).replace(/\D/g,'').length<14){td.className='n';td.textContent=v;if(lcx<0||lvF!=='2'?(lcx<0||(+r[lcx+1]||1)===1):false)sum[j]=(sum[j]||0)+toNum(v)}else td.textContent=v==null||v===''?'—':v;
+        if(/^tên đơn vị/i.test(c)&&lcx>=0){var lvl=+r[lcx+1]||1;if(lvl>1){td.style.paddingLeft=(8+(lvl-1)*16)+'px';td.textContent='↳ '+td.textContent;td.style.fontWeight='600'}}
         if(/^tỉ lệ/i.test(c)){td.className='n pb-rate';var pv=parseFloat(String(v).replace('%','').replace(',','.'))||0;td.style.color=pv>=100?'#0d7a3f':pv>=80?'#1d4ed8':pv>=50?'#b45309':'#b91c1c'}
         tr.appendChild(td)});b.appendChild(tr)});
     f.appendChild(Object.assign(document.createElement('td'),{textContent:''}));
@@ -7218,7 +7221,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   g('pbOpen').onclick=open;g('pbClose').onclick=close;g('pbReload').onclick=load;g('pbCsv').onclick=csv;
   g('pbOv').addEventListener('click',function(e){if(e.target.id==='pbOv')close()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&g('pbOv').classList.contains('on'))close()});
-  g('pbQ').oninput=render;g('pbKy').onchange=function(){ky=this.value;render()};
+  g('pbLv').onchange=function(){lvF=this.value;sCol=null;sDir=-1;render()};g('pbQ').oninput=render;g('pbKy').onchange=function(){ky=this.value;render()};
 })();
 </script>
 <button type="button" id="hscxOpen" hidden>Hồ sơ chờ xử lý</button>

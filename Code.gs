@@ -66,6 +66,7 @@ function doGet(e) {
     else if (p.action === 'chunk') out = saveChunk_(p);
     else if (p.action === 'commit') out = commit_(p);
     else if (p.action === 'phanbo') out = pbRead_(p.idToken);
+    else if (p.action === 'phanbo_status') out = pbStatus_();
     else out = status_();
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
@@ -103,7 +104,7 @@ function pbWrite_(data) {
   const ky = String(data.ky || '').slice(0, 10);
   if (!/^\d{2}\/\d{4}$/.test(ky)) throw new Error('Kỳ không hợp lệ.');
   const cols = (Array.isArray(data.cols) ? data.cols : []).map(function (c) { return String(c).slice(0, 120); });
-  const rows = (Array.isArray(data.rows) ? data.rows : []).slice(0, 3000);
+  const rows = (Array.isArray(data.rows) ? data.rows : []).slice(0, 20000);
   if (!cols.length || !rows.length) throw new Error('Không có dữ liệu.');
   const width = cols.length + 1;
   const lock = LockService.getScriptLock();
@@ -133,6 +134,10 @@ function pbWrite_(data) {
   }
 }
 
+function pbStatus_() {
+  const m = JSON.parse(PropertiesService.getScriptProperties().getProperty('PB_LAST') || '{}');
+  return { ok: true, syncId: m.syncId || '', rowCount: m.rowCount || 0, ky: m.ky || '', updatedAtText: m.updatedAtText || '' };
+}
 function pbRead_(idToken) {
   if (!pbIsAdmin_(idToken)) return { ok: false, error: 'forbidden' };
   const sh = pbSheet_();
