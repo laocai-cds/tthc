@@ -176,11 +176,11 @@
     const ov = document.createElement('div');
     ov.id = 'b02Ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'b02Ttl');
     ov.innerHTML = '<div id="b02Box"><div class="h"><h3 id="b02Ttl">Biểu B02/ĐP – Báo cáo thu, nộp đảng phí của Đảng bộ</h3>' +
-      '<div class="a"><button type="button" id="b02Xls">Xuất Excel</button><button type="button" id="b02Print">In / PDF</button><button type="button" id="b02Clear">Xóa số nhập tay</button><button type="button" id="b02Close" aria-label="Đóng">✕</button></div></div>' +
+      '<div class="a"><button type="button" id="b02Reload">⟳ Làm mới</button><button type="button" id="b02Xls">Xuất Excel</button><button type="button" id="b02Print">In / PDF</button><button type="button" id="b02Clear">Xóa số nhập tay</button><button type="button" id="b02Close" aria-label="Đóng">✕</button></div></div>' +
       '<div class="body"><div class="top"><select id="b02Q" aria-label="Chọn quý"></select>' +
       '<input id="b02From" aria-label="Đơn vị báo cáo" placeholder="Đơn vị báo cáo" value="Đảng bộ tỉnh Lào Cai">' +
       '<input id="b02To" aria-label="Đơn vị nhận báo cáo" placeholder="Đơn vị nhận báo cáo"></div>' +
-      '<p id="b02Msg"></p><div class="tw" id="b02Tbl"></div>' +
+      '<p id="b02Time" class="note" style="margin:0 0 4px"></p><p id="b02Msg"></p><div class="tw" id="b02Tbl"></div>' +
       '<p class="note">Ô trắng: số tự động hoặc nhập tay (bấm vào ô để nhập, xóa trống để trở về số tự động). Ô vàng: đã nhập tay. Ô xanh: tính theo công thức của mẫu. Số nhập tay chỉ lưu trên máy này.</p>' +
       '<details><summary>Chi tiết theo đơn vị (mã 01, 02, 03)</summary><div class="tw" id="b02Units"></div></details></div></div>';
     document.body.appendChild(ov);
@@ -188,7 +188,7 @@
     g('b02Close').onclick = () => ov.classList.remove('on');
     ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('on'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') ov.classList.remove('on'); });
-    g('b02Q').onchange = e => { const p = e.target.value.split('-'); year = Number(p[0]); quarter = Number(p[1]); load(); };
+    g('b02Q').onchange = e => { const p = e.target.value.split('-'); year = Number(p[0]); quarter = Number(p[1]); result = null; load(); };
     g('b02Tbl').addEventListener('change', e => {
       const i = e.target.closest('input[data-k]'); if (!i) return;
       const s = i.value.replace(/[.\s]/g, '');
@@ -201,6 +201,13 @@
       try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (_) {}
       render();
     };
+    g('b02Reload').onclick = () => { cache = {}; load(true); };
+    /* Tự đọc lại Sheet mỗi 2 phút khi cửa sổ đang mở; không làm gián đoạn lúc đang gõ số */
+    setInterval(() => {
+      const a = document.activeElement;
+      if (!ov.classList.contains('on') || document.hidden || (a && a.matches && a.matches('#b02Tbl input'))) return;
+      cache = {}; load(true);
+    }, 120000);
     g('b02Xls').onclick = xlsx;
     g('b02Print').onclick = print;
   }
@@ -222,22 +229,29 @@
     load();
   }
 
-  async function load() {
+  /* keep = đọc lại cùng quý: giữ bảng đang hiển thị, lỗi thì không xóa */
+  async function load(keep) {
     const my = ++seq;
-    result = null; g('b02Tbl').innerHTML = ''; g('b02Units').innerHTML = '';
+    if (!keep) { result = null; g('b02Tbl').innerHTML = ''; g('b02Units').innerHTML = ''; g('b02Time').textContent = ''; }
     if (usableMonths().length < 1) { msg('Chưa đọc được danh mục tháng từ Google Sheet. Đóng rồi mở lại sau vài giây.', true); return; }
     fillQuarters();
-    msg('Đang tải số liệu…');
+    if (!keep) msg('Đang tải số liệu…');
     const end = quarterMonths(year, quarter)[2];
     const keys = usableMonths().filter(k => (k.slice(0, 4) === String(year) && k <= end) || (quarter === 1 && k === (year - 1) + '-12'));
     try {
       await Promise.all(keys.map(async k => { if (!cache[k]) cache[k] = await fetchTab(DuesMonth.sourceFor(k).spec.tab); }));
-    } catch (_) { if (my === seq) msg('Không đọc được Google Sheet nên chưa lập biểu (tránh cộng thiếu tháng). Hãy thử lại.', true); return; }
+    } catch (_) {
+      if (my === seq) msg(keep && result ? 'Lần cập nhật vừa rồi không đọc được Google Sheet, bảng đang giữ số của lần trước.' : 'Không đọc được Google Sheet nên chưa lập biểu (tránh cộng thiếu tháng). Hãy thử lại.', true);
+      return;
+    }
     if (my !== seq) return;
     data = {}; keys.forEach(k => { data[k] = cache[k]; });
     const c = compute(data, year, quarter);
     info = c.info; result = c.auto;
-    notes(); render(); units();
+    notes();
+    if (!document.activeElement || !document.activeElement.matches('#b02Tbl input')) render();
+    units();
+    g('b02Time').textContent = 'Đọc Sheet lúc ' + new Date().toLocaleTimeString('vi-VN', { hour12: false }) + ' · tự cập nhật 2 phút/lần khi đang mở';
   }
 
   function notes() {
