@@ -87,9 +87,24 @@
       else if (r === t.d0 - 1) row.h = 0;
       else if (i >= rows.length - (t.last - t.s0 - t.ns + 1) && row.h) row.h = Math.max(row.h, 26);
     });
+    /* B02: biểu cố định. Nới cột chỉ tiêu và cột số, dòng một hàng chữ để Excel tự chỉnh, tiêu đề đủ cao. */
+    if (name === 'B02') {
+      [[0, 4.5], [1, 34], [2, 7], [3, 6], [4, 13], [5, 14], [6, 13], [7, 13]].forEach(([c, w]) => { widths[c] = Math.max(widths[c], w); });
+      const fixed = { 1: 26, 2: 42, 3: 32, 5: 36, 6: 27, 32: 26, 33: 26 };
+      Object.entries(fixed).forEach(([r, h]) => { rows[r - 1].h = Math.max(rows[r - 1].h || 0, h); });
+      let head = 0;
+      rows[7].cells.forEach(c => { if (typeof c[2] === 'string') head = Math.max(head, Math.ceil(c[2].length / ((widths[c[0] - 1] - 1) * 1.15))); });
+      rows[7].h = head * 21 + 8;
+      rows[8].h = 0;
+      for (let r = 10; r < t.s0; r++) {
+        const label = rows[r - 1].cells.find(c => c[0] === 2);
+        const lines = Math.ceil(String((label && label[2]) || '').length / ((widths[1] - 2) * 1.2));
+        rows[r - 1].h = lines > 1 ? lines * 20 : 0;
+      }
+    }
     /* Thu nhỏ khung nhìn để bảng rộng vẫn thấy hết trên màn hình */
     const zoom = opt.data ? Math.max(55, Math.min(100, Math.round(12400 / widths.reduce((a, b) => a + b, 0)))) : 100;
-    return { t, rows, merges, widths, zoom };
+    return { t, rows, merges, widths, zoom, onePage: name === 'B02' };
   }
 
   function sheetXml(m) {
@@ -107,7 +122,7 @@
       '<sheetData>' + body + '</sheetData>' +
       (merges.length ? '<mergeCells count="' + merges.length + '">' + merges.map(([r1, c1, r2, c2]) => '<mergeCell ref="' + ref(c1, r1) + ':' + ref(c2, r2) + '"/>').join('') + '</mergeCells>' : '') +
       '<pageMargins ' + Object.entries(mg).map(([k, v]) => k + '="' + v + '"').join(' ') + '/>' +
-      '<pageSetup paperSize="' + t.paper + '" orientation="' + t.orient + '" fitToWidth="1" fitToHeight="0"/></worksheet>';
+      '<pageSetup paperSize="' + t.paper + '" orientation="' + t.orient + '" fitToWidth="1" fitToHeight="' + (m.onePage ? 1 : 0) + '"/></worksheet>';
   }
 
   /* ---------- Đóng gói .xlsx (zip không nén) ---------- */
