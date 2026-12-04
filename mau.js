@@ -65,7 +65,7 @@
       widths[c[0] - 1] = Math.max(widths[c[0] - 1], Math.round(c[2]).toLocaleString('vi-VN').length + 2);
     }));
     /* Dòng tiêu đề bảng (từ dòng 8 đến hết phần đầu): nới cao theo ô chữ dài nhất, tính theo độ rộng ô gộp */
-    for (let r = 8; r < t.d0; r++) rows[r - 1].cells.forEach(c => {
+    for (let r = 8; opt.data && r < t.d0; r++) rows[r - 1].cells.forEach(c => {
       if (typeof c[2] !== 'string') return;
       const mg = merges.find(m => m[0] === r && m[1] === c[0]) || [r, c[0], r, c[0]];
       const w = widths.slice(mg[1] - 1, mg[3]).reduce((a, b) => a + b, 0);
