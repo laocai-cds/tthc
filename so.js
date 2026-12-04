@@ -1,5 +1,6 @@
 /*
- * Sổ đảng phí cấp đảng bộ: S03/ĐP, S04a/ĐP, S04b/ĐP, S05/ĐP (Quản trị hệ thống → Thu đảng phí).
+ * Sổ đảng phí: S02/ĐP (của chi bộ), S03/ĐP, S04a/ĐP, S04b/ĐP, S05/ĐP (của đảng bộ) ở Quản trị hệ thống → Thu đảng phí.
+ * S02 nhập tay theo từng tên chi bộ và từng năm.
  * Tự điền S05: từ tab S02 (sổ S02 gqtthc, app Windows đọc mỗi ngày) cột 1, 2, 3, 4, 8, 13, 14, 15, 16, 17; quý chưa có tab S02 thì chỉ cột 1–3 từ các tab tháng.
  * Các cột còn lại nhập tay, cột công thức tự tính; riêng cột 14 lấy đúng số gqtthc khi có.
  * Số nhập tay lưu trên máy/trình duyệt đang dùng (localStorage), chưa đồng bộ giữa các máy.
@@ -18,6 +19,14 @@
   const sub = (id, plus, minus) => ({ id, t: 'sub', plus, minus });
   const cum = (id, of) => ({ id, t: 'cum', of });
   const FORMS = {
+    s02: {
+      code: 'S02/ĐP', mode: 'year', rows: 'months', menu: 'Sổ S02: tổng hợp thu, nộp của chi bộ',
+      title: 'SỔ TỔNG HỢP THU, NỘP ĐẢNG PHÍ',
+      cols: [text('ngay', 12), { id: 'ky', t: 'label' }, n('1'), n('2'), n('3'), n('4'), n('5'), n('6'), n('7'), sub('8', ['5'], ['6']), n('9'), sub('10', ['7', '8'], ['9']), text('note', 12)],
+      head: [[['Ngày, tháng, năm nộp', 1, 2], ['Thu đảng phí tháng', 1, 2], ['Tình hình đảng viên', 3, 1], ['Tình hình đảng phí', 3, 1], ['Tình hình nộp đảng phí cấp trên', 4, 1], ['Ghi chú', 1, 2]],
+        ['Tổng số đảng viên đến cuối tháng (người)', 'Tổng số đảng viên được miễn (người)', 'Tổng số đảng viên được giảm (người)', 'Số tiền đảng phí chưa thu được', 'Số tiền đảng phí đã thu', 'Đảng phí được trích giữ lại', 'Đảng phí còn nợ chưa nộp cấp trên đầu tháng', 'Đảng phí phải nộp cấp trên', 'Đảng phí đã nộp cấp trên', 'Đảng phí còn nợ chưa nộp cấp trên cuối tháng'].map(x => [x, 1, 1])],
+      letters: ['A', 'B', '1', '2', '3', '4', '5', '6', '7', '8=5-6', '9', '10=7+8-9', 'C']
+    },
     s03: {
       code: 'S03/ĐP', mode: 'month', rows: 'free', menu: 'Sổ S03: chứng từ thu (đơn vị chưa nộp điện tử)',
       title: 'SỔ THEO DÕI CHI TIẾT THU ĐẢNG PHÍ CÁC TỔ CHỨC ĐẢNG CẤP DƯỚI CHƯA THỰC HIỆN THU, NỘP ĐẢNG PHÍ TRÊN MÔI TRƯỜNG ĐIỆN TỬ',
@@ -91,6 +100,26 @@
     form.luyKe.forEach(c => { before[c] = sum(previous, c); year[c] = sum(previous.concat(current), c); });
     return [['Lũy kế các kỳ trước', before], ['Lũy kế năm', year]];
   }
+  const ROMAN = ['I', 'II', 'III', 'IV'];
+  /** S02: 12 tháng (m = số tháng) xen dòng cộng quý và cả năm. base(m, cột) = số đã nhập hoặc null.
+   *  Dòng cộng: cột đảng viên (1–3) lấy tháng cuối có số; nợ đầu (7) lấy của tháng đầu có số liệu; nợ cuối (10) = 7 + 8 − 9; còn lại cộng dồn. */
+  function s02Table(form, base) {
+    const months = Array.from({ length: 12 }, (_, i) => calcRow(form, c => base(i + 1, c), () => null));
+    const sum = list => {
+      const out = totals(form, list), used = list.filter(v => Object.keys(v).some(k => v[k] != null));
+      ['1', '2', '3'].forEach(c => { const l = used.map(v => v[c]).filter(x => x != null); out[c] = l.length ? l[l.length - 1] : null; });
+      out['7'] = used.length ? used[0]['7'] : null;
+      out['10'] = [out['7'], out['8'], out['9']].every(x => x != null) ? out['7'] + out['8'] - out['9'] : null;
+      return out;
+    };
+    const rows = [];
+    for (let q = 0; q < 4; q++) {
+      for (let m = q * 3 + 1; m <= q * 3 + 3; m++) rows.push({ label: 'Tháng ' + m, m, v: months[m - 1] });
+      rows.push({ label: 'Cộng quý ' + ROMAN[q], v: sum(months.slice(q * 3, q * 3 + 3)) });
+    }
+    rows.push({ label: 'Cộng cả năm', v: sum(months) });
+    return rows;
+  }
   const quarterMonths = (y, q) => [1, 2, 3].map(i => y + '-' + String((q - 1) * 3 + i).padStart(2, '0'));
   /** S05 cột 1–3 theo đơn vị, từ các tab tháng { 'yyyy-MM': [{name,t,nop}] }. */
   function autoS05(data, y, q) {
@@ -120,7 +149,7 @@
   /** Đơn vị có "được trích giữ lại" + "phải nộp cấp trên" khác "cấp dưới phải nộp" (số do gqtthc trả về). */
   const mismatch = rows => rows.filter(r => r.giuLai + r.phaiNop !== r.capDuoi).length;
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { FORMS, calcRow, totals, luyKe, autoS05, fromS02, mismatch, quarterMonths }; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { FORMS, s02Table, calcRow, totals, luyKe, autoS05, fromS02, mismatch, quarterMonths }; return; }
 
   /* ---------- Dữ liệu ---------- */
   const g = id => document.getElementById(id);
@@ -171,12 +200,16 @@
   }
   const usableMonths = () => DuesMonth.available().filter(k => k <= DuesMonth.currentKey() && DuesMonth.hasData(k) && DuesMonth.sourceFor(k).spec.tab && !DuesMonth.sourceFor(k).staleKey);
 
-  let id = 's05', period = '', units = [], auto = {}, given = {}, seq = 0;
+  let lastChiBo = '', id = 's05', period = '', units = [], auto = {}, given = {}, seq = 0;
   const form = () => FORMS[id];
   const readAll = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (_) { return {}; } };
-  const saved = (p, f) => { const a = readAll(); return (a[f || id] && a[f || id][p || period]) || { cells: {}, free: [] }; };
+  /* S02 lưu riêng theo từng chi bộ trong năm */
+  const unitName = () => g('soUnit').value.replace(/\s+/g, ' ').trim();
+  const storeKey = () => id === 's02' ? period + '|' + nameKey(unitName()) : period;
+  const saved = (p, f) => { const a = readAll(); return (a[f || id] && a[f || id][p || storeKey()]) || { cells: {}, free: [] }; };
   function write(fn) {
-    const a = readAll(), f = a[id] || (a[id] = {}), p = f[period] || (f[period] = { cells: {}, free: [] });
+    const a = readAll(), f = a[id] || (a[id] = {}), k = storeKey(), p = f[k] || (f[k] = { cells: {}, free: [] });
+    if (id === 's02') p.name = unitName();
     fn(p);
     try { localStorage.setItem(STORE, JSON.stringify(a)); } catch (_) { msg('Trình duyệt không cho lưu: số nhập tay sẽ mất khi tải lại trang.', true); }
   }
@@ -185,12 +218,13 @@
   const yearOf = () => Number(period.slice(0, 4));
   const quarterOf = () => period.includes('Q') ? Number(period.slice(-1)) : Math.ceil(Number(period.slice(5)) / 3);
   const monthNums = () => quarterMonths(yearOf(), quarterOf()).map(k => Number(k.slice(5)));
-  const periodLabel = () => period.includes('Q') ? 'Quý ' + period.slice(-1) + ' Năm ' + yearOf() : 'Tháng ' + Number(period.slice(5)) + ' Năm ' + yearOf();
+  const periodLabel = () => form().mode === 'year' ? 'Năm ' + period : period.includes('Q') ? 'Quý ' + period.slice(-1) + ' Năm ' + yearOf() : 'Tháng ' + Number(period.slice(5)) + ' Năm ' + yearOf();
   const headRows = () => typeof form().head === 'function' ? form().head(monthNums()) : form().head;
 
   /* Danh sách dòng: { key, name, cells (số đã nhập) } */
   function rowList() {
     const s = saved();
+    if (form().rows === 'months') return s02Table(form(), () => null).map(r => ({ key: r.m ? 'm' + r.m : null, m: r.m, name: r.label, cells: (r.m && s.cells['m' + r.m]) || {} }));
     if (form().rows === 'free') return s.free.map((r, i) => ({ key: i, name: r.ten || '', cells: r }));
     return units.map(name => ({ key: name, name, cells: s.cells[name] || {} }));
   }
@@ -228,7 +262,43 @@
   /* s03: cột A là STT; s03 không có cột tên riêng ở vị trí thứ hai */
   const nameCol = () => id !== 's03';
 
+  /* Bảng S02: dòng tháng nhập được, dòng cộng quý/năm tự tính; chưa có tên chi bộ thì khóa ô */
+  function renderMonths() {
+    const f = form(), list = rowList(), off = unitName() ? '' : ' disabled';
+    let h = '<table class="so-' + id + '">' + thead() + '<tbody>';
+    list.forEach((r, i) => {
+      h += '<tr data-r="' + i + '"' + (r.m ? '' : ' class="sum"') + '>' + f.cols.map(c => {
+        if (c.t === 'label') return '<td class="c">' + r.name + '</td>';
+        if (!r.m) return c.t === 'text' ? '<td></td>' : '<td class="n" data-v="' + c.id + '"></td>';
+        const label = esc(r.name + (c.id === 'ngay' ? ', ngày nộp' : c.id === 'note' ? ', ghi chú' : ', cột ' + c.id));
+        if (c.t === 'text') return '<td class="tx"><input data-c="' + c.id + '" aria-label="' + label + '" value="' + esc(r.cells[c.id] || '') + '"' + off + '></td>';
+        if (c.t === 'num') return '<td class="n"><input inputmode="numeric" data-c="' + c.id + '" aria-label="' + label + '"' + off + '></td>';
+        return '<td class="n calc" data-v="' + c.id + '"></td>';
+      }).join('') + '</tr>';
+    });
+    g('soTbl').innerHTML = h + '</tbody></table>';
+    g('soAdd').style.display = 'none';
+    paint();
+  }
+  function monthValues() {
+    const s = saved();
+    return s02Table(form(), (m, c) => { const x = (s.cells['m' + m] || {})[c]; return typeof x === 'number' ? x : null; });
+  }
+  function paintMonths() {
+    const trs = g('soTbl').querySelectorAll('tr[data-r]');
+    monthValues().forEach((r, i) => {
+      const tr = trs[i]; if (!tr) return;
+      form().cols.forEach(c => {
+        if (c.t === 'text' || c.t === 'label') return;
+        const inp = tr.querySelector('input[data-c="' + c.id + '"]');
+        if (inp) { if (inp !== document.activeElement) inp.value = fmt(r.v[c.id]); }
+        else { const td = tr.querySelector('[data-v="' + c.id + '"]'); if (td) td.textContent = fmt(r.v[c.id]); }
+      });
+    });
+    g('soEmpty').textContent = unitName() ? '' : 'Gõ tên chi bộ vào ô phía trên rồi nhấn Enter để bắt đầu nhập.';
+  }
   function render() {
+    if (form().rows === 'months') return renderMonths();
     const f = form(), list = rowList(), free = f.rows === 'free';
     let h = '<table class="so-' + id + '">' + thead() + '<tbody>';
     list.forEach((r, i) => {
@@ -255,6 +325,7 @@
 
   /* Cập nhật số vào bảng đang hiển thị (không dựng lại, giữ con trỏ) */
   function paint() {
+    if (form().rows === 'months') return paintMonths();
     const f = form(), list = rowList(), all = [];
     const trs = g('soTbl').querySelectorAll('tr[data-r]');
     list.forEach((r, i) => {
@@ -276,19 +347,25 @@
 
   function periods() {
     const months = usableMonths().concat(DuesMonth.currentKey());
-    const set = new Set(months.map(k => form().mode === 'month' ? k : k.slice(0, 4) + '-Q' + Math.ceil(Number(k.slice(5)) / 3)));
+    const set = new Set(months.map(k => form().mode === 'year' ? k.slice(0, 4) : form().mode === 'month' ? k : k.slice(0, 4) + '-Q' + Math.ceil(Number(k.slice(5)) / 3)));
     return [...set].sort().reverse();
   }
   function fillPeriods() {
     const l = periods();
     if (!l.includes(period)) period = l[0];
-    g('soP').innerHTML = l.map(v => '<option value="' + v + '"' + (v === period ? ' selected' : '') + '>' + (v.includes('Q') ? 'Quý ' + v.slice(-1) + '/' : 'Tháng ' + Number(v.slice(5)) + '/') + v.slice(0, 4) + '</option>').join('');
+    g('soP').innerHTML = l.map(v => '<option value="' + v + '"' + (v === period ? ' selected' : '') + '>' + (v.length === 4 ? 'Năm ' : v.includes('Q') ? 'Quý ' + v.slice(-1) + '/' : 'Tháng ' + Number(v.slice(5)) + '/') + v.slice(0, 4) + '</option>').join('');
   }
 
   /* quiet = đọc lại để cập nhật số tự động, không dựng lại bảng */
   async function load(quiet) {
     const my = ++seq, f = form();
     if (!quiet) { g('soTbl').innerHTML = ''; msg(''); g('soSrc').textContent = ''; }
+    if (f.rows === 'months') {
+      seq++; msg(''); fillPeriods();
+      g('soNames').innerHTML = Object.entries(readAll().s02 || {}).filter(([k, v]) => k.startsWith(period + '|') && v.name).map(([, v]) => '<option value="' + esc(v.name) + '"></option>').join('');
+      g('soSrc').textContent = 'Sổ của chi bộ, nhập tay theo từng chi bộ và từng năm. Cột (8), (10) và các dòng cộng tự tính. Số lưu trên máy/trình duyệt đang dùng.';
+      render(); return;
+    }
     if (!usableMonths().length) { msg('Chưa đọc được danh mục tháng từ Google Sheet. Đóng rồi mở lại sau vài giây.', true); return; }
     fillPeriods();
     g('soAdd').style.display = f.rows === 'free' ? '' : 'none';
@@ -328,15 +405,17 @@
   function open(which) {
     id = which; period = '';
     g('soTtl').textContent = 'Sổ ' + form().code;
-    g('soName').textContent = form().title;
-    g('soUnit').value = 'Đảng bộ tỉnh Lào Cai';
+    g('soName').textContent = form().title + (id === 's02' ? ' (áp dụng cho chi bộ)' : '');
+    g('soUnit').value = id === 's02' ? lastChiBo : 'Đảng bộ tỉnh Lào Cai';
+    g('soUnit').placeholder = id === 's02' ? 'Tên chi bộ' : 'Đơn vị';
+    g('soUnit').setAttribute('aria-label', g('soUnit').placeholder);
     g('soOv').classList.add('on');
     load();
   }
 
   function css() {
     const st = document.createElement('style');
-    st.textContent = '#s03Open,#s04aOpen,#s04bOpen,#s05Open{display:none!important}' +
+    st.textContent = '#s02Open,#s03Open,#s04aOpen,#s04bOpen,#s05Open{display:none!important}' +
       '#soOv{position:fixed;inset:0;z-index:99999;background:rgba(15,25,40,.55);display:none;align-items:center;justify-content:center;padding:8px}#soOv.on{display:flex}' +
       '#soBox{background:#fff;color:#10203a;border-radius:14px;width:min(1500px,100%);height:96vh;display:flex;flex-direction:column;overflow:hidden;font:13px/1.4 "Segoe UI",system-ui,sans-serif}' +
       '#soBox .h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:linear-gradient(100deg,#8f0b12,#c4161c);color:#fff}' +
@@ -352,6 +431,7 @@
       '#soBox td input{width:100%;box-sizing:border-box;border:0;background:transparent;font:inherit;color:inherit}#soBox td.n input{text-align:right;min-width:90px}' +
       '#soBox td input:focus{outline:2px solid #2f6df0;background:#fff}#soBox td.tay{background:#fff4c9}#soBox td.calc{background:#eef3fb}#soBox tr.sum td{font-weight:800;background:#f5f7fb}' +
       '#soBox button.del{padding:0 5px;font-size:11px}' +
+      '#soBox .so-s02 td.tx:first-child{min-width:104px}#soBox .so-s02 td.tx:first-child input{min-width:96px}' +
       /* bảng theo đơn vị rất rộng: giữ cột STT và tên khi cuộn ngang */
       ['s04b', 's05'].map(k => {
         const t = '#soBox .so-' + k + ' ', head = [t + 'thead tr:first-child th:nth-child(-n+2)', t + 'thead tr:last-child th:nth-child(-n+2)'];
@@ -375,13 +455,14 @@
     ov.id = 'soOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'soTtl');
     ov.innerHTML = '<div id="soBox"><div class="h"><h3 id="soTtl"></h3><div class="a"><button type="button" id="soReload">⟳ Làm mới</button><button type="button" id="soAdd">+ Thêm dòng</button>' +
       '<button type="button" id="soXls">Xuất Excel</button><button type="button" id="soPrint">In / PDF</button><button type="button" id="soClear">Xóa số nhập tay</button><button type="button" id="soClose" aria-label="Đóng">✕</button></div></div>' +
-      '<div id="soName"></div><div class="top"><select id="soP" aria-label="Chọn kỳ"></select><input id="soUnit" aria-label="Đơn vị"></div>' +
+      '<div id="soName"></div><div class="top"><select id="soP" aria-label="Chọn kỳ"></select><input id="soUnit" aria-label="Đơn vị" list="soNames" autocomplete="off"><datalist id="soNames"></datalist></div>' +
       '<p id="soSrc"></p><p id="soMsg"></p><p id="soEmpty"></p><div id="soTbl"></div></div>';
     document.body.appendChild(ov);
     g('soClose').onclick = () => ov.classList.remove('on');
     ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('on'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') ov.classList.remove('on'); });
     g('soP').onchange = e => { period = e.target.value; load(); };
+    g('soUnit').addEventListener('change', () => { if (id === 's02') { lastChiBo = unitName(); load(); } });
     g('soReload').onclick = () => load(true);
     g('soAdd').onclick = () => { write(p => p.free.push({})); render(); const l = g('soTbl').querySelectorAll('tr[data-r]'); if (l.length) l[l.length - 1].querySelector('input').focus(); };
     g('soTbl').addEventListener('click', e => {
@@ -406,7 +487,7 @@
       paint();
     });
     g('soClear').onclick = () => {
-      if (!confirm('Xóa toàn bộ số nhập tay của ' + form().code + ', ' + periodLabel() + ' trên máy này?')) return;
+      if (!confirm('Xóa toàn bộ số nhập tay của ' + form().code + (id === 's02' ? ' (' + (unitName() || 'chưa có tên chi bộ') + ')' : '') + ', ' + periodLabel() + ' trên máy này?')) return;
       write(p => { p.cells = {}; p.free = []; }); render();
     };
     /* S05 có số tự động: đọc lại 2 phút/lần khi đang mở, không làm gián đoạn lúc đang gõ */
@@ -421,6 +502,10 @@
   /* ---------- Xuất ---------- */
   /* Bảng dạng mảng: mỗi dòng gồm STT, (tên), các cột; số giữ nguyên kiểu số */
   function bodyRows() {
+    if (form().rows === 'months') {
+      const s = saved();
+      return monthValues().map(r => form().cols.map(c => c.t === 'label' ? r.label : c.t === 'text' ? ((r.m && (s.cells['m' + r.m] || {})[c.id]) || '') : r.v[c.id]));
+    }
     const f = form(), named = nameCol() && f.rows === 'units', list = rowList(), all = [];
     const out = list.map((r, i) => {
       const v = values(r); all.push(v);
@@ -433,7 +518,7 @@
   function xlsx() {
     if (typeof XLSX === 'undefined') { msg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.', true); return; }
     const f = form(), width = f.letters.length;
-    const aoa = [['ĐẢNG CỘNG SẢN VIỆT NAM'], ['Đảng bộ: ' + g('soUnit').value.replace(/^Đảng bộ\s+/i, '')], ['Mẫu sổ ' + f.code], [f.title], [periodLabel()], ['(ĐVT: đồng)']];
+    const aoa = [['ĐẢNG CỘNG SẢN VIỆT NAM'], [id === 's02' ? 'Chi bộ: ' + unitName().replace(/^Chi bộ\s+/i, '') : 'Đảng bộ: ' + g('soUnit').value.replace(/^Đảng bộ\s+/i, '')], ['Mẫu sổ ' + f.code], [f.title], [periodLabel()], ['(ĐVT: đồng)']];
     const merges = [0, 1, 2, 3, 4, 5].map(r => ({ s: { r, c: 0 }, e: { r, c: width - 1 } }));
     const start = aoa.length, hr = headRows(), taken = {};
     hr.forEach((row, ri) => {
@@ -455,7 +540,7 @@
     aoa.push([], Array(width - 3).fill('').concat('Ngày ….. tháng ….. năm …..'), ['', 'Người lập', ...Array(width - 5).fill(''), 'T/M CẤP ỦY']);
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     ws['!merges'] = merges;
-    ws['!cols'] = f.letters.map((_, i) => ({ wch: i === 0 ? 5 : (i === 1 && id !== 's03') || (id === 's03' && i === 4) ? 38 : 15 }));
+    ws['!cols'] = f.letters.map((_, i) => ({ wch: i === 0 ? (id === 's02' ? 16 : 5) : (i === 1 && id !== 's03' && id !== 's02') || (id === 's03' && i === 4) ? 38 : 15 }));
     for (let r = first; r < end; r++) for (let c = 1; c < width; c++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell && cell.t === 'n') cell.z = '#,##0'; }
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, f.code.replace('/ĐP', ''));
     XLSX.writeFile(wb, f.code.replace('/ĐP', '-DP') + '-' + period + '.xlsx');
@@ -463,21 +548,23 @@
   /* Độ rộng cột khi in, theo tỷ lệ */
   function colgroup() {
     const f = form(), named = nameCol() && f.rows === 'units';
+    if (f.rows === 'months') return '<colgroup>' + f.cols.map(c => '<col style="width:' + (c.t === 'num' || c.t === 'sub' ? 7.6 : 8) + '%">').join('') + '</colgroup>';
     const w = [3, ...(named ? [13] : []), ...f.cols.map(c => c.id === 'ten' ? 18 : c.t === 'text' ? (c.id === 'note' ? 5 : 6) : 6)];
     const sum = w.reduce((a, b) => a + b, 0);
     return '<colgroup>' + w.map(x => '<col style="width:' + (x * 100 / sum).toFixed(2) + '%">').join('') + '</colgroup>';
   }
   function printHtml() {
     const f = form();
-    const rows = bodyRows().map(r => '<tr' + (r[0] === '' ? ' class="sum"' : '') + '>' + r.map(x => typeof x === 'number' ? '<td class="n">' + fmt(x) + '</td>' : '<td>' + esc(x) + '</td>').join('') + '</tr>').join('');
+    const isSum = r => f.rows === 'months' ? String(r[1]).startsWith('Cộng') : r[0] === '';
+    const rows = bodyRows().map(r => '<tr' + (isSum(r) ? ' class="sum"' : '') + '>' + r.map(x => typeof x === 'number' ? '<td class="n">' + fmt(x) + '</td>' : '<td>' + esc(x) + '</td>').join('') + '</tr>').join('');
     return '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + f.code.replace('/', '-') + ' ' + period + '</title><style>' +
       '@page{size:A4 landscape;margin:7mm}body{font:' + (f.letters.length > 14 ? '7.5px' : '11px') + '/1.2 "Times New Roman",serif;color:#000;margin:0}' +
       '.hd{display:flex;justify-content:space-between;font-size:11px}.hd .r{text-align:center}h1{font-size:13px;text-align:center;margin:6px 0 0}p.q{text-align:center;font-size:11px;margin:2px 0 6px}' +
       'table{border-collapse:collapse;table-layout:fixed;width:calc(100% - 1px)}th,td{border:1px solid #000;padding:1px 2px;overflow-wrap:break-word}' +
       'th{text-align:center}td.n{text-align:right;white-space:nowrap}tr.sum td{font-weight:700}' +
       '.sg{display:flex;justify-content:space-between;margin-top:8px;text-align:center;font-size:11px;font-weight:700;break-inside:avoid}.sg div{width:40%}</style></head><body>' +
-      '<div class="hd"><div><b>ĐẢNG CỘNG SẢN VIỆT NAM</b><br>Đơn vị: ' + esc(g('soUnit').value) + '</div><div class="r"><b>Mẫu sổ ' + f.code + '</b><br><i>(Ban hành kèm theo Hướng dẫn số &nbsp;&nbsp;&nbsp;&nbsp;-HD/VPTW,<br>ngày &nbsp;&nbsp;/&nbsp;&nbsp;/2026 của Văn phòng Trung ương Đảng)</i></div></div>' +
-      '<h1>' + f.title + '</h1><p class="q">' + periodLabel() + ' (ĐVT: đồng)</p><table>' + colgroup() + thead() + '<tbody>' + rows + '</tbody></table>' +
+      '<div class="hd"><div><b>ĐẢNG CỘNG SẢN VIỆT NAM</b><br>' + (id === 's02' ? 'Chi bộ: ' + esc(unitName().replace(/^Chi bộ\s+/i, '')) : 'Đơn vị: ' + esc(g('soUnit').value)) + '</div><div class="r"><b>Mẫu sổ ' + f.code + '</b><br><i>(Ban hành kèm theo Hướng dẫn số &nbsp;&nbsp;&nbsp;&nbsp;-HD/VPTW,<br>ngày &nbsp;&nbsp;/&nbsp;&nbsp;/2026 của Văn phòng Trung ương Đảng)</i></div></div>' +
+      '<h1>' + f.title + '</h1>' + (id === 's02' ? '<p class="q">(áp dụng cho chi bộ)</p>' : '') + '<p class="q">' + periodLabel() + ' (ĐVT: đồng)</p><table>' + colgroup() + thead() + '<tbody>' + rows + '</tbody></table>' +
       '<div class="sg"><div><br>Người lập</div><div><i style="font-weight:400">Ngày ….. tháng ….. năm …..</i><br>T/M CẤP ỦY</div></div></body></html>';
   }
   function print() {

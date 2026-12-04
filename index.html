@@ -7035,9 +7035,9 @@ window.AUTH=(function(){
     g('adminBtn').onclick=()=>{logAct('Mở Quản trị hệ thống','Mở cửa sổ quản trị'+(page()?' · tại: '+page():''));g('admOv').classList.add('on');window.__admShowTab&&__admShowTab((document.querySelector('.admtabs [aria-selected=true]')||{dataset:{g:'tq'}}).dataset.g)};
     g('admClose').onclick=()=>g('admOv').classList.remove('on');
     g('admOv').addEventListener('click',e=>{if(e.target.id==='admOv')g('admOv').classList.remove('on')});
-    const TOOLS=[['#hscxOpen','📥 Hồ sơ chờ xử lý'],['#openImport','↑ Nhập Excel'],['#exportJson','↓ Xuất JSON'],['#importJson','↑ Nhập JSON'],['#editAnnouncement','✎ Sửa thông báo'],['#duesDetailOpen','📋 Chi tiết thu đảng phí'],['#pbOpen','📊 Theo dõi phân bổ đảng phí'],['#dpMenuAction','₫ Đảng phí'],['#unitsMenuAction','🔗 Trang web đơn vị'],['#buildReport','📄 Tạo báo cáo tự động'],['#rptMenuDocx','⬇ Báo cáo Word (.docx)'],['#rptMenuXlsx','⬇ Báo cáo Excel (.xlsx)'],['#b02Open','🧾 Biểu B02/ĐP'],['#s03Open','📒 Sổ S03/ĐP'],['#s04aOpen','📒 Sổ S04a/ĐP'],['#s04bOpen','📒 Sổ S04b/ĐP'],['#s05Open','📒 Sổ S05/ĐP']];
+    const TOOLS=[['#hscxOpen','📥 Hồ sơ chờ xử lý'],['#openImport','↑ Nhập Excel'],['#exportJson','↓ Xuất JSON'],['#importJson','↑ Nhập JSON'],['#editAnnouncement','✎ Sửa thông báo'],['#duesDetailOpen','📋 Chi tiết thu đảng phí'],['#pbOpen','📊 Theo dõi phân bổ đảng phí'],['#dpMenuAction','₫ Đảng phí'],['#unitsMenuAction','🔗 Trang web đơn vị'],['#buildReport','📄 Tạo báo cáo tự động'],['#rptMenuDocx','⬇ Báo cáo Word (.docx)'],['#rptMenuXlsx','⬇ Báo cáo Excel (.xlsx)'],['#b02Open','🧾 Biểu B02/ĐP'],['#s02Open','📒 Sổ S02/ĐP'],['#s03Open','📒 Sổ S03/ĐP'],['#s04aOpen','📒 Sổ S04a/ĐP'],['#s04bOpen','📒 Sổ S04b/ĐP'],['#s05Open','📒 Sổ S05/ĐP']];
     const GROUPS=[['Báo cáo','c-blue',[['#buildReport','Xem trước, in / lưu PDF']]],
-      ['Thu đảng phí','c-red',[['#duesDetailOpen','Xem từng đơn vị'],['#pbOpen','Phân bổ lên cấp trên, số được giữ lại'],['#b02Open','Báo cáo thu, nộp đảng phí theo quý'],['#s03Open','Chứng từ thu (đơn vị chưa nộp điện tử)'],['#s04aOpen','Tổng hợp quý (đơn vị chưa nộp điện tử)'],['#s04bOpen','Giữ lại, nộp cấp trên theo tổ chức đảng'],['#s05Open','Tổng hợp thu, nộp theo tổ chức đảng']]],
+      ['Thu đảng phí','c-red',[['#duesDetailOpen','Xem từng đơn vị'],['#pbOpen','Phân bổ lên cấp trên, số được giữ lại'],['#b02Open','Báo cáo thu, nộp đảng phí theo quý'],['#s02Open','Sổ của chi bộ: tổng hợp thu, nộp theo tháng'],['#s03Open','Chứng từ thu (đơn vị chưa nộp điện tử)'],['#s04aOpen','Tổng hợp quý (đơn vị chưa nộp điện tử)'],['#s04bOpen','Giữ lại, nộp cấp trên theo tổ chức đảng'],['#s05Open','Tổng hợp thu, nộp theo tổ chức đảng']]],
       ['Dữ liệu','c-green',[['#hscxOpen','Hồ sơ chờ xử lý từ gqtthc'],['#openImport','Nhập từ file Excel'],['#dpMenuAction','Cập nhật số thu'],['#exportJson','Sao lưu ra JSON'],['#importJson','Khôi phục từ JSON']]],
       ['Nội dung & đơn vị','c-amber',[['#editAnnouncement','Sửa dòng thông báo'],['#unitsMenuAction','Liên kết site đơn vị']]]];
     const DESC={};GROUPS.forEach(gr=>gr[2].forEach(x=>{DESC[x[0]]=x[1]}));
@@ -7068,8 +7068,8 @@ window.AUTH=(function(){
     g('admBody').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x&&confirm('Xóa quyền quản trị của '+x.dataset.del+'?'))admApply('admin_remove',x.dataset.del)});
     /* chặn thao tác quản trị nếu chưa đăng nhập (kể cả khi bị bỏ ẩn bằng DevTools) */
     document.addEventListener('click',e=>{if(role==='admin')return;
-      if(e.target.closest('#s03Open,#s04aOpen,#s04bOpen,#s05Open,#b02Open,#pbOpen,#hscxOpen,#openImport,#exportJson,#importJson,#buildReport,#rptMenuDocx,#rptMenuXlsx,#announcementMenuAction,#dpMenuAction,#unitsMenuAction,#editAnnouncement,#anbEdit')){e.stopImmediatePropagation();e.preventDefault();say('Chức năng này cần đăng nhập quản trị.')}},true);
-    const GUARD=[['bc','#buildReport,#rptMenuDocx,#rptMenuXlsx'],['dp','#duesDetailOpen,#pbOpen,#b02Open,#s03Open,#s04aOpen,#s04bOpen,#s05Open'],['dl','#hscxOpen,#openImport,#dpMenuAction,#exportJson,#importJson'],['nd','#editAnnouncement,#announcementMenuAction,#unitsMenuAction,#anbEdit']];
+      if(e.target.closest('#s02Open,#s03Open,#s04aOpen,#s04bOpen,#s05Open,#b02Open,#pbOpen,#hscxOpen,#openImport,#exportJson,#importJson,#buildReport,#rptMenuDocx,#rptMenuXlsx,#announcementMenuAction,#dpMenuAction,#unitsMenuAction,#editAnnouncement,#anbEdit')){e.stopImmediatePropagation();e.preventDefault();say('Chức năng này cần đăng nhập quản trị.')}},true);
+    const GUARD=[['bc','#buildReport,#rptMenuDocx,#rptMenuXlsx'],['dp','#duesDetailOpen,#pbOpen,#b02Open,#s02Open,#s03Open,#s04aOpen,#s04bOpen,#s05Open'],['dl','#hscxOpen,#openImport,#dpMenuAction,#exportJson,#importJson'],['nd','#editAnnouncement,#announcementMenuAction,#unitsMenuAction,#anbEdit']];
     document.addEventListener('click',e=>{if(role!=='admin')return;for(const [k,sel] of GUARD){if(e.target.closest(sel)&&!can(k)){e.stopImmediatePropagation();e.preventDefault();say('Tài khoản của bạn chưa được cấp quyền cho chức năng này.');return}}},true);
     let hint=false;try{hint=localStorage.getItem('tt_adm')==='1'}catch(_){}
     if(hint){const go=()=>ensure().catch(()=>{});if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:4000});else setTimeout(go,2000)}
@@ -8099,7 +8099,7 @@ html body::before{top:4px;left:4px;transform:scaleY(-1)}html body::after{top:4px
 }
 </style>
 <script src="b02.js?v=20261204c"></script>
-<script src="so.js?v=20261204b"></script>
+<script src="so.js?v=20261204c"></script>
 <script src="status-popup.js?v=1"></script>
 <script src="alert-ton.js?v=20261203a"></script>
 <script src="panel-tiles.js?v=1"></script>
