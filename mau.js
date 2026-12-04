@@ -27,7 +27,7 @@
     const nc = name === 'S03' ? 4 : 1;
     if (opt.data) {
       const longest = Math.max(0, ...opt.data.map(r => String((r || [])[nc] || '').length));
-      widths[nc] = Math.max(widths[nc], Math.min(48, Math.ceil(longest / 1.25) + 3));
+      widths[nc] = Math.max(widths[nc], Math.min(48, Math.ceil(longest / 1.45) + 3));
       for (let c = t.num0 - 1; c < widths.length; c++) widths[c] = Math.max(widths[c], name === 'S05' ? 9 : 11);
     }
     if (opt.data) {
@@ -36,13 +36,14 @@
       for (let i = 0; i < n; i++) {
         const row = tpl(t.d0 + Math.min(i, blank - 1));
         (opt.data[i] || []).forEach((v, c) => put(row, c + 1, v));
-        const lines = Math.ceil(String((opt.data[i] || [])[nc] || '').length / ((widths[nc] - 2) * 1.25));
-        row.h = Math.max(16.5, lines * 14.5 + 2);
+        const lines = Math.ceil(String((opt.data[i] || [])[nc] || '').length / ((widths[nc] - 2) * 1.45));
+        row.h = lines > 1 ? lines * 20 : 0; /* 0 = để Excel tự chỉnh chiều cao theo phông */
         rows.push(row);
       }
       for (let s = 0; s < t.ns; s++) {
         const row = tpl(t.s0 + s);
         (opt.sums[s] || []).forEach((v, c) => { if (typeof v === 'number') put(row, c + 1, v); });
+        row.h = 0;
         rows.push(row);
       }
       for (let r = t.s0 + t.ns; r <= t.last; r++) rows.push(tpl(r));
@@ -75,11 +76,24 @@
       const need = lines * 14.5 + 6;
       if (need > have) rows[mg[2] - 1].h = (rows[mg[2] - 1].h || 15) + need - have;
     });
-    return { t, rows, merges, widths };
+    /* Excel trên máy đặt tỷ lệ hiển thị lớn vẽ chữ cao hơn dòng cố định của mẫu: nới các dòng tiêu đề, chữ ký;
+     * dòng chữ cái cột để Excel tự chỉnh. */
+    if (opt.data) rows.forEach((row, i) => {
+      const r = i + 1;
+      if (r === 4) row.h = Math.max(row.h || 0, 54);
+      else if (r === 5) row.h = Math.max(row.h || 0, 27);
+      else if (r < 8 && row.h) row.h = Math.max(row.h, 26);
+      else if (r >= 8 && r < t.d0 - 1 && row.h) row.h = Math.round(row.h * 1.2);
+      else if (r === t.d0 - 1) row.h = 0;
+      else if (i >= rows.length - (t.last - t.s0 - t.ns + 1) && row.h) row.h = Math.max(row.h, 26);
+    });
+    /* Thu nhỏ khung nhìn để bảng rộng vẫn thấy hết trên màn hình */
+    const zoom = opt.data ? Math.max(55, Math.min(100, Math.round(12400 / widths.reduce((a, b) => a + b, 0)))) : 100;
+    return { t, rows, merges, widths, zoom };
   }
 
   function sheetXml(m) {
-    const { t, rows, merges, widths } = m;
+    const { t, rows, merges, widths, zoom } = m;
     const body = rows.map((row, i) => '<row r="' + (i + 1) + '"' + (row.h ? ' ht="' + row.h + '" customHeight="1"' : '') + '>' + row.cells.map(c => {
       const a = ' r="' + ref(c[0], i + 1) + '" s="' + c[1] + '"';
       if (c.length < 3) return '<c' + a + '/>';
@@ -88,6 +102,7 @@
     const mg = t.margins || { left: '0.4', right: '0.3', top: '0.5', bottom: '0.5', header: '0.3', footer: '0.3' };
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
       '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+      '<sheetViews><sheetView workbookViewId="0" zoomScale="' + zoom + '" zoomScaleNormal="' + zoom + '"/></sheetViews>' +
       '<cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
       '<sheetData>' + body + '</sheetData>' +
       (merges.length ? '<mergeCells count="' + merges.length + '">' + merges.map(([r1, c1, r2, c2]) => '<mergeCell ref="' + ref(c1, r1) + ':' + ref(c2, r2) + '"/>').join('') + '</mergeCells>' : '') +
