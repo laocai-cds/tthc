@@ -1,6 +1,7 @@
 /*
  * Sổ đảng phí cấp đảng bộ: S03/ĐP, S04a/ĐP, S04b/ĐP, S05/ĐP (Quản trị hệ thống → Thu đảng phí).
- * Tự điền: chỉ S05 cột (1), (2), (3) từ các tab tháng của Sheet đảng phí. Các cột còn lại nhập tay, cột công thức tự tính.
+ * Tự điền S05: từ tab S02 (sổ S02 gqtthc, app Windows đọc mỗi ngày) cột 1, 2, 3, 4, 8, 13, 14, 15, 16, 17; quý chưa có tab S02 thì chỉ cột 1–3 từ các tab tháng.
+ * Các cột còn lại nhập tay, cột công thức tự tính; riêng cột 14 lấy đúng số gqtthc khi có.
  * Số nhập tay lưu trên máy/trình duyệt đang dùng (localStorage), chưa đồng bộ giữa các máy.
  */
 (function () {
@@ -55,13 +56,16 @@
 
   /* ---------- Phần tính toán (thuần hàm) ---------- */
   /** Giá trị một dòng. base(id) = số nhập hoặc tự động (null nếu chưa có), cumOf(id) = cộng dồn quý. */
-  function calcRow(form, base, cumOf) {
+  function calcRow(form, base, cumOf, given) {
     const v = {};
     form.cols.forEach(c => {
       if (c.t === 'num') v[c.id] = base(c.id);
       else if (c.t === 'cum') v[c.id] = cumOf(c.of);
     });
     form.cols.forEach(c => {
+      /* số nguồn đã cho sẵn ở cột công thức (S05 cột 14) thì giữ nguyên, không tự tính */
+      const g = given && (c.t === 'add' || c.t === 'sub') ? given(c.id) : null;
+      if (g != null) { v[c.id] = g; return; }
       if (c.t === 'add') { const l = c.of.map(i => v[i]).filter(x => x != null); v[c.id] = l.length ? l.reduce((a, b) => a + b, 0) : null; }
       if (c.t === 'sub') {
         const all = c.plus.concat(c.minus).every(i => v[i] != null);
@@ -104,7 +108,19 @@
     return out;
   }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { FORMS, calcRow, totals, luyKe, autoS05, quarterMonths }; return; }
+  const nameKey = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+  /** S05 từ các dòng tab S02 [{ky,name,dv,thu,giuCB,giuLai,phaiNop,noDau,daNop,thuNam,giuNam,nopNam}] của một quý. */
+  function fromS02(rows) {
+    const out = {};
+    rows.forEach(r => {
+      out[nameKey(r.name)] = { 1: r.dv, 2: r.thu, 3: r.thuNam, 4: r.giuCB, 8: r.giuNam, 13: r.giuLai, 14: r.phaiNop, 15: r.nopNam, 16: r.noDau, 17: r.daNop };
+    });
+    return out;
+  }
+  /** Đơn vị có "được trích giữ lại" + "phải nộp cấp trên" khác "cấp dưới phải nộp" (số do gqtthc trả về). */
+  const mismatch = rows => rows.filter(r => r.giuLai + r.phaiNop !== r.capDuoi).length;
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { FORMS, calcRow, totals, luyKe, autoS05, fromS02, mismatch, quarterMonths }; return; }
 
   /* ---------- Dữ liệu ---------- */
   const g = id => document.getElementById(id);
@@ -133,9 +149,29 @@
       document.head.appendChild(s);
     });
   }
+  /* Tab S02: Kỳ, Tên, Số chi bộ, 9 số của kỳ, 3 lũy kế năm, Cập nhật. Chưa có tab thì gviz trả tab khác → lọc theo mẫu kỳ nên ra rỗng. */
+  function fetchS02() {
+    return new Promise((ok, no) => {
+      const cb = '__s02_' + Date.now(), s = document.createElement('script');
+      const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+      const timer = setTimeout(() => { done(); no(new Error('timeout')); }, 25000);
+      window[cb] = p => {
+        done();
+        if (!p || !p.table) return ok([]);
+        const txt = c => String((c && (c.f != null ? c.f : c.v)) || '').trim();
+        ok((p.table.rows || []).map(r => r.c || []).filter(c => /^\d{4}-Q[1-4]$/.test(txt(c[0]))).map(c => ({
+          ky: txt(c[0]), name: txt(c[1]), dv: num(c[3]), thu: num(c[4]), giuCB: num(c[5]), capDuoi: num(c[6]), giuLai: num(c[7]), phaiNop: num(c[8]),
+          noDau: num(c[9]), daNop: num(c[10]), thuNam: num(c[12]), giuNam: num(c[13]), nopNam: num(c[14]), at: txt(c[15])
+        })));
+      };
+      s.onerror = () => { done(); no(new Error('network')); };
+      s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=S02&headers=1&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
   const usableMonths = () => DuesMonth.available().filter(k => k <= DuesMonth.currentKey() && DuesMonth.hasData(k) && DuesMonth.sourceFor(k).spec.tab && !DuesMonth.sourceFor(k).staleKey);
 
-  let id = 's05', period = '', units = [], auto = {}, seq = 0;
+  let id = 's05', period = '', units = [], auto = {}, given = {}, seq = 0;
   const form = () => FORMS[id];
   const readAll = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (_) { return {}; } };
   const saved = (p, f) => { const a = readAll(); return (a[f || id] && a[f || id][p || period]) || { cells: {}, free: [] }; };
@@ -166,7 +202,9 @@
       const l = keys.map(k => ((saved(k).cells[row.name] || {})[c])).filter(x => typeof x === 'number');
       return l.length ? l.reduce((x, y) => x + y, 0) : null;
     };
-    return calcRow(form(), base, cumOf);
+    /* cột công thức có số gqtthc: chỉ dùng khi người dùng chưa nhập tay các cột đầu vào của nó */
+    const g = c => id === 's05' && c === '14' && typeof row.cells['13'] !== 'number' && a['14'] != null ? a['14'] : null;
+    return calcRow(form(), base, cumOf, g);
   }
 
   /* Các dòng tổng cuối bảng: [nhãn, giá trị theo cột] */
@@ -264,13 +302,26 @@
       if (my !== seq) return;
       const names = new Set();
       Object.values(data).forEach(l => l.forEach(r => { if (r.t > 0) names.add(r.name); }));
+      let s02 = [], s02Err = false;
+      if (id === 's05') {
+        try { s02 = (await fetchS02()).filter(r => r.ky === yearOf() + '-Q' + quarterOf()); } catch (_) { s02Err = true; }
+        if (my !== seq) return;
+      }
+      s02.forEach(r => names.add(r.name));
       units = [...names].sort((a, b) => a.localeCompare(b, 'vi'));
       auto = id === 's05' ? autoS05(data, yearOf(), quarterOf()) : {};
-      msg('');
-    } else { units = []; auto = {}; }
-    g('soSrc').textContent = id === 's05'
-      ? 'Tự điền cột (1), (2), (3) từ các tab tháng của Sheet đảng phí (đọc lúc ' + new Date().toLocaleTimeString('vi-VN', { hour12: false }) + '; có thể lệch biểu B02 lấy từ B03). Các cột còn lại nhập tay.'
-      : 'gqtthc chưa có số theo từng đơn vị cho sổ này nên nhập tay.' + (id === 's04b' ? ' Cột lũy kế quý tự cộng từ các tháng đã nhập.' : '');
+      given = { n: s02.length, at: s02.length ? s02[0].at : '', lech: mismatch(s02), err: s02Err };
+      if (s02.length) {
+        const m = fromS02(s02);
+        units.forEach(u => { if (m[nameKey(u)]) auto[u] = m[nameKey(u)]; });
+      }
+      msg(s02Err ? 'Chưa đọc được tab S02, đang hiện số từ các tab tháng. Bấm “Làm mới” để thử lại.' : '', s02Err);
+    } else { units = []; auto = {}; given = {}; }
+    g('soSrc').textContent = id !== 's05'
+      ? 'Sổ này chưa tự điền, đang nhập tay.' + (id === 's04b' ? ' Cột lũy kế quý tự cộng từ các tháng đã nhập.' : '')
+      : given.n
+        ? 'Cột (1)–(4), (8), (13)–(17) lấy từ sổ S02 gqtthc, cộng cả đảng bộ cấp dưới (cập nhật ' + given.at + '). Cột (14) giữ đúng số gqtthc; ' + (given.lech ? given.lech + ' đơn vị có (13) + (14) khác (12), cần rà soát. ' : '') + 'Cột còn lại nhập tay; số nhập tay (ô vàng) thay số tự động.'
+        : 'Quý này chưa có số S02: mới tự điền cột (1), (2), (3) từ các tab tháng của Sheet đảng phí (đọc lúc ' + new Date().toLocaleTimeString('vi-VN', { hour12: false }) + '). Các cột còn lại nhập tay.';
     if (quiet && g('soTbl').querySelectorAll('tr[data-r]').length === rowList().length) paint(); else render();
   }
 
