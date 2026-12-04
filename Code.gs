@@ -40,7 +40,7 @@ const HEADER_ROWS = 2;                       // 2 dòng tiêu đề giữ nguyê
 const COLS = 14;                             // STT, Tên đơn vị, (1)…(9), tiền khai báo, tiền đã nộp, tỷ lệ
 const COLS_S02 = 17;                         // 14 cột trên + 3 cột sổ S02 (O, P, Q)
 const S02_HEADERS = ['Phải nộp cấp trên (đ)', 'Đã nộp cấp trên (đ)', 'Còn nợ cấp trên cuối kỳ (đ)'];
-const VERSION = 11; // v11: thêm Theo dõi phân bổ đảng phí (tab PhanBo). v10: tự đọc Sheet các xã có site (SITES) và ghi hàng của xã đúng theo các đơn vị site xã hiển thị; sau mỗi lần đồng bộ cả tỉnh cũng chạy lại; hẹn giờ 10 phút (setupSiteSync). v9: unit-row nhận thêm unit.delta (= số cấp tỉnh − tổng các đơn vị hiển thị trên site xã); đồng bộ cả tỉnh trừ delta này để hàng của xã luôn khớp site xã. v8: thêm cập nhật MỘT hàng đơn vị (nút ĐP của xã, source 'unit-row', payload.unit) + doGet?action=unit. v7: ghi nhanh hơn (bỏ xóa-rồi-ghi, định dạng 1 lần), báo LAST_SYNC trước phần nhật ký/danh mục
+const VERSION = 12; // v12: thêm biểu B02/ĐP (tab B02, số lấy từ report/b03 theo tháng). v11: thêm Theo dõi phân bổ đảng phí (tab PhanBo). v10: tự đọc Sheet các xã có site (SITES) và ghi hàng của xã đúng theo các đơn vị site xã hiển thị; sau mỗi lần đồng bộ cả tỉnh cũng chạy lại; hẹn giờ 10 phút (setupSiteSync). v9: unit-row nhận thêm unit.delta (= số cấp tỉnh − tổng các đơn vị hiển thị trên site xã); đồng bộ cả tỉnh trừ delta này để hàng của xã luôn khớp site xã. v8: thêm cập nhật MỘT hàng đơn vị (nút ĐP của xã, source 'unit-row', payload.unit) + doGet?action=unit. v7: ghi nhanh hơn (bỏ xóa-rồi-ghi, định dạng 1 lần), báo LAST_SYNC trước phần nhật ký/danh mục
 const TZ = 'Asia/Ho_Chi_Minh';
 
 /** Định dạng số chỉ để cho đẹp: nếu ô thuộc "bảng"/cột có kiểu dữ liệu cố định thì Sheets từ chối → bỏ qua, không làm hỏng đồng bộ. */
@@ -79,7 +79,7 @@ function doPost(e) { // nhận cả gói trong 1 lần POST (payload=JSON) — c
   try {
     const raw = (e.parameter && e.parameter.payload) || (e.postData && e.postData.contents) || '{}';
     data = JSON.parse(raw);
-    out = data.type === 'phanbo' ? pbWrite_(data) : write_(data);
+    out = data.type === 'phanbo' ? pbWrite_(data) : data.type === 'b02' ? b02Write_(data) : write_(data);
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
     saveError_(data && data.syncId, out.error);
@@ -134,6 +134,41 @@ function pbWrite_(data) {
   }
 }
 
+/* Biểu B02/ĐP: mỗi tháng 18 dòng (mã 01..18) × 3 cột nhóm đảng bộ; gửi lại tháng nào thì thay đúng tháng đó. */
+function b02Write_(data) {
+  const props = PropertiesService.getScriptProperties();
+  const want = props.getProperty('SYNC_TOKEN') || props.getProperty('MAT_KHAU');
+  if (!want) throw new Error('Chưa đặt SYNC_TOKEN (hoặc MAT_KHAU) trong Thuộc tính tập lệnh.');
+  if (String(data.token || '') !== want) throw new Error('Mật khẩu đồng bộ không đúng.');
+  const months = (Array.isArray(data.months) ? data.months : []).slice(0, 12).filter(function (m) {
+    return m && /^\d{4}-\d{2}$/.test(m.month) && Array.isArray(m.rows) && m.rows.length === 18;
+  });
+  if (!months.length) throw new Error('Không có số liệu B02.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sh = ss.getSheetByName('B02') || ss.insertSheet('B02', ss.getNumSheets());
+    const now = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
+    const sent = months.map(function (m) { return m.month; });
+    const last = sh.getLastRow();
+    let all = last >= 2 ? sh.getRange(2, 1, last - 1, 6).getDisplayValues().filter(function (r) { return r[0] && sent.indexOf(r[0]) < 0; }) : [];
+    months.forEach(function (m) {
+      m.rows.forEach(function (r, i) {
+        all.push([m.month, ('0' + (i + 1)).slice(-2)].concat([0, 1, 2].map(function (g) { return String(Math.round(Number(r[g]) || 0)); }), [now]));
+      });
+    });
+    all.sort(function (a, b) { return (a[0] + a[1]).localeCompare(b[0] + b[1]); });
+    sh.clearContents();
+    sh.getRange(1, 1, all.length + 1, 6).setNumberFormat('@');
+    sh.getRange(1, 1, 1, 6).setValues([['Kỳ B02', 'Mã số', 'Đảng bộ xã, phường', 'Lực lượng vũ trang', 'Đảng bộ khác', 'Cập nhật']]).setFontWeight('bold');
+    sh.getRange(2, 1, all.length, 6).setValues(all);
+    SpreadsheetApp.flush();
+    return { ok: true, months: sent, updatedAtText: now };
+  } finally {
+    lock.releaseLock();
+  }
+}
 function pbStatus_() {
   const m = JSON.parse(PropertiesService.getScriptProperties().getProperty('PB_LAST') || '{}');
   return { ok: true, syncId: m.syncId || '', rowCount: m.rowCount || 0, ky: m.ky || '', updatedAtText: m.updatedAtText || '' };
@@ -179,6 +214,7 @@ function saveError_(syncId, error) {
 
 function reply_(obj, callback) {
   obj.version = VERSION;
+  obj.b02 = 1; // báo cho nút đồng bộ biết máy chủ này nhận được biểu B02
   const json = JSON.stringify(obj);
   if (callback && /^[\w.$]+$/.test(callback)) {
     return ContentService.createTextOutput(callback + '(' + json + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);

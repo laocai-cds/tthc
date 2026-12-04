@@ -1,6 +1,7 @@
 /*
  * Biểu B02/ĐP – Báo cáo thu, nộp đảng phí của Đảng bộ (theo quý).
- * Nguồn: các tab tháng của Sheet đảng phí (qua DuesMonth). Ô chưa có số để trống, không ghi 0.
+ * Nguồn chính: tab "B02" của Sheet đảng phí (số báo cáo B03 từng tháng trên gqtthc, đủ mã 01–18).
+ * Quý chưa có trong tab đó thì dùng các tab tháng (qua DuesMonth). Ô chưa có số để trống, không ghi 0.
  * Số nhập tay lưu trên máy/trình duyệt đang dùng (localStorage), chưa đồng bộ giữa các máy.
  */
 (function () {
@@ -95,7 +96,21 @@
     return { v, src, sum };
   }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { ROWS, groupOf, compute, resolve, quarterMonths }; return; }
+  /**
+   * Ghép số quý từ báo cáo B03 từng tháng. b03: { 'yyyy-MM': { mã: [3 cột] } }.
+   * Phát sinh trong kỳ (02, 05–08, 17): cộng các tháng; đầu kỳ (16): tháng đầu quý; còn lại (cuối kỳ, lũy kế): tháng mới nhất.
+   */
+  function composeB03(b03, y, q) {
+    const months = quarterMonths(y, q), have = months.filter(k => b03[k]);
+    if (!have.length) return null;
+    const last = b03[have[have.length - 1]], auto = {};
+    [1, 3, 10, 11, 12, 13].forEach(c => { auto[c] = last[c].slice(); });
+    [2, 5, 6, 7, 8, 17].forEach(c => { auto[c] = [0, 1, 2].map(g => have.reduce((s, k) => s + b03[k][c][g], 0)); });
+    auto[16] = b03[months[0]] ? b03[months[0]][16].slice() : [null, null, null];
+    return { auto, have };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { ROWS, groupOf, compute, composeB03, resolve, quarterMonths }; return; }
 
   /* ---------- Đọc Sheet ---------- */
   const num = c => {
@@ -122,13 +137,39 @@
       document.head.appendChild(s);
     });
   }
+  /* Đọc tab "B02". Chưa có tab thì gviz trả về tab đầu tiên, nên phải kiểm tra đúng tiêu đề. */
+  function fetchB03() {
+    return new Promise((ok, no) => {
+      const cb = '__b03_' + Date.now(), s = document.createElement('script');
+      const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+      const timer = setTimeout(() => { done(); no(new Error('timeout')); }, 25000);
+      window[cb] = p => {
+        done();
+        const t = p && p.table;
+        const out = {}, stamp = {};
+        if (!t || !t.cols || !t.cols[0] || String(t.cols[0].label).trim() !== 'Kỳ B02') return ok({ months: out, stamp });
+        const text = c => c ? String(c.f != null ? c.f : (c.v != null ? c.v : '')).trim() : '';
+        (t.rows || []).forEach(r => {
+          const c = r.c || [], k = text(c[0]), m = Number(text(c[1]));
+          if (!/^\d{4}-\d{2}$/.test(k) || !(m >= 1 && m <= 18)) return;
+          (out[k] = out[k] || {})[m] = [num(c[2]), num(c[3]), num(c[4])];
+          stamp[k] = text(c[5]);
+        });
+        Object.keys(out).forEach(k => { if (Object.keys(out[k]).length !== 18) delete out[k]; });
+        ok({ months: out, stamp });
+      };
+      s.onerror = () => { done(); no(new Error('network')); };
+      s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=B02&headers=1&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
   const usableMonths = () => DuesMonth.available().filter(k => k <= DuesMonth.currentKey() && DuesMonth.hasData(k) && DuesMonth.sourceFor(k).spec.tab && !DuesMonth.sourceFor(k).staleKey);
 
   /* ---------- Giao diện ---------- */
   const g = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = n => n == null ? '' : Math.round(n).toLocaleString('vi-VN');
-  let data = {}, cache = {}, year = 0, quarter = 0, result = null, info = null, seq = 0;
+  let data = {}, cache = {}, year = 0, quarter = 0, result = null, info = null, seq = 0, b03 = { months: {}, stamp: {} }, used = null;
 
   const store = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (_) { return {}; } };
   const manualOf = () => store()[year + '-Q' + quarter] || {};
@@ -180,9 +221,9 @@
       '<div class="body"><div class="top"><select id="b02Q" aria-label="Chọn quý"></select>' +
       '<input id="b02From" aria-label="Đơn vị báo cáo" placeholder="Đơn vị báo cáo" value="Đảng bộ tỉnh Lào Cai">' +
       '<input id="b02To" aria-label="Đơn vị nhận báo cáo" placeholder="Đơn vị nhận báo cáo"></div>' +
-      '<p id="b02Time" class="note" style="margin:0 0 4px"></p><p id="b02Msg"></p><div class="tw" id="b02Tbl"></div>' +
+      '<p id="b02Src" class="note" style="margin:0 0 2px;font-weight:700"></p><p id="b02Time" class="note" style="margin:0 0 4px"></p><p id="b02Msg"></p><div class="tw" id="b02Tbl"></div>' +
       '<p class="note">Ô trắng: số tự động hoặc nhập tay (bấm vào ô để nhập, xóa trống để trở về số tự động). Ô vàng: đã nhập tay. Ô xanh: tính theo công thức của mẫu. Số nhập tay chỉ lưu trên máy này.</p>' +
-      '<details><summary>Chi tiết theo đơn vị (mã 01, 02, 03)</summary><div class="tw" id="b02Units"></div></details></div></div>';
+      '<details><summary>Chi tiết theo đơn vị (mã 01, 02, 03 theo tab tháng, có thể lệch số B03)</summary><div class="tw" id="b02Units"></div></details></div></div>';
     document.body.appendChild(ov);
     b.onclick = () => { if (window.AUTH && AUTH.isAdmin()) open(); };
     g('b02Close').onclick = () => ov.classList.remove('on');
@@ -214,7 +255,7 @@
 
   function fillQuarters() {
     const seen = [];
-    usableMonths().concat(DuesMonth.currentKey()).forEach(k => {
+    usableMonths().concat(Object.keys(b03.months), DuesMonth.currentKey()).forEach(k => {
       const v = k.slice(0, 4) + '-' + Math.ceil(mLabel(k) / 3);
       if (!seen.includes(v)) seen.push(v);
     });
@@ -232,10 +273,12 @@
   /* keep = đọc lại cùng quý: giữ bảng đang hiển thị, lỗi thì không xóa */
   async function load(keep) {
     const my = ++seq;
-    if (!keep) { result = null; g('b02Tbl').innerHTML = ''; g('b02Units').innerHTML = ''; g('b02Time').textContent = ''; }
+    if (!keep) { result = null; g('b02Tbl').innerHTML = ''; g('b02Units').innerHTML = ''; g('b02Time').textContent = ''; g('b02Src').textContent = ''; }
     if (usableMonths().length < 1) { msg('Chưa đọc được danh mục tháng từ Google Sheet. Đóng rồi mở lại sau vài giây.', true); return; }
-    fillQuarters();
     if (!keep) msg('Đang tải số liệu…');
+    try { const got = await fetchB03(); if (my !== seq) return; b03 = got; } catch (_) { /* giữ số B03 đã đọc trước đó */ }
+    if (my !== seq) return;
+    fillQuarters();
     const end = quarterMonths(year, quarter)[2];
     const keys = usableMonths().filter(k => (k.slice(0, 4) === String(year) && k <= end) || (quarter === 1 && k === (year - 1) + '-12'));
     try {
@@ -247,7 +290,7 @@
     if (my !== seq) return;
     data = {}; keys.forEach(k => { data[k] = cache[k]; });
     const c = compute(data, year, quarter);
-    info = c.info; result = c.auto;
+    info = c.info; used = composeB03(b03.months, year, quarter); result = used ? used.auto : c.auto;
     notes();
     if (!document.activeElement || !document.activeElement.matches('#b02Tbl input')) render();
     units();
@@ -258,6 +301,15 @@
     if (!info) return;
     const t = [], cur = DuesMonth.currentKey();
     if (info.months.includes(cur) || info.months[2] > cur) t.push('Quý chưa kết thúc, số liệu còn thay đổi.');
+    g('b02Src').textContent = used
+      ? 'Nguồn: báo cáo B03 từng tháng trên gqtthc (tháng ' + used.have.map(mLabel).join(', ') + '; gqtthc cập nhật ' + b03.stamp[used.have[used.have.length - 1]] + '), ghép thành quý.'
+      : 'Nguồn: các tab tháng của Sheet đảng phí (chưa có số B03 của quý này, nhiều ô còn trống).';
+    if (used) {
+      const gap = info.months.filter(k => k <= cur && !used.have.includes(k));
+      if (gap.length) t.push('Chưa có B03 của tháng ' + gap.map(mLabel).join(', ') + ', các số cộng dồn trong quý đang thiếu.');
+      msg(t.join(' '));
+      return;
+    }
     if (info.missing.length) t.push('Chưa có số tiền đã nộp của tháng ' + info.missing.map(mLabel).join(', ') + '.');
     const yearMissing = [];
     for (let m = 1; m < (quarter - 1) * 3 + 1; m++) if (!info.yPaid.includes(year + '-' + String(m).padStart(2, '0'))) yearMissing.push(m);
