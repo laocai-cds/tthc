@@ -1,6 +1,9 @@
 /*
  * Sổ đảng phí cấp đảng bộ: S03/ĐP, S04a/ĐP, S04b/ĐP, S05/ĐP (Quản trị hệ thống → Thu đảng phí).
  * Tự điền S05: từ tab S02 (sổ S02 gqtthc, app Windows đọc mỗi ngày) cột 1, 2, 3, 4, 8, 13, 14, 15, 16, 17; quý chưa có tab S02 thì chỉ cột 1–3 từ các tab tháng.
+ * Tự điền S04b theo tháng từ tab PhanBo (bảng "Theo dõi phân bổ" của gqtthc, mục "cần phân bổ"):
+ *   cột 1 = số được giữ lại của đơn vị và mọi tổ chức đảng cấp dưới; cột 3 = số đơn vị nộp lên cấp tỉnh;
+ *   cột 5 = cột 3 (B02 của gqtthc ghi toàn bộ số này là phần cấp tỉnh giữ lại, mã 08), cột 7 = 3 − 5.
  * Các cột còn lại nhập tay, cột công thức tự tính; riêng cột 14 lấy đúng số gqtthc khi có.
  * Số nhập tay lưu trên máy/trình duyệt đang dùng (localStorage), chưa đồng bộ giữa các máy.
  */
@@ -109,6 +112,23 @@
   }
 
   const nameKey = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+  /** S04b từ các dòng PhanBo [{ky:'yyyy-MM',lv,name,giu,len}], giữ nguyên thứ tự tab (đơn vị cấp 1 rồi các cấp con ngay sau).
+   * Trả { 'yyyy-MM': { tên đơn vị cấp 1: {name,1,3,5} } }; đơn vị/tháng chưa phân bổ thì không có (để trống, không ghi 0). */
+  function autoS04b(rows) {
+    const all = {};
+    let ky = '', top = null;
+    rows.forEach(r => {
+      if (r.ky !== ky) { ky = r.ky; top = null; }
+      const month = all[ky] || (all[ky] = {});
+      if (r.lv === 1) { top = month[nameKey(r.name)] = { name: r.name, 1: 0, 3: 0, 5: 0 }; top['3'] = top['5'] = r.len; }
+      if (top) top['1'] += r.giu;
+    });
+    Object.keys(all).forEach(k => {
+      Object.keys(all[k]).forEach(u => { if (!all[k][u]['1'] && !all[k][u]['3']) delete all[k][u]; });
+      if (!Object.keys(all[k]).length) delete all[k];
+    });
+    return all;
+  }
   /** S05 từ các dòng tab S02 [{ky,name,dv,thu,giuCB,giuLai,phaiNop,noDau,daNop,thuNam,giuNam,nopNam}] của một quý. */
   function fromS02(rows) {
     const out = {};
@@ -120,7 +140,7 @@
   /** Đơn vị có "được trích giữ lại" + "phải nộp cấp trên" khác "cấp dưới phải nộp" (số do gqtthc trả về). */
   const mismatch = rows => rows.filter(r => r.giuLai + r.phaiNop !== r.capDuoi).length;
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { FORMS, calcRow, totals, luyKe, autoS05, fromS02, mismatch, quarterMonths }; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { FORMS, calcRow, totals, luyKe, autoS05, autoS04b, fromS02, mismatch, quarterMonths }; return; }
 
   /* ---------- Dữ liệu ---------- */
   const g = id => document.getElementById(id);
@@ -169,9 +189,29 @@
       document.head.appendChild(s);
     });
   }
+  /* Tab PhanBo: A kỳ (mm/yyyy), B cấp, E tên đơn vị, H cần phân bổ giữ lại, I cần phân bổ lên cấp trên. */
+  function fetchPhanBo() {
+    return new Promise((ok, no) => {
+      const cb = '__pb4_' + Date.now(), s = document.createElement('script');
+      const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+      const timer = setTimeout(() => { done(); no(new Error('timeout')); }, 60000);
+      window[cb] = p => {
+        done();
+        if (!p || !p.table) return no(new Error('no table'));
+        const txt = c => String((c && (c.f != null ? c.f : c.v)) || '').trim();
+        ok((p.table.rows || []).map(r => r.c || []).map(c => {
+          const m = /^(\d{1,2})\/(\d{4})$/.exec(txt(c[0]));
+          return m && { ky: m[2] + '-' + m[1].padStart(2, '0'), lv: Number(txt(c[1])), name: txt(c[2]), giu: num(c[3]), len: num(c[4]) };
+        }).filter(Boolean));
+      };
+      s.onerror = () => { done(); no(new Error('network')); };
+      s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=PhanBo&headers=1&tq=' + encodeURIComponent('select A,B,E,H,I') + '&_=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
   const usableMonths = () => DuesMonth.available().filter(k => k <= DuesMonth.currentKey() && DuesMonth.hasData(k) && DuesMonth.sourceFor(k).spec.tab && !DuesMonth.sourceFor(k).staleKey);
 
-  let id = 's05', period = '', units = [], auto = {}, given = {}, seq = 0;
+  let id = 's05', period = '', units = [], auto = {}, given = {}, pb = {}, pick = false, seq = 0;
   const form = () => FORMS[id];
   const readAll = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (_) { return {}; } };
   const saved = (p, f) => { const a = readAll(); return (a[f || id] && a[f || id][p || period]) || { cells: {}, free: [] }; };
@@ -195,11 +235,12 @@
     return units.map(name => ({ key: name, name, cells: s.cells[name] || {} }));
   }
   function values(row) {
-    const a = (id === 's05' && auto[row.name]) || {};
+    const fromPb = k => (id === 's04b' && pb[k] && pb[k][nameKey(row.name)]) || {};
+    const a = (id === 's05' && auto[row.name]) || (id === 's04b' && fromPb(period)) || {};
     const base = c => typeof row.cells[c] === 'number' ? row.cells[c] : (a[c] != null ? a[c] : null);
     const cumOf = c => {
       const keys = quarterMonths(yearOf(), quarterOf()).filter(k => k <= period);
-      const l = keys.map(k => ((saved(k).cells[row.name] || {})[c])).filter(x => typeof x === 'number');
+      const l = keys.map(k => { const m = (saved(k).cells[row.name] || {})[c]; return typeof m === 'number' ? m : fromPb(k)[c]; }).filter(x => typeof x === 'number');
       return l.length ? l.reduce((x, y) => x + y, 0) : null;
     };
     /* cột công thức có số gqtthc: chỉ dùng khi người dùng chưa nhập tay các cột đầu vào của nó */
@@ -292,6 +333,17 @@
     if (!usableMonths().length) { msg('Chưa đọc được danh mục tháng từ Google Sheet. Đóng rồi mở lại sau vài giây.', true); return; }
     fillPeriods();
     g('soAdd').style.display = f.rows === 'free' ? '' : 'none';
+    let pbErr = false;
+    if (id === 's04b') {
+      if (!quiet) msg('Đang tải số phân bổ đảng phí…');
+      let got = null;
+      try { got = autoS04b(await fetchPhanBo()); } catch (_) { pbErr = true; }
+      if (my !== seq) return;
+      if (got) pb = got;
+      /* vừa mở sổ mà tháng mặc định chưa phân bổ: chuyển sang tháng gần nhất đã có số */
+      if (pick && !pb[period]) { const k = periods().find(x => pb[x]); if (k) { period = k; fillPeriods(); } }
+      if (got) pick = false;
+    }
     if (f.rows === 'units') {
       const end = quarterMonths(yearOf(), quarterOf())[2];
       const keys = usableMonths().filter(k => k.slice(0, 4) === String(yearOf()) && k <= end);
@@ -308,6 +360,12 @@
         if (my !== seq) return;
       }
       s02.forEach(r => names.add(r.name));
+      if (id === 's04b') {
+        const have = new Set([...names].map(nameKey));
+        quarterMonths(yearOf(), quarterOf()).filter(k => k <= period && pb[k]).forEach(k => Object.keys(pb[k]).forEach(u => {
+          if (!have.has(u)) { have.add(u); names.add(pb[k][u].name); }
+        }));
+      }
       units = [...names].sort((a, b) => a.localeCompare(b, 'vi'));
       auto = id === 's05' ? autoS05(data, yearOf(), quarterOf()) : {};
       given = { n: s02.length, at: s02.length ? s02[0].at : '', lech: mismatch(s02), err: s02Err };
@@ -316,9 +374,16 @@
         units.forEach(u => { if (m[nameKey(u)]) auto[u] = m[nameKey(u)]; });
       }
       msg(s02Err ? 'Chưa đọc được tab S02, đang hiện số từ các tab tháng. Bấm “Làm mới” để thử lại.' : '', s02Err);
+      if (id === 's04b') {
+        const empty = quarterMonths(yearOf(), quarterOf()).filter(k => k <= period && !pb[k]).map(k => Number(k.slice(5)));
+        if (pbErr) msg('Không đọc được tab PhanBo, cột tự điền đang trống hoặc là số cũ. Bấm “Làm mới” để thử lại.', true);
+        else if (empty.length) msg('Tháng ' + empty.join(', ') + ' chưa có số phân bổ nên để trống và chưa nằm trong lũy kế quý. Nếu gqtthc đã phân bổ, bấm “📊 Theo dõi phân bổ” trên app cho tháng đó.');
+      }
     } else { units = []; auto = {}; given = {}; }
     g('soSrc').textContent = id !== 's05'
-      ? 'Sổ này chưa tự điền, đang nhập tay.' + (id === 's04b' ? ' Cột lũy kế quý tự cộng từ các tháng đã nhập.' : '')
+      ? (id === 's04b'
+        ? 'Tự điền từ bảng Theo dõi phân bổ của gqtthc (số cần phân bổ): cột (1) là phần giữ lại của đơn vị và các tổ chức đảng cấp dưới, cột (3) là số nộp lên cấp tỉnh. Cột (5) lấy bằng cột (3) theo cách báo cáo B02 của gqtthc ghi (mã 08); nếu tỉnh có nộp tiếp lên Trung ương thì sửa cột (5). Số nhập tay (ô vàng) thay số tự động.'
+        : 'Sổ này chưa tự điền, đang nhập tay.')
       : given.n
         ? 'Cột (1)–(4), (8), (13)–(17) lấy từ sổ S02 gqtthc, cộng cả đảng bộ cấp dưới (cập nhật ' + given.at + '). Cột (14) giữ đúng số gqtthc; ' + (given.lech ? given.lech + ' đơn vị có (13) + (14) khác (12), cần rà soát. ' : '') + 'Cột còn lại nhập tay; số nhập tay (ô vàng) thay số tự động.'
         : 'Quý này chưa có số S02: mới tự điền cột (1), (2), (3) từ các tab tháng của Sheet đảng phí (đọc lúc ' + new Date().toLocaleTimeString('vi-VN', { hour12: false }) + '). Các cột còn lại nhập tay.';
@@ -326,7 +391,7 @@
   }
 
   function open(which) {
-    id = which; period = '';
+    id = which; period = ''; pick = true;
     g('soTtl').textContent = 'Sổ ' + form().code;
     g('soName').textContent = form().title;
     g('soUnit').value = 'Đảng bộ tỉnh Lào Cai';
@@ -381,7 +446,7 @@
     g('soClose').onclick = () => ov.classList.remove('on');
     ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('on'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') ov.classList.remove('on'); });
-    g('soP').onchange = e => { period = e.target.value; load(); };
+    g('soP').onchange = e => { period = e.target.value; pick = false; load(); };
     g('soReload').onclick = () => load(true);
     g('soAdd').onclick = () => { write(p => p.free.push({})); render(); const l = g('soTbl').querySelectorAll('tr[data-r]'); if (l.length) l[l.length - 1].querySelector('input').focus(); };
     g('soTbl').addEventListener('click', e => {
@@ -452,12 +517,12 @@
     const rows = bodyRows().map(r => '<tr' + (r[0] === '' ? ' class="sum"' : '') + '>' + r.map(x => typeof x === 'number' ? '<td class="n">' + fmt(x) + '</td>' : '<td>' + esc(x) + '</td>').join('') + '</tr>').join('');
     return '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + f.code.replace('/', '-') + ' ' + period + '</title><style>' +
       '@page{size:A4 landscape;margin:7mm}body{font:' + (f.letters.length > 14 ? '7.5px' : '11px') + '/1.2 "Times New Roman",serif;color:#000;margin:0}' +
-      '.hd{display:flex;justify-content:space-between;font-size:11px}.hd .r{text-align:center}h1{font-size:13px;text-align:center;margin:6px 0 0}p.q{text-align:center;font-size:11px;margin:2px 0 6px}' +
+      '.hd{display:flex;justify-content:space-between;font-size:11px}.hd .r{text-align:center}h1{font-size:13px;text-align:center;margin:6px 0 0}p.q{text-align:center;font-size:11px;margin:2px 0}p.u{text-align:right;font-style:italic;margin:0 0 3px}' +
       'table{border-collapse:collapse;table-layout:fixed;width:calc(100% - 1px)}th,td{border:1px solid #000;padding:1px 2px;overflow-wrap:break-word}' +
       'th{text-align:center}td.n{text-align:right;white-space:nowrap}tr.sum td{font-weight:700}' +
       '.sg{display:flex;justify-content:space-between;margin-top:8px;text-align:center;font-size:11px;font-weight:700;break-inside:avoid}.sg div{width:40%}</style></head><body>' +
-      '<div class="hd"><div><b>ĐẢNG CỘNG SẢN VIỆT NAM</b><br>Đơn vị: ' + esc(g('soUnit').value) + '</div><div class="r"><b>Mẫu sổ ' + f.code + '</b><br><i>(Ban hành kèm theo Hướng dẫn số &nbsp;&nbsp;&nbsp;&nbsp;-HD/VPTW,<br>ngày &nbsp;&nbsp;/&nbsp;&nbsp;/2026 của Văn phòng Trung ương Đảng)</i></div></div>' +
-      '<h1>' + f.title + '</h1><p class="q">' + periodLabel() + ' (ĐVT: đồng)</p><table>' + colgroup() + thead() + '<tbody>' + rows + '</tbody></table>' +
+      '<div class="hd"><div><b>ĐẢNG CỘNG SẢN VIỆT NAM</b><br>' + (f.rows === 'units' ? 'Đảng bộ: ' + esc(g('soUnit').value.trim().replace(/^Đảng bộ\s+/i, '')) : 'Đơn vị: ' + esc(g('soUnit').value)) + '</div><div class="r"><b>Mẫu sổ ' + f.code + '</b><br><i>(Ban hành kèm theo Hướng dẫn số &nbsp;&nbsp;&nbsp;&nbsp;-HD/VPTW,<br>ngày &nbsp;&nbsp;/&nbsp;&nbsp;/2026 của Văn phòng Trung ương Đảng)</i></div></div>' +
+      '<h1>' + f.title + '</h1>' + (f.rows === 'units' ? '<p class="q"><i>(áp dụng từ cấp đảng bộ bộ phận trở lên)</i></p>' : '') + '<p class="q">' + periodLabel() + '</p><p class="u">(ĐVT: đồng)</p><table>' + colgroup() + thead() + '<tbody>' + rows + '</tbody></table>' +
       '<div class="sg"><div><br>Người lập</div><div><i style="font-weight:400">Ngày ….. tháng ….. năm …..</i><br>T/M CẤP ỦY</div></div></body></html>';
   }
   function print() {
