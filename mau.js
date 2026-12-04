@@ -1,6 +1,7 @@
 /*
  * Xuất Excel đúng khung file mẫu (phông, viền, ô gộp, phần chữ ký) cho B02, S03, S04a, S04b, S05.
- * Khung lấy từ file "mẫu dự thảo báo cáo Tỉnh ủy". Cột chỉ được nới khi số dài hơn độ rộng mẫu (tránh hiện ####).
+ * Khung lấy từ file "mẫu dự thảo báo cáo Tỉnh ủy". Cột và dòng được nới thêm (không thu hẹp) để không bị cắt chữ,
+ * không hiện ####; trang in vẫn tự co vừa một trang ngang.
  */
 (function () {
   'use strict';
@@ -21,15 +22,22 @@
       if (val == null || val === '') c.length = 2; else c[2] = val;
     };
     let rows = [], delta = 0;
+    const widths = t.widths.slice();
+    /* Sổ có danh sách đơn vị: cột tên đủ rộng để tên nằm một dòng (tối đa 48, dài hơn mới xuống dòng); cột số không hẹp hơn 11 */
+    const nc = name === 'S03' ? 4 : 1;
+    if (opt.data) {
+      const longest = Math.max(0, ...opt.data.map(r => String((r || [])[nc] || '').length));
+      widths[nc] = Math.max(widths[nc], Math.min(48, Math.ceil(longest / 1.25) + 3));
+      for (let c = t.num0 - 1; c < widths.length; c++) widths[c] = Math.max(widths[c], name === 'S05' ? 9 : 11);
+    }
     if (opt.data) {
       for (let r = 1; r < t.d0; r++) rows.push(tpl(r));
       const blank = t.s0 - t.d0, n = Math.max(opt.data.length, blank);
       for (let i = 0; i < n; i++) {
         const row = tpl(t.d0 + Math.min(i, blank - 1));
         (opt.data[i] || []).forEach((v, c) => put(row, c + 1, v));
-        const nc = name === 'S03' ? 4 : 1;
-        const lines = Math.ceil(String((opt.data[i] || [])[nc] || '').length / (t.widths[nc] * 1.05));
-        if (lines > 1) row.h = Math.max(row.h || 0, lines * 13.2);
+        const lines = Math.ceil(String((opt.data[i] || [])[nc] || '').length / ((widths[nc] - 2) * 1.25));
+        row.h = Math.max(16.5, lines * 14.5 + 2);
         rows.push(row);
       }
       for (let s = 0; s < t.ns; s++) {
@@ -52,11 +60,21 @@
     });
     const footer = t.s0 + t.ns;
     const merges = t.merges.map(([r1, c1, r2, c2]) => r1 >= footer ? [r1 + delta, c1, r2 + delta, c2] : [r1, c1, r2, c2]);
-    const widths = t.widths.slice();
     rows.forEach((row, i) => row.cells.forEach(c => {
       if (typeof c[2] !== 'number' || i + 1 < t.d0 || c[0] < t.num0) return;
       widths[c[0] - 1] = Math.max(widths[c[0] - 1], Math.round(c[2]).toLocaleString('vi-VN').length + 2);
     }));
+    /* Dòng tiêu đề bảng (từ dòng 8 đến hết phần đầu): nới cao theo ô chữ dài nhất, tính theo độ rộng ô gộp */
+    for (let r = 8; r < t.d0; r++) rows[r - 1].cells.forEach(c => {
+      if (typeof c[2] !== 'string') return;
+      const mg = merges.find(m => m[0] === r && m[1] === c[0]) || [r, c[0], r, c[0]];
+      const w = widths.slice(mg[1] - 1, mg[3]).reduce((a, b) => a + b, 0);
+      const lines = c[2].split('\n').reduce((n, part) => n + Math.max(1, Math.ceil(part.length / Math.max(1, (w - 1) * 1.15))), 0);
+      let have = 0;
+      for (let i = r; i <= mg[2]; i++) have += rows[i - 1].h || 15;
+      const need = lines * 14.5 + 6;
+      if (need > have) rows[mg[2] - 1].h = (rows[mg[2] - 1].h || 15) + need - have;
+    });
     return { t, rows, merges, widths };
   }
 
