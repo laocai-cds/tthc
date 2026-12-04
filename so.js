@@ -430,35 +430,15 @@
     sumRows(all).forEach(([label, t]) => out.push(['', label, ...Array(lead + (named ? 1 : 0) - 1).fill(''), ...f.cols.slice(lead).map(c => c.t === 'text' ? '' : (t[c.id] == null ? null : t[c.id]))]));
     return out;
   }
+  /* Xuất đúng khung file mẫu (mau.js) */
   function xlsx() {
-    if (typeof XLSX === 'undefined') { msg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.', true); return; }
-    const f = form(), width = f.letters.length;
-    const aoa = [['ĐẢNG CỘNG SẢN VIỆT NAM'], ['Đảng bộ: ' + g('soUnit').value.replace(/^Đảng bộ\s+/i, '')], ['Mẫu sổ ' + f.code], [f.title], [periodLabel()], ['(ĐVT: đồng)']];
-    const merges = [0, 1, 2, 3, 4, 5].map(r => ({ s: { r, c: 0 }, e: { r, c: width - 1 } }));
-    const start = aoa.length, hr = headRows(), taken = {};
-    hr.forEach((row, ri) => {
-      let c = 0;
-      const line = Array(width).fill('');
-      row.forEach(([t, cs, rs]) => {
-        while (taken[ri + ':' + c]) c++;
-        line[c] = t;
-        for (let a = 0; a < rs; a++) for (let b = 0; b < cs; b++) taken[(ri + a) + ':' + (c + b)] = 1;
-        if (cs > 1 || rs > 1) merges.push({ s: { r: start + ri, c }, e: { r: start + ri + rs - 1, c: c + cs - 1 } });
-        c += cs;
-      });
-      aoa.push(line);
-    });
-    aoa.push(f.letters.slice());
-    const first = aoa.length;
-    bodyRows().forEach(r => aoa.push(r));
-    const end = aoa.length;
-    aoa.push([], Array(width - 3).fill('').concat('Ngày ….. tháng ….. năm …..'), ['', 'Người lập', ...Array(width - 5).fill(''), 'T/M CẤP ỦY']);
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!merges'] = merges;
-    ws['!cols'] = f.letters.map((_, i) => ({ wch: i === 0 ? 5 : (i === 1 && id !== 's03') || (id === 's03' && i === 4) ? 38 : 15 }));
-    for (let r = first; r < end; r++) for (let c = 1; c < width; c++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell && cell.t === 'n') cell.z = '#,##0'; }
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, f.code.replace('/ĐP', ''));
-    XLSX.writeFile(wb, f.code.replace('/ĐP', '-DP') + '-' + period + '.xlsx');
+    if (!window.MauXlsx) { msg('Chưa tải được khung mẫu. Tải lại trang rồi thử lại.', true); return; }
+    const f = form(), name = f.code.replace('/ĐP', ''), rows = bodyRows(), cut = rows.length - sumRows([]).length;
+    const unit = g('soUnit').value.trim().replace(/^Đảng bộ\s+/i, '');
+    const set = { A6: periodLabel() };
+    if (unit) set.A2 = 'Đảng bộ: ' + unit;
+    if (name === 'S04a') monthNums().forEach((m, i) => { set['EFG'[i] + '9'] = 'Tháng ' + m; });
+    MauXlsx.download(name, { set, data: rows.slice(0, cut), sums: rows.slice(cut) }, name + '-DP-' + period + '.xlsx');
   }
   /* Độ rộng cột khi in, theo tỷ lệ */
   function colgroup() {

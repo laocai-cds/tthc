@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ĐP Tỉnh Lào Cai – đồng bộ đảng phí từ gqtthc
 // @namespace    laocai-cds
-// @version      1.5
+// @version      1.6
 // @description  Thêm nút nổi "ĐP Tỉnh Lào Cai" trên gqtthc.dcs.vn: lấy số liệu đảng phí (kèm sổ S02: phải nộp, đã nộp, còn nợ cấp trên) qua API và gửi lên Google Sheet của site TTHC.
 // @match        https://gqtthc.dcs.vn/*
 // @run-at       document-idle
@@ -121,30 +121,25 @@
         if (ok && ok.lastError && ok.lastError.syncId === syncId) throw new Error(ok.lastError.error);
         if (!(ok && ok.last && ok.last.syncId === syncId)) { ok = null; await new Promise(r2 => setTimeout(r2, 1000)); }
       }
-      /* Biểu B02/ĐP: lấy report/b03 từng tháng trong quý của kỳ đang đồng bộ (chỉ khi Apps Script hỗ trợ). Lỗi ở đây không làm hỏng đồng bộ chính. */
+      /* Biểu B02/ĐP: lấy report/b03 CẢ QUÝ của kỳ đang đồng bộ (giống “Theo Quý” trên gqtthc; không cộng từng tháng vì số trích giữ lại không cộng dồn được). Lỗi ở đây không làm hỏng đồng bộ chính. */
       let b02Msg = '';
-      if (ok && ok.b02 === 1) {
-        const months = [], bad = [], q0 = SM - (SM - 1) % 3;
-        for (let m = q0; m < q0 + 3 && new Date(cy, m - 1, 1) <= new Date(); m++) {
-          try {
-            say('Đang lấy biểu B02 tháng ' + m + '/' + cy + '…', false, true);
-            const ac3 = new AbortController(), to3 = setTimeout(() => ac3.abort(), 90000);
-            let j3;
-            try {
-              const r3 = await fetch('https://gateway-gqtthc.dcs.vn/report/b03/danh-sach', { signal: ac3.signal, method: 'POST', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ fromDate: '01/' + String(m).padStart(2, '0') + '/' + cy, toDate: new Date(cy, m, 0).getDate() + '/' + String(m).padStart(2, '0') + '/' + cy }) });
-              j3 = await r3.json();
-            } finally { clearTimeout(to3); }
-            const list3 = String(j3.err_code) === '0' && j3.data || [];
-            const rs = Array.from({ length: 18 }, (_, i) => list3.find(x => Number(x.maSo) === i + 1));
-            if (rs.some(x => !x)) throw new Error('thiếu số');
-            months.push({ month: cy + '-' + String(m).padStart(2, '0'), rows: rs.map(x => [Number(x.dangBoXaPhuongThiTran) || 0, Number(x.dangBoDoanhNghiep) || 0, Number(x.dangBoKhac) || 0]) });
-          } catch (e3) { bad.push(m); }
-        }
+      if (ok && ok.b02 >= 2) {
+        const qn = Math.ceil(SM / 3), q0 = qn * 3 - 2, p3 = x => String(x).padStart(2, '0');
         try {
-          if (months.length) await fetch(API, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ payload: JSON.stringify({ type: 'b02', token: pw, months }) }) });
-          if (months.length) b02Msg = '\nBiểu B02: đã gửi tháng ' + months.map(x => Number(x.month.slice(5))).join(', ');
-        } catch (e4) { b02Msg = '\n⚠ Chưa gửi được biểu B02'; }
-        if (bad.length) b02Msg += '\n⚠ Biểu B02: chưa lấy được tháng ' + bad.join(', ');
+          say('Đang lấy biểu B02 quý ' + qn + '/' + cy + '…', false, true);
+          const ac3 = new AbortController(), to3 = setTimeout(() => ac3.abort(), 120000);
+          let j3;
+          try {
+            const r3 = await fetch('https://gateway-gqtthc.dcs.vn/report/b03/danh-sach', { signal: ac3.signal, method: 'POST', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ fromDate: '01/' + p3(q0) + '/' + cy, toDate: new Date(cy, q0 + 2, 0).getDate() + '/' + p3(q0 + 2) + '/' + cy }) });
+            j3 = await r3.json();
+          } finally { clearTimeout(to3); }
+          const list3 = String(j3.err_code) === '0' && j3.data || [];
+          const rs = Array.from({ length: 18 }, (_, i) => list3.find(x => Number(x.maSo) === i + 1));
+          if (rs.some(x => !x)) throw new Error('thiếu số');
+          const months = [{ month: cy + '-Q' + qn, rows: rs.map(x => [Number(x.dangBoXaPhuongThiTran) || 0, Number(x.dangBoDoanhNghiep) || 0, Number(x.dangBoKhac) || 0]) }];
+          await fetch(API, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ payload: JSON.stringify({ type: 'b02', token: pw, months }) }) });
+          b02Msg = '\nBiểu B02: đã gửi số quý ' + qn + '/' + cy;
+        } catch (e3) { b02Msg = '\n⚠ Chưa lấy được biểu B02 quý ' + qn; }
       }
       const tF = performance.now();
       try { localStorage.setItem(K_PW, pw); } catch (e) {}

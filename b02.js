@@ -1,6 +1,6 @@
 /*
  * Biểu B02/ĐP – Báo cáo thu, nộp đảng phí của Đảng bộ (theo quý).
- * Nguồn chính: tab "B02" của Sheet đảng phí (số báo cáo B03 từng tháng trên gqtthc, đủ mã 01–18).
+ * Nguồn chính: tab "B02" của Sheet đảng phí (số báo cáo B03 theo quý trên gqtthc, đủ mã 01–18).
  * Quý chưa có trong tab đó thì dùng các tab tháng (qua DuesMonth). Ô chưa có số để trống, không ghi 0.
  * Số nhập tay lưu trên máy/trình duyệt đang dùng (localStorage), chưa đồng bộ giữa các máy.
  */
@@ -97,20 +97,18 @@
   }
 
   /**
-   * Ghép số quý từ báo cáo B03 từng tháng. b03: { 'yyyy-MM': { mã: [3 cột] } }.
-   * Phát sinh trong kỳ (02, 05–08, 17): cộng các tháng; đầu kỳ (16): tháng đầu quý; còn lại (cuối kỳ, lũy kế): tháng mới nhất.
+   * Số B03 cả quý trong tab "B02": b03 = { 'yyyy-Qn': { mã: [3 cột] } }. Các mã tính theo công thức (04, 09, 14, 15, 18) do resolve() tính lại.
+   * Không ghép từ báo cáo từng tháng: số trích giữ lại của các tháng không cộng thành số cả quý.
    */
-  function composeB03(b03, y, q) {
-    const months = quarterMonths(y, q), have = months.filter(k => b03[k]);
-    if (!have.length) return null;
-    const last = b03[have[have.length - 1]], auto = {};
-    [1, 3, 10, 11, 12, 13].forEach(c => { auto[c] = last[c].slice(); });
-    [2, 5, 6, 7, 8, 17].forEach(c => { auto[c] = [0, 1, 2].map(g => have.reduce((s, k) => s + b03[k][c][g], 0)); });
-    auto[16] = b03[months[0]] ? b03[months[0]][16].slice() : [null, null, null];
-    return { auto, have };
+  function quarterB03(b03, y, q) {
+    const key = y + '-Q' + q, rec = b03[key];
+    if (!rec) return null;
+    const auto = {};
+    [1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 16, 17].forEach(c => { auto[c] = rec[c].slice(); });
+    return { auto, key };
   }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { ROWS, groupOf, compute, composeB03, resolve, quarterMonths }; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { ROWS, groupOf, compute, quarterB03, resolve, quarterMonths }; return; }
 
   /* ---------- Đọc Sheet ---------- */
   const num = c => {
@@ -151,7 +149,7 @@
         const text = c => c ? String(c.f != null ? c.f : (c.v != null ? c.v : '')).trim() : '';
         (t.rows || []).forEach(r => {
           const c = r.c || [], k = text(c[0]), m = Number(text(c[1]));
-          if (!/^\d{4}-\d{2}$/.test(k) || !(m >= 1 && m <= 18)) return;
+          if (!/^\d{4}-Q[1-4]$/.test(k) || !(m >= 1 && m <= 18)) return;
           (out[k] = out[k] || {})[m] = [num(c[2]), num(c[3]), num(c[4])];
           stamp[k] = text(c[5]);
         });
@@ -255,8 +253,8 @@
 
   function fillQuarters() {
     const seen = [];
-    usableMonths().concat(Object.keys(b03.months), DuesMonth.currentKey()).forEach(k => {
-      const v = k.slice(0, 4) + '-' + Math.ceil(mLabel(k) / 3);
+    usableMonths().concat(DuesMonth.currentKey()).map(k => k.slice(0, 4) + '-' + Math.ceil(mLabel(k) / 3))
+      .concat(Object.keys(b03.months).map(k => k.replace('-Q', '-'))).forEach(v => {
       if (!seen.includes(v)) seen.push(v);
     });
     seen.sort().reverse();
@@ -290,7 +288,7 @@
     if (my !== seq) return;
     data = {}; keys.forEach(k => { data[k] = cache[k]; });
     const c = compute(data, year, quarter);
-    info = c.info; used = composeB03(b03.months, year, quarter); result = used ? used.auto : c.auto;
+    info = c.info; used = quarterB03(b03.months, year, quarter); result = used ? used.auto : c.auto;
     notes();
     if (!document.activeElement || !document.activeElement.matches('#b02Tbl input')) render();
     units();
@@ -302,14 +300,9 @@
     const t = [], cur = DuesMonth.currentKey();
     if (info.months.includes(cur) || info.months[2] > cur) t.push('Quý chưa kết thúc, số liệu còn thay đổi.');
     g('b02Src').textContent = used
-      ? 'Nguồn: báo cáo B03 từng tháng trên gqtthc (tháng ' + used.have.map(mLabel).join(', ') + '; gqtthc cập nhật ' + b03.stamp[used.have[used.have.length - 1]] + '), ghép thành quý.'
-      : 'Nguồn: các tab tháng của Sheet đảng phí (chưa có số B03 của quý này, nhiều ô còn trống).';
-    if (used) {
-      const gap = info.months.filter(k => k <= cur && !used.have.includes(k));
-      if (gap.length) t.push('Chưa có B03 của tháng ' + gap.map(mLabel).join(', ') + ', các số cộng dồn trong quý đang thiếu.');
-      msg(t.join(' '));
-      return;
-    }
+      ? 'Nguồn: báo cáo B03 theo quý trên gqtthc (cập nhật ' + b03.stamp[used.key] + ').'
+      : 'Nguồn: các tab tháng của Sheet đảng phí. Chưa có số B03 theo quý này nên nhiều ô còn trống: chạy “ĐP Tỉnh Lào Cai” trên app để lấy.';
+    if (used) { msg(t.join(' ')); return; }
     if (info.missing.length) t.push('Chưa có số tiền đã nộp của tháng ' + info.missing.map(mLabel).join(', ') + '.');
     const yearMissing = [];
     for (let m = 1; m < (quarter - 1) * 3 + 1; m++) if (!info.yPaid.includes(year + '-' + String(m).padStart(2, '0'))) yearMissing.push(m);
@@ -349,26 +342,15 @@
   }
 
   /* ---------- Xuất ---------- */
+  /* Xuất đúng khung file mẫu (mau.js) */
   function xlsx() {
     if (!result) return;
-    if (typeof XLSX === 'undefined') { msg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.', true); return; }
-    const r = resolve(result, manualOf());
-    const aoa = [['ĐẢNG CỘNG SẢN VIỆT NAM', '', '', '', 'Mẫu B02/ĐP'],
-      ['Đơn vị báo cáo: ' + g('b02From').value, '', '', '', '(Ban hành kèm theo Hướng dẫn số      -HD/VPTW, ngày    /    /2026 của Văn phòng Trung ương Đảng)'],
-      ['Đơn vị nhận báo cáo: ' + g('b02To').value], [],
-      ['BÁO CÁO THU, NỘP ĐẢNG PHÍ CỦA ĐẢNG BỘ'], ['Quý ' + quarter + ' Năm ' + year], [],
-      ['TT', 'Chỉ tiêu', 'Đơn vị tính', 'Mã số', ...GROUPS, 'Cộng'], ['A', 'B', 'C', 'D', '1', '2', '3', '4=1+2+3']];
-    ROWS.forEach(([tt, name, unit, c]) => aoa.push([tt, name, unit, c ? code(c) : '', ...(c ? [...r.v[c], r.sum[c]] : [])]));
-    const end = aoa.length;
-    aoa.push([], ['', '', '', '', 'Ngày ….. tháng ….. năm …..'], ['Người lập', '', '', '', 'T/M CẤP ỦY']);
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [6, 58, 11, 7, 18, 30, 18, 18].map(w => ({ wch: w }));
-    const M = (r1, c1, r2, c2) => ({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
-    ws['!merges'] = [M(0, 0, 0, 3), M(0, 4, 0, 7), M(1, 0, 1, 3), M(1, 4, 2, 7), M(2, 0, 2, 3), M(4, 0, 4, 7), M(5, 0, 5, 7),
-      M(end + 1, 4, end + 1, 7), M(end + 2, 0, end + 2, 2), M(end + 2, 4, end + 2, 7)];
-    for (let i = 9; i < end; i++) for (let c = 4; c < 8; c++) { const cell = ws[XLSX.utils.encode_cell({ r: i, c })]; if (cell && cell.t === 'n') cell.z = '#,##0'; }
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'B02');
-    XLSX.writeFile(wb, 'B02-DP-quy' + quarter + '-' + year + '.xlsx');
+    if (!window.MauXlsx) { msg('Chưa tải được khung mẫu. Tải lại trang rồi thử lại.', true); return; }
+    const r = resolve(result, manualOf()), from = g('b02From').value.trim(), to = g('b02To').value.trim(), set = { A6: 'Quý ' + quarter + ' Năm ' + year }, fill = {};
+    if (from) set.A2 = 'Đơn vị báo cáo: ' + from;
+    if (to) set.A3 = 'Đơn vị nhận báo cáo: ' + to;
+    ROWS.forEach(([, , , c], i) => { if (c) fill[10 + i] = [...r.v[c], r.sum[c]]; });
+    MauXlsx.download('B02', { set, fill }, 'B02-DP-quy' + quarter + '-' + year + '.xlsx');
   }
 
   function printHtml() {
