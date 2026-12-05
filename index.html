@@ -7196,6 +7196,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 #pcBox td{padding:5px 5px;border-bottom:1px solid #eee3f5;font-weight:700;color:#1b2a41}#pcBox td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pcBox tfoot td{font-weight:800;background:#f8f1fc;position:sticky;bottom:0}
 #pcBox .pc-msg{padding:22px;text-align:center;color:#5d6b82}
+#pbBox .pb-bar #pbTop{flex:0 1 340px;min-width:240px}
 #pbBox td.pb-nm.has{cursor:pointer;color:#5b1a8f}#pbBox td.pb-nm.has:hover{background:#f6edfb;text-decoration:underline}
 .pb-kid,.pc-kid{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:#7c3aed;color:#fff;font-size:10.5px;font-weight:800;white-space:nowrap;text-decoration:none!important}
 #pcBox tr.pc-go td.pc-nm{cursor:pointer;color:#5b1a8f}#pcBox tr.pc-go:hover td{background:#f6edfb}
@@ -7205,7 +7206,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <div id="pbOv" role="dialog" aria-modal="true" aria-labelledby="pbTtl"><div id="pbBox">
 <div class="pb-head"><div><h3 id="pbTtl">📊 Theo dõi phân bổ đảng phí</h3><p class="pb-sub" id="pbSub">Nguồn: gqtthc.dcs.vn · Quản lý theo dõi phân bổ Đảng phí tổ chức Đảng · không gồm đơn vị hết hiệu lực.</p></div>
 <div class="pb-act"><button type="button" class="btn" id="pbXls" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbGx" title="Xuất Excel: đơn vị và tỉ lệ, chia theo nhóm %">⬇ Excel theo nhóm %</button><button type="button" class="btn" id="pbG0" title="Xuất Excel danh sách chi bộ, đơn vị con có tỉ lệ phân bổ 0% (theo kỳ và ô tìm kiếm đang chọn)">⬇ Excel nhóm 0%</button><button type="button" class="btn" id="pbGt" hidden title="Xuất Excel: đơn vị chưa có tài khoản ngân hàng, chưa xác nhận tỉ lệ phân bổ (theo kỳ và ô tìm kiếm)">⬇ Excel TK &amp; xác nhận</button><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
-<div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><select id="pbKy" aria-label="Kỳ đảng phí"></select><select id="pbLv" aria-label="Cấp đơn vị" hidden><option value="1">Đơn vị cấp 1</option><option value="2">Chỉ đơn vị con</option><option value="all">Tất cả (theo cây)</option></select></div>
+<div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><input type="search" id="pbTop" list="pbTopList" placeholder="🏛 Đảng bộ cấp 1: gõ tên để tìm…" aria-label="Tìm đảng bộ cấp 1" autocomplete="off"><datalist id="pbTopList"></datalist><select id="pbKy" aria-label="Kỳ đảng phí"></select><select id="pbLv" aria-label="Cấp đơn vị" hidden><option value="1">Đơn vị cấp 1</option><option value="2">Chỉ đơn vị con</option><option value="all">Tất cả (theo cây)</option></select></div>
 <div class="pb-grp" id="pbGrp" hidden></div>
 <div class="pb-tbl"><table><thead><tr id="pbHead"></tr></thead><tbody id="pbBody"></tbody><tfoot><tr id="pbFoot"></tr></tfoot></table><div class="pb-msg" id="pbMsg" hidden></div></div>
 </div></div>
@@ -7228,6 +7229,18 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   var HID=/^(cấp|đơn vị cấp trên|trạng thái)$/i;
   var rateOf=function(r){var i=cols.slice(1).findIndex(function(x){return /^tỉ lệ/i.test(x)});return i<0?0:r[i+1]==='—'?NaN:(parseFloat(String(r[i+1]).replace('%','').replace(',','.'))||0)};
   var lvIdx=function(){return cols.indexOf('Cấp')};
+  /* chọn một đảng bộ cấp 1: bảng, số đếm và file xuất chỉ lấy đơn vị đó cùng mọi cấp dưới (theo mã) */
+  var topF='';
+  var inTop=function(r){if(!topF)return true;var c=codeOf(r);return c===topF||c.indexOf(topF+'.')===0};
+  var tops=function(){var li=lvIdx(),ni=cols.findIndex(function(x){return /^tên đơn vị/i.test(x)});if(li<0||ni<0)return[];var inKy=rows.filter(function(r){return!ky||String(r[0])===ky}),have={};
+    var out=inKy.filter(function(r){return(+r[li]||1)===1&&codeOf(r)}).map(function(r){have[codeOf(r)]=1;return{n:String(r[ni]),c:codeOf(r)}});
+    /* đảng bộ cấp 1 không có dòng riêng: lấy tên từ cột "Đơn vị cấp trên" của cấp con trực tiếp */
+    var pi=cols.indexOf('Đơn vị cấp trên');inKy.forEach(function(r){var c=codeOf(r),p=parOf(c);if(pi>=0&&r[pi]&&c.split('.').length===3&&!have[p]){have[p]=1;out.push({n:String(r[pi]),c:p})}});return out};
+  function fillTops(){var el=g('pbTop'),l=tops();el.hidden=!l.length;var dl=g('pbTopList');dl.innerHTML='';l.slice().sort(function(a,b){return a.n.localeCompare(b.n,'vi')}).forEach(function(t){var o=document.createElement('option');o.value=t.n;dl.appendChild(o)})}
+  function pickTop(done){var v=fold(g('pbTop').value.trim()),l=tops(),m=l.filter(function(t){return fold(t.n)===v});
+    /* khi rời ô / Enter: gõ một phần tên mà chỉ khớp một đơn vị thì chọn đơn vị đó */
+    if(!m.length&&done&&v){var p=l.filter(function(t){return fold(t.n).indexOf(v)>=0});if(p.length===1){m=p;g('pbTop').value=p[0].n}}
+    var c=m.length?m[0].c:'';if(!v&&topF){topF='';lvF='1';sCol=null;render()}else if(c&&c!==topF){topF=c;lvF='all';sCol=null;render()}}
   /* Tài khoản ngân hàng / xác nhận tỉ lệ: app đồng bộ ghi kèm trong cột "Trạng thái" ("… · TK: có · XN: chưa"), tách thành 2 cột để xem và lọc */
   var TKC='Tài khoản ngân hàng',XNC='Xác nhận tỉ lệ phân bổ';
   var CNT={tk:'Chưa có TK (số đơn vị)',xn:'Chưa xác nhận (số đơn vị)',cho:'Chờ xác nhận (số đơn vị)'};
@@ -7254,9 +7267,9 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var t=setTimeout(function(){done();rej(new Error('timeout'))},ms||25000);
     window[cb]=function(d){done();res(d)};s.onerror=function(){done();rej(new Error('net'))};
     s.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+cb;document.head.appendChild(s)})}
-  function filtered(){var q=fold(g('pbQ').value.trim());var li=lvIdx(),lc=li>0?li-1:-1;var l=rows.filter(function(r){if(lc>=0&&lvF!=='all'){var lv=+r[lc+1]||1;if(lvF==='1'?lv!==1:lv<2)return false}return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)});
+  function filtered(){var q=fold(g('pbQ').value.trim());var li=lvIdx(),lc=li>0?li-1:-1;var l=rows.filter(function(r){if(lc>=0&&lvF!=='all'){var lv=+r[lc+1]||1;if(lvF==='1'?lv!==1:lv<2)return false}return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)&&inTop(r)});
     baseL=l;if(FL[rF]){l=l.filter(function(r){return inTree(r,rF)});if(sCol==null)return l.slice().sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))})}else if(rF!==''){var G=GRP.filter(function(x){return x[0]===rF})[0];l=l.filter(function(r){var v=rateOf(r);return v>=G[3]&&v<G[4]})}
-    var c=sCol;if(c==null){if(lc>=0&&lvF==='all')return l;c=cols.slice(1).findIndex(function(x){return /^tỉ lệ/i.test(x)});if(c<0)return l}
+    var c=sCol;if(c==null){if(lc>=0&&lvF==='all')return topF?l.slice().sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))}):l;c=cols.slice(1).findIndex(function(x){return /^tỉ lệ/i.test(x)});if(c<0)return l}
     var key=function(r){var v=r[c+1];if(v==='—')return -1;if(/%\s*$/.test(String(v)))return parseFloat(String(v).replace('%','').replace(',','.'))||0;return isNum(v)?toNum(v):String(v==null?'':v)};
     return l.slice().sort(function(a,b){var x=key(a),y=key(b);var d=(typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y),'vi');return d*sDir})}
   var cCode=function(){return cols.slice(1).indexOf('Mã đơn vị')};
@@ -7270,7 +7283,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   function render(){
     buildKids();
     var h=g('pbHead'),b=g('pbBody'),f=g('pbFoot');h.innerHTML='';b.innerHTML='';f.innerHTML='';
-    var dc=cols.slice(1);
+    var dc=cols.slice(1);fillTops();
     if(!dc.length){setMsg(loading?'Đang tải…':'Chưa có dữ liệu. Bấm “Theo dõi phân bổ” trong app Đồng bộ DVC Lào Cai (hàng Đảng phí) để đồng bộ.');return}
     h.appendChild(Object.assign(document.createElement('th'),{textContent:'STT'}));
     var lcx=dc.indexOf('Cấp'),pbLv=g('pbLv');pbLv.hidden=lcx<0;pbLv.value=lvF;
@@ -7282,11 +7295,11 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       var b=document.createElement('button');b.type='button';b.className='pb-g'+(rF===G[0]?' on':'');b.style.setProperty('--gc',G[2]);b.innerHTML=G[1]+' <b>'+n+'</b>';
       b.onclick=function(){rF=G[0];render()};gp.appendChild(b)});
     /* lọc nhanh chi bộ con chưa phân bổ (0%): đếm theo ô tìm kiếm và kỳ đang chọn, không phụ thuộc ô cấp đơn vị */
-    if(lcx>=0&&!gp.hidden){var q0=fold(g('pbQ').value.trim()),nz=rows.filter(function(r){return(+r[lcx+1]||1)>1&&(!ky||String(r[0])===ky)&&(!q0||fold(r.slice(1).join(' ')).indexOf(q0)>=0)&&rateOf(r)<=0}).length;
+    if(lcx>=0&&!gp.hidden){var q0=fold(g('pbQ').value.trim()),nz=rows.filter(function(r){return(+r[lcx+1]||1)>1&&(!ky||String(r[0])===ky)&&(!q0||fold(r.slice(1).join(' ')).indexOf(q0)>=0)&&inTop(r)&&rateOf(r)<=0}).length;
       var on0=lvF==='2'&&rF==='z',z=document.createElement('button');z.type='button';z.className='pb-g'+(on0?' on':'');z.style.setProperty('--gc','#9d174d');z.innerHTML='Chi bộ con 0% <b>'+nz+'</b>';
       z.title=on0?'Bấm để bỏ lọc':'Chỉ hiện chi bộ, đơn vị con có tỉ lệ phân bổ 0%';z.onclick=function(){if(on0){lvF='1';rF=''}else{lvF='2';rF='z'}render()};gp.appendChild(z)}
     var hasTk=dc.indexOf(TKC)>=0;g('pbGt').hidden=!hasTk;
-    if(hasTk&&!gp.hidden){var qf=fold(g('pbQ').value.trim()),inKy=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!qf||fold(r.slice(1).join(' ')).indexOf(qf)>=0)});
+    if(hasTk&&!gp.hidden){var qf=fold(g('pbQ').value.trim()),inKy=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!qf||fold(r.slice(1).join(' ')).indexOf(qf)>=0)&&inTop(r)});
       Object.keys(FL).forEach(function(k){var on=rF===k,b=document.createElement('button');b.type='button';b.className='pb-g'+(on?' on':'');b.style.setProperty('--gc',FL[k][3]);b.innerHTML=FL[k][0]+' <b>'+inKy.filter(function(r){return hasFlag(r,k)}).length+'</b>';
         b.title=on?'Bấm để bỏ lọc':'Hiện theo cây: đơn vị cấp cha rồi các cấp con '+FL[k][0].toLowerCase();b.onclick=function(){if(on){lvF='1';rF=''}else{lvF='all';rF=k}render()};gp.appendChild(b)})}
     list.forEach(function(r,i){var tr=document.createElement('tr');tr.appendChild(Object.assign(document.createElement('td'),{textContent:i+1}));
@@ -7298,7 +7311,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
         if((c===TKC||c===XNC)&&/^(Chưa|Chờ)/.test(v)){td.style.setProperty('color',c===TKC?'#9a3412':'#a16207','important');td.style.fontWeight='800'}
         tr.appendChild(td)});b.appendChild(tr)});
     f.appendChild(Object.assign(document.createElement('td'),{textContent:''}));
-    dc.forEach(function(c,j){if(HID.test(c))return;var td=document.createElement('td');td.className='n';var ck=Object.keys(CNT).filter(function(k){return CNT[k]===c})[0];if(ck){var qt=fold(g('pbQ').value.trim());td.textContent=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!qt||fold(r.slice(1).join(' ')).indexOf(qt)>=0)&&hasFlag(r,ck)}).length;f.appendChild(td);return}if(/^tên đơn vị/i.test(c)){td.className='pb-tot';td.textContent='Tổng ('+list.length+' đơn vị)'}else td.textContent=sum[j]==null?'':fmtN(sum[j]);
+    dc.forEach(function(c,j){if(HID.test(c))return;var td=document.createElement('td');td.className='n';var ck=Object.keys(CNT).filter(function(k){return CNT[k]===c})[0];if(ck){var qt=fold(g('pbQ').value.trim());td.textContent=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!qt||fold(r.slice(1).join(' ')).indexOf(qt)>=0)&&inTop(r)&&hasFlag(r,ck)}).length;f.appendChild(td);return}if(/^tên đơn vị/i.test(c)){td.className='pb-tot';td.textContent='Tổng ('+list.length+' đơn vị)'}else td.textContent=sum[j]==null?'':fmtN(sum[j]);
       if(/^tỉ lệ/i.test(c)){var i1=dc.findIndex(function(x){return /\(1\)/.test(x)}),i2=dc.findIndex(function(x){return /\(2\)/.test(x)}),i3=dc.findIndex(function(x){return /\(3\)/.test(x)});
         if(i1>=0&&i3>=0&&sum[i1]!=null&&sum[i3]!=null){var den=sum[i1]-(i2>=0&&sum[i2]?sum[i2]:0);if(den>0){var tp=Math.floor(sum[i3]/den*10000)/100;td.className='n pb-rate';td.textContent=tp.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';td.title='Tỉ lệ phân bổ chung = Số tiền đã phân bổ (3) ÷ (Thu (1) − Hoàn (2)) của '+list.length+' đơn vị';rateClr(td,tp)}}}
       f.appendChild(td)});
@@ -7421,7 +7434,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     if(typeof XLSX==='undefined'){setMsg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.',true);return}
     var dc=cols.slice(1),li=dc.indexOf('Cấp'),ni=dc.findIndex(function(x){return /^tên đơn vị/i.test(x)}),pi=dc.indexOf('Đơn vị cấp trên');
     var q=fold(g('pbQ').value.trim());
-    var l=ni<0?[]:rows.filter(function(r){return(li<0||(+r[li+1]||1)>1)&&(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)&&rateOf(r)<=0}).sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});
+    var l=ni<0?[]:rows.filter(function(r){return(li<0||(+r[li+1]||1)>1)&&(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)&&inTop(r)&&rateOf(r)<=0}).sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});
     if(!l.length){setMsg('Không có đơn vị 0% để xuất.');return}
     var money=dc.map(function(c,j){return j}).filter(function(j){return /số tiền/i.test(dc[j])});
     var i1=dc.findIndex(function(x){return /\(1\)/.test(x)});
@@ -7460,7 +7473,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   async function xlsFlags(){
     try{await needExcelJS()}catch(_){setMsg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.',true);return}
     var dc=cols.slice(1),ni=dc.findIndex(function(x){return /^tên đơn vị/i.test(x)}),pi=dc.indexOf('Đơn vị cấp trên'),li=dc.indexOf('Cấp'),q=fold(g('pbQ').value.trim()),keys=Object.keys(FL);
-    var all=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)}).sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});
+    var all=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)&&inTop(r)}).sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});
     var topCode=function(r){return codeOf(r).split('.').slice(0,2).join('.')};
     /* tên đảng bộ cấp 1: lấy từ dòng của nó, thiếu thì lấy từ cột "Đơn vị cấp trên" của cấp con trực tiếp */
     var names={};rows.forEach(function(r){var c=codeOf(r);if(c.split('.').length===3&&pi>=0&&r[pi+1])names[parOf(c)]=r[pi+1]});rows.forEach(function(r){var c=codeOf(r);if(c.split('.').length===2)names[c]=r[ni+1]});
@@ -7508,7 +7521,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   g('pbOpen').onclick=open;g('pbClose').onclick=close;g('pbReload').onclick=load;g('pbCsv').onclick=csv;
   g('pbOv').addEventListener('click',function(e){if(e.target.id==='pbOv')close()});
   document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(g('pcOv').classList.contains('on')){if(stk.length>1){stk.pop();pcSort=null;pcRender()}else pcClose();return}if(g('pbOv').classList.contains('on'))close()});
-  g('pbLv').onchange=function(){lvF=this.value;sCol=null;sDir=-1;render()};g('pbQ').oninput=render;g('pbKy').onchange=function(){ky=this.value;render()};
+  g('pbLv').onchange=function(){lvF=this.value;sCol=null;sDir=-1;render()};g('pbQ').oninput=render;g('pbTop').oninput=function(){pickTop(false)};g('pbTop').onchange=function(){pickTop(true)};g('pbKy').onchange=function(){ky=this.value;render()};
 })();
 </script>
 <button type="button" id="hscxOpen" hidden>Hồ sơ chờ xử lý</button>
