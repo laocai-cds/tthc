@@ -75,7 +75,7 @@
   function shell(title, meta, body) {
     const d = new Date(), dateLine = 'Lào Cai, ngày ' + d.getDate() + ' tháng ' + (d.getMonth() + 1) + ' năm ' + d.getFullYear();
     return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
-      '@page{size:A4;margin:20mm 20mm 20mm 30mm}body{margin:0 auto;max-width:800px;padding:24px 30px;color:#000;background:#fff;font:13pt/1.35 "Times New Roman",Times,serif}' +
+      '@page{size:A4;margin:20mm 20mm 20mm 30mm;@bottom-center{content:"Tổng hợp từ website: https://laocai-tthc.pages.dev/";font:italic 9pt serif;color:#4a5566}}.wfoot{margin-top:14pt;text-align:center;font-style:italic;font-size:10pt;color:#4a5566}@media print{html.mbox .wfoot{display:none}}body{margin:0 auto;max-width:800px;padding:24px 30px;color:#000;background:#fff;font:13pt/1.35 "Times New Roman",Times,serif}' +
       '.hd{display:grid;grid-template-columns:38fr 53fr;text-align:center}.hd p{margin:0}.b14{font-weight:700;font-size:14pt}.b15{font-weight:700;font-size:15pt}.ln{width:200pt;margin:3pt auto 0;border-top:1px solid #000;height:9pt}' +
       '.t1{margin:22pt 0 1pt;text-align:center;font-weight:700;font-size:15pt}.t2{margin:0 0 1pt;text-align:center;font-weight:700}.meta{margin:0 0 8pt;text-align:center;font-style:italic;font-size:11pt;color:#4a5566}' +
       'h2{margin:10pt 0 4pt;font-size:13.5pt;color:#8f0b12;break-after:avoid;page-break-after:avoid}p.i{margin:0 0 4pt;text-indent:1cm;text-align:justify}' +
@@ -86,7 +86,7 @@
       '</style></head><body>' +
       '<div class="hd"><div><p class="b14">TỈNH ỦY LÀO CAI</p><p>HỆ THỐNG THEO DÕI TTHC</p><p>*</p></div><div><p class="b15">ĐẢNG CỘNG SẢN VIỆT NAM</p><div class="ln"></div><p><i>' + esc(dateLine) + '</i></p></div></div>' +
       '<p class="t1">BÁO CÁO</p><p class="t2">' + esc(title) + '</p><p class="t2">-----</p><p class="meta">' + esc(meta) + '</p>' + body +
-      '<div class="sign"><div><u>Nơi nhận:</u><br><span>- Thường trực Tỉnh ủy (b/c);<br>- Văn phòng Tỉnh ủy;<br>- Các đảng bộ, chi bộ trực thuộc;<br>- Lưu.</span></div><div class="r"><div class="stamp">' + rptStampSvg() + '</div></div></div></body></html>';
+      '<div class="sign"><div><u>Nơi nhận:</u><br><span>- Thường trực Tỉnh ủy (b/c);<br>- Văn phòng Tỉnh ủy;<br>- Các đảng bộ, chi bộ trực thuộc;<br>- Lưu.</span></div><div class="r"><div class="stamp">' + rptStampSvg() + '</div></div></div>' + rptWebFoot() + '<script>if(window.CSSMarginRule)document.documentElement.classList.add("mbox")<\/script></body></html>';
   }
   const tbl = (head, rows, cls, small) => '<table' + (small ? ' class="sm"' : '') + '><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
     rows.map(r => '<tr' + (r.tot ? ' class="tot"' : '') + '>' + r.map((v, i) => '<td' + (cls[i] ? ' class="' + cls[i] + '"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
@@ -183,8 +183,9 @@
     h = h.replace(/(<table style="width:100%;[^"]*"><tr>[\s\S]*?<\/tr><\/table>)/, t => t.replace(/<p>/g, '<p style="margin:0;text-align:center">').replace(/<p><i>/g, '<p style="margin:0;text-align:center"><i>'));
     h = h.replace(/<table( class="sm")?>/g, (m, c) => '<table border="1" cellspacing="0" cellpadding="3" style="width:100%;border-collapse:collapse;border:.5pt solid #b8c0cc;font-size:' + (c ? '8' : '10') + 'pt">');
     h = h.replace('<html lang="vi">', '<html lang="vi" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">');
-    h = h.replace('<style>', '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page Section1{size:21cm 29.7cm;margin:2cm 2cm 2cm 3cm;mso-page-orientation:portrait}div.Section1{page:Section1}');
-    h = h.replace('<body>', '<body><div class="Section1">').replace('</body>', '</div></body>');
+    h = h.replace('<style>', '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page Section1{size:21cm 29.7cm;margin:2cm 2cm 2cm 3cm;mso-page-orientation:portrait;mso-footer-margin:1cm;mso-footer:f1}div.Section1{page:Section1}');
+    h = h.replace(/<div class="wfoot">[\s\S]*?<\/div>|<script>[\s\S]*?<\/script>/g, '');
+    h = h.replace('<body>', '<body><div class="Section1">').replace('</body>', '</div>' + rptWordFoot() + '</body>');
     return h;
   }
   function download(name, html) {

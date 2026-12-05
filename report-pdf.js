@@ -42,7 +42,7 @@
     content.push({ columns: [{ width: '*', stack: [{ text: 'Nơi nhận:', bold: true, decoration: 'underline', fontSize: 10 }, { text: '- Thường trực Tỉnh ủy (b/c);\n- Văn phòng Tỉnh ủy;\n- ' + c.name + ';\n- Lưu.', fontSize: 9.5 }] }, { width: 170, stack: [stamp] }], margin: [0, 14, 0, 0], unbreakable: true });
     return {
       pageSize: 'A4', pageMargins: [85, 57, 57, 57], defaultStyle: { font: 'Roboto', fontSize: 10.5, lineHeight: 1.15 }, info: { title: 'Báo cáo ' + c.name, author: 'Hệ thống theo dõi TTHC – Tỉnh ủy Lào Cai' },
-      footer: (cur, total) => ({ text: cur + '/' + total, alignment: 'center', fontSize: 8.5, color: '#666', margin: [0, 20, 0, 0] }),
+      footer: (cur, total) => ({ stack: [{ text: ['Tổng hợp từ website: ', { text: 'https://laocai-tthc.pages.dev/', link: 'https://laocai-tthc.pages.dev/', color: '#185abd' }], italics: true }, { text: cur + '/' + total }], alignment: 'center', fontSize: 8.5, color: '#666', margin: [0, 14, 0, 0] }),
       content
     };
   };
