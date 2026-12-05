@@ -7433,9 +7433,12 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
     var thin={style:'thin',color:{argb:'FFBFBFBF'}},box={top:thin,left:thin,bottom:thin,right:thin};
     widths.forEach(function(w,i){ws.getColumn(i+1).width=w});
-    [head].concat(data).forEach(function(v,k){var r=ws.addRow(v);for(var c=0;c<head.length;c++){var x=r.getCell(c+1);x.border=box;x.font={name:'Times New Roman',size:11,bold:k===0};
+    /* dòng 1: nút quay về tab đầu, đứng yên khi cuộn */
+    ws.mergeCells('A1:C1');var back=ws.getCell('A1');back.value={formula:'HYPERLINK("#\'TRA CỨU\'!B2","⬅ Về trang TRA CỨU")',result:'⬅ Về trang TRA CỨU'};
+    back.font={name:'Times New Roman',size:12,bold:true,color:{argb:'FFFFFFFF'}};back.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF9B1C1C'}};back.alignment={horizontal:'center',vertical:'middle'};ws.getRow(1).height=22;
+    [head].concat(data).forEach(function(v,k){var r=ws.getRow(k+2);r.values=v;for(var c=0;c<head.length;c++){var x=r.getCell(c+1);x.border=box;x.font={name:'Times New Roman',size:11,bold:k===0};
       x.alignment={vertical:'middle',wrapText:true,horizontal:k===0||c===0?'center':undefined};if(k===0)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9C8EA'}};else if(fmtOf(c))x.numFmt=fmtOf(c)}});
-    ws.views=[{state:'frozen',ySplit:1,showGridLines:false}];ws.pageSetup.printTitlesRow='1:1';ws.autoFilter={from:{row:1,column:1},to:{row:1+data.length,column:head.length}};
+    ws.views=[{state:'frozen',ySplit:2,showGridLines:false}];ws.pageSetup.printTitlesRow='2:2';ws.autoFilter={from:{row:2,column:1},to:{row:2+data.length,column:head.length}};
     return ws}
   /* Sheet "TRA CỨU" của file nhóm 0%: ô tìm đảng bộ cấp 1, 3 số lớn, bảng tự lọc (dữ liệu ở sheet ẩn "dl") */
   function zeroSheet(wb,data,title,sub){
