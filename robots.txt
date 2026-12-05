@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://laocai-tthc.pages.dev/sitemap.xml
