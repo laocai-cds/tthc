@@ -7537,8 +7537,11 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var tit=(li<0?'ĐƠN VỊ':'CHI BỘ, ĐƠN VỊ CON')+' CÓ TỈ LỆ PHÂN BỔ 0%'+(ky?' – KỲ '+ky:'');
     zeroSheet(wb,data,tit,sub);zeroSheet(wb,data,tit,sub,true);
     var head=['STT','Mã đơn vị','Tên đơn vị','Trực thuộc','Đảng bộ cấp 1'].concat(money.map(function(j){return dc[j]}),['Tỉ lệ phân bổ','Nguyên nhân']),nc=head.length;
-    plainSheet(wb,'Danh sách 0%',head,info.map(function(u,i){var r=u.r;return[i+1,codeOf(r),r[ni+1],pi>=0?r[pi+1]:'',u.t].concat(money.map(function(j){return isNum(r[j+1])?toNum(r[j+1]):0}),[0,u.note])}),
-      head.map(function(h,k){return k===0?6:k===1?16:k<5?34:k===nc-1?44:17}),function(c){return c===nc-2?'0.00%':c>=5&&c<nc-2?'#,##0':null});
+    var ds=function(name,list){plainSheet(wb,name,head,list.map(function(u,i){var r=u.r;return[i+1,codeOf(r),r[ni+1],pi>=0?r[pi+1]:'',u.t].concat(money.map(function(j){return isNum(r[j+1])?toNum(r[j+1]):0}),[0,u.note])}),
+      head.map(function(h,k){return k===0?6:k===1?16:k<5?34:k===nc-1?44:17}),function(c){return c===nc-2?'0.00%':c>=5&&c<nc-2?'#,##0':null});};
+    ds('Danh sách 0%',info);
+    /* tab riêng: các đơn vị 0% vì số cần phân bổ bằng 0 */
+    ds('Cần phân bổ bằng 0',info.filter(function(u){return u.note==='Chưa rõ: số cần phân bổ bằng 0'}));
     var sm=Object.keys(grp).sort(function(a,b){return grp[b].length-grp[a].length||a.localeCompare(b,'vi')}).map(function(t,i){return[i+1,t,grp[t].length,grp[t].filter(function(u){return u.paid}).length].concat(tally(grp[t]))});
     plainSheet(wb,'Tổng hợp theo đảng bộ',['STT','Đảng bộ cấp 1','Số đơn vị 0%','Trong đó: đã thu, chưa phân bổ'].concat(WHY),sm,[6,50,14,20,16,16,16,18,16],function(){return null});
     var buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
