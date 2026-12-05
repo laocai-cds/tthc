@@ -7235,7 +7235,12 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   function addFlags(){var si=cols.indexOf('Trạng thái');if(si<0||cols.indexOf(TKC)>=0||!rows.some(function(r){return /TK: /.test(r[si])}))return;
     var n=cols.length;cols=cols.concat([TKC,XNC]);
     rows=rows.map(function(r){var s=String(r[si]||''),a=/TK: (chưa có|có)/.exec(s),b=/XN: (chưa|chờ|đã)/.exec(s),o=r.slice(0,n);while(o.length<n)o.push('');
-      return o.concat([a?(a[1]==='có'?'Đã có':'Chưa có'):'—',b?(b[1]==='chưa'?'Chưa xác nhận':b[1]==='chờ'?'Chờ xác nhận tỉ lệ mới':'Đã xác nhận'):'—'])})}
+      return o.concat([a?(a[1]==='có'?'Đã có':'Chưa có'):'—',b?(b[1]==='chưa'?'Chưa xác nhận':b[1]==='chờ'?'Chờ xác nhận tỉ lệ mới':'Đã xác nhận'):'—'])});
+    /* thống kê từng đơn vị: đếm chính nó và mọi đơn vị cấp dưới (theo mã), riêng từng kỳ */
+    var ci=cols.indexOf('Mã đơn vị'),tot={},keys=['tk','xn','cho'],code=function(r){return ci<0?'':String(r[ci]||'').trim()};
+    rows.forEach(function(r){var c=code(r);keys.forEach(function(k,i){if(!hasFlag(r,k))return;for(var p=c;p;p=p.lastIndexOf('.')<0?'':p.slice(0,p.lastIndexOf('.'))){var t=tot[r[0]+'|'+p]||(tot[r[0]+'|'+p]=[0,0,0]);t[i]++}})});
+    cols=cols.concat(['Chưa có TK (số đơn vị)','Chưa xác nhận (số đơn vị)','Chờ xác nhận (số đơn vị)']);
+    rows=rows.map(function(r){if(!/TK: /.test(r[si]))return r.concat(['','','']);var t=tot[r[0]+'|'+code(r)]||[0,0,0];if(!code(r))t=keys.map(function(k){return hasFlag(r,k)?1:0});return r.concat(t.map(String))})}
   var fold=function(s){return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'d').toLowerCase()};
   var isNum=function(v){return v!==''&&v!=null&&/^-?[\d.,\s]+$/.test(String(v))&&/\d/.test(String(v))};
   var toNum=function(v){var s=String(v).replace(/\s/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');var n=Number(s);return isNaN(n)?0:n};
@@ -7439,7 +7444,8 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var dc=cols.slice(1),ni=dc.findIndex(function(x){return /^tên đơn vị/i.test(x)}),pi=dc.indexOf('Đơn vị cấp trên'),q=fold(g('pbQ').value.trim());
     var all=rows.filter(function(r){return(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)}).sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});
     var top=function(r){var c=codeOf(r).split('.').slice(0,2).join('.');return c?nameOf(c):'Chưa xác định'};
-    var wb=XLSX.utils.book_new(),count={},keys=Object.keys(FL);
+    var wb=XLSX.utils.book_new(),count={},keys=Object.keys(FL),li=dc.indexOf('Cấp');
+    all.forEach(function(r){if(li>=0&&(+r[li+1]||1)===1)count[r[ni+1]]=[0,0,0]});
     all.forEach(function(r){keys.forEach(function(k,i){if(!hasFlag(r,k))return;var t=top(r);(count[t]||(count[t]=[0,0,0]))[i]++})});
     var sm=[['THỐNG KÊ TÀI KHOẢN NGÂN HÀNG VÀ XÁC NHẬN TỈ LỆ PHÂN BỔ'+(ky?' – KỲ '+ky:'')],[stamp?'Cập nhật '+stamp:''],[],['STT','Đảng bộ cấp 1'].concat(keys.map(function(k){return FL[k][0]}))],sum=[0,0,0];
     Object.keys(count).sort(function(a,b){return a.localeCompare(b,'vi')}).forEach(function(t,i){sm.push([i+1,t].concat(count[t]));count[t].forEach(function(n,j){sum[j]+=n})});
