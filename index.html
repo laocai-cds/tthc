@@ -7456,7 +7456,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   g('pbG0').onclick=xlsZero;
   /* thư viện ExcelJS (tải khi cần) để in đậm cấp cha, kẻ bảng, vừa một khổ ngang */
   var exP=null;
-  function needExcelJS(){return window.ExcelJS?Promise.resolve():exP||(exP=new Promise(function(res,rej){var s=document.createElement('script');s.src='vendor/exceljs.min.js';s.onload=res;s.onerror=function(){exP=null;s.remove();rej(new Error('net'))};document.head.appendChild(s)}))}
+  function needExcelJS(){return window.ExcelJS?Promise.resolve():exP||(exP=new Promise(function(res,rej){var s=document.createElement('script');s.src='vendor/exceljs.min.js?v=20261205b';s.onload=res;s.onerror=function(){exP=null;s.remove();rej(new Error('net'))};document.head.appendChild(s)}))}
   function styledSheet(wb,name,titles,head,data,widths,centers,styleOf){
     var ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
     var n=head.length,thin={style:'thin',color:{argb:'FF8A8A8A'}},box={top:thin,left:thin,bottom:thin,right:thin};
@@ -7500,7 +7500,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
         ['Đảng bộ cấp 1','Mã đơn vị','Tên đơn vị','Cấp','Trực thuộc'].concat(keys.map(function(k){return FL[k][0]}),['Bản thân đơn vị']),tree,[30,13,48,7,28,15,15,15,28],[4,6,7,8],
         function(i){var m=meta[i];return{bold:m.parent,fill:m.total?'FFD9C8EA':m.lv===1?'FFF0E8F8':null,indent:Math.max(0,m.lv-1)*2,col:3}});
       var hr=3;meta.forEach(function(m,i){if(!m.total&&m.lv>1)wsT.getRow(hr+1+i).outlineLevel=Math.min(m.lv-1,7)});
-      wsT.properties.outlineProperties={summaryBelow:false};wsT.views=[{state:'frozen',xSplit:3,ySplit:hr,showGridLines:false}];
+      wsT.properties.outlineProperties={summaryBelow:false};wsT.properties.outlineLevelRow=meta.reduce(function(m,x){return x.total?m:Math.max(m,Math.min(x.lv-1,7))},0);wsT.views=[{state:'frozen',xSplit:3,ySplit:hr,showGridLines:false}];
       wsT.autoFilter={from:{row:hr,column:1},to:{row:hr+nData,column:9}}}
     var count={};all.forEach(function(r){if(li>=0&&codeOf(r).split('.').length===2)count[r[ni+1]]=[0,0,0]});
     all.forEach(function(r){keys.forEach(function(k,i){if(!hasFlag(r,k))return;var t=top(r);(count[t]||(count[t]=[0,0,0]))[i]++})});
