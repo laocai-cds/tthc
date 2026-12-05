@@ -7452,10 +7452,10 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var hr=titles.length+1;
     [head].concat(data).forEach(function(v,k){var r=ws.addRow(v),st=k===0?{bold:true,fill:'FFD9C8EA'}:(styleOf?styleOf(k-1):{})||{};
       for(var c=1;c<=n;c++){var x=r.getCell(c);x.border=box;x.font={name:'Times New Roman',size:11,bold:!!st.bold};
-        x.alignment={vertical:'middle',wrapText:true,horizontal:k===0||centers.indexOf(c)>=0?'center':'left',indent:c===2&&st.indent?st.indent:0};
+        x.alignment={vertical:'middle',wrapText:true,horizontal:k===0||centers.indexOf(c)>=0?'center':'left',indent:c===(st.col||2)&&st.indent?st.indent:0};
         if(st.fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:st.fill}}}});
     ws.views=[{state:'frozen',ySplit:hr,showGridLines:false}];ws.pageSetup.printTitlesRow=hr+':'+hr;
-    ws.autoFilter={from:{row:hr,column:1},to:{row:hr+data.length,column:n}};
+    ws.autoFilter={from:{row:hr,column:1},to:{row:hr+data.length,column:n}};ws.getRow(hr).height=32;
     return ws}
   async function xlsFlags(){
     try{await needExcelJS()}catch(_){setMsg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.',true);return}
@@ -7480,9 +7480,15 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       meta.forEach(function(m,i){m.parent=m.lv===1||(i+1<meta.length&&meta[i+1].lv>m.lv)});
       tree.push(['','Tổng cộng (mỗi đơn vị đếm một lần)','','',tt[0],tt[1],tt[2],'']);meta.push({lv:1,parent:true,total:true});
       if(nc[0]||nc[1]||nc[2]){tree.push(['','Trong đó chưa xếp được vào cây (thiếu mã đơn vị)','','',nc[0],nc[1],nc[2],'']);meta.push({lv:1,total:true})}
-      styledSheet(wb,'Theo cấp cha - con',['THỐNG KÊ THEO CẤP CHA – CẤP CON'+(ky?' – KỲ '+ky:''),'Số đơn vị tính cả chính đơn vị đó và các cấp dưới · '+sub],
-        ['Mã đơn vị','Tên đơn vị','Cấp','Trực thuộc'].concat(keys.map(function(k){return FL[k][0]}),['Bản thân đơn vị']),tree,[15,52,6,34,12,12,12,30],[3,5,6,7],
-        function(i){var m=meta[i];return{bold:m.parent,fill:m.total?'FFD9C8EA':m.lv===1?'FFF0E8F8':null,indent:Math.max(0,m.lv-1)*2}})}
+      /* cột "Đảng bộ cấp 1": bấm mũi tên lọc, gõ tên để tìm; nút 1·2·3 bên trái để thu gọn theo cấp */
+      var lv1={};tree.forEach(function(r,i){if(meta[i].lv===1&&!meta[i].total)lv1[r[0]]=r[1]});
+      var nData=0;tree=tree.map(function(r,i){if(meta[i].total)return[''].concat(r);nData++;var c=r[0];while(c&&!lv1[c])c=parOf(c);return[c?lv1[c]:'Chưa xác định'].concat(r)});
+      var wsT=styledSheet(wb,'Theo cấp cha - con',['THỐNG KÊ THEO CẤP CHA – CẤP CON'+(ky?' – KỲ '+ky:''),'Số đơn vị tính cả chính đơn vị đó và các cấp dưới · '+sub],
+        ['Đảng bộ cấp 1','Mã đơn vị','Tên đơn vị','Cấp','Trực thuộc'].concat(keys.map(function(k){return FL[k][0]}),['Bản thân đơn vị']),tree,[30,13,48,7,28,15,15,15,28],[4,6,7,8],
+        function(i){var m=meta[i];return{bold:m.parent,fill:m.total?'FFD9C8EA':m.lv===1?'FFF0E8F8':null,indent:Math.max(0,m.lv-1)*2,col:3}});
+      var hr=3;meta.forEach(function(m,i){if(!m.total&&m.lv>1)wsT.getRow(hr+1+i).outlineLevel=Math.min(m.lv-1,7)});
+      wsT.properties.outlineProperties={summaryBelow:false};wsT.views=[{state:'frozen',xSplit:3,ySplit:hr,showGridLines:false}];
+      wsT.autoFilter={from:{row:hr,column:1},to:{row:hr+nData,column:9}}}
     var count={};all.forEach(function(r){if(li>=0&&codeOf(r).split('.').length===2)count[r[ni+1]]=[0,0,0]});
     all.forEach(function(r){keys.forEach(function(k,i){if(!hasFlag(r,k))return;var t=top(r);(count[t]||(count[t]=[0,0,0]))[i]++})});
     var sm=Object.keys(count).sort(function(a,b){return a.localeCompare(b,'vi')}).map(function(t,i){return[i+1,t].concat(count[t])}),sum=[0,0,0];
