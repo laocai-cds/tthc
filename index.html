@@ -7443,11 +7443,15 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     ws.views=[{state:'frozen',ySplit:2,showGridLines:false}];ws.pageSetup.printTitlesRow='2:2';ws.autoFilter={from:{row:2,column:1},to:{row:2+data.length,column:head.length}};
     lockSheet(ws);
     return ws}
+  /* nút bấm chuyển trang (file không dùng macro nên dùng HYPERLINK) */
+  function navBtn(ws,at,to,text){var c=ws.getCell(at),m={style:'medium',color:{argb:'FF7F1D1D'}};
+    c.value={formula:'HYPERLINK("#'+to+'","'+text+'")',result:text};c.font={name:'Times New Roman',size:12,bold:true,color:{argb:'FFFFFFFF'}};
+    c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFC00000'}};c.alignment={horizontal:'center',vertical:'middle'};c.border={top:m,bottom:m,left:m,right:m}}
   /* Sheet "TRA CỨU" của file nhóm 0%: ô tìm đảng bộ cấp 1, 3 số lớn, bảng tự lọc (dữ liệu ở sheet ẩn "dl") */
-  function zeroSheet(wb,data,title,sub){
-    var ws=wb.addWorksheet('TRA CỨU',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
-    var d=wb.addWorksheet('dl',{state:'hidden'}),N=data.length,F='Times New Roman';
-    data.forEach(function(r){d.addRow(r)});
+  function zeroSheet(wb,data,title,sub,full){
+    var ws=wb.addWorksheet(full?'TOÀN BỘ':'TRA CỨU',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
+    var d=wb.getWorksheet('dl'),N=data.length,F='Times New Roman';
+    if(!d){d=wb.addWorksheet('dl',{state:'hidden'});data.forEach(function(r){d.addRow(r)})}
     var tops=[];data.forEach(function(r){if(r[1]===1)tops.push(r[0])});
     var CT=18; /* cột R: danh sách đảng bộ cho ô chọn */tops.sort(function(a,b){return a.localeCompare(b,'vi')});
     tops.forEach(function(t,i){d.getCell(i+1,CT).value=t});
@@ -7457,9 +7461,12 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var put=function(a,v,size,o){o=o||{};var c=ws.getCell(a);c.value=v;c.font={name:F,size:size,bold:!!o.bold,italic:!!o.italic,color:{argb:'FF'+(o.color||'000000')}};
       c.alignment={horizontal:o.al||'center',vertical:'middle',wrapText:true};if(o.bg)c.fill=fill(o.bg);return c};
     ws.mergeCells('A1:G1');put('A1',title,13,{bold:true,color:'FFFFFF',bg:'9B1C1C'});ws.getRow(1).height=22;
-    put('A2','🔍',13);ws.mergeCells('B2:F2');var inp=put('B2',null,12,{bold:true,color:'C00000',al:'left',bg:'FFF2A8'});
-    inp.border={top:red,bottom:red,left:red,right:red};put('G2','◄ chọn hoặc gõ tên',10,{italic:true,color:'C00000'});ws.getRow(2).height=21;
-    if(tops.length)inp.dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:['dl!$R$1:$R$'+tops.length]};
+    ws.mergeCells('B2:F2');
+    /* trang TRA CỨU: ô tìm + nút ✖ sang trang TOÀN BỘ; trang TOÀN BỘ để trống B2 nên công thức hiện đủ mọi dòng */
+    if(!full){put('A2','🔍',13);var inp=put('B2',null,12,{bold:true,color:'C00000',al:'left',bg:'FFF2A8'});
+      inp.border={top:red,bottom:red,left:red,right:red};
+      if(tops.length)inp.dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:['dl!$R$1:$R$'+tops.length]}}
+    navBtn(ws,'G2',full?"'TRA CỨU'!B2":"'TOÀN BỘ'!A1",full?'⬅ Quay lại tìm kiếm':'✖  Xem toàn bộ');ws.getRow(2).height=21;
     var match='((TRIM($B$2)="")+ISNUMBER(SEARCH(TRIM($B$2),dl!$A$1:$A$'+N+'))>0)';
     [['A','C','SỐ ĐƠN VỊ PHÂN BỔ 0%','I',8,'FDE2E2','9B1C1C'],['D','D','ĐÃ THU, CHƯA PHÂN BỔ','J',9,'FFE8CC','9A4D00'],['E','G','SỐ TIỀN CHƯA PHÂN BỔ','K',10,'FFF6C2','7A6300']].forEach(function(k){
       ws.mergeCells(k[0]+'3:'+k[1]+'3');ws.mergeCells(k[0]+'4:'+k[1]+'4');put(k[0]+'3',k[2],9,{bold:true,color:k[6],bg:k[5]});
@@ -7489,9 +7496,9 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     rule('A9:G'+last,'$H9=1',{fill:fill('E4D7F2'),font:{bold:true},border:box});
     rule('A9:G'+last,'$C9<>""',{border:box});
     ws.getColumn(8).hidden=true;ws.getColumn(9).hidden=true;
-    ws.views=[{state:'frozen',ySplit:8,showGridLines:false,activeCell:'B2',zoomScale:90,zoomScaleNormal:90}];
+    ws.views=[{state:'frozen',ySplit:8,showGridLines:false,activeCell:full?'A1':'B2',zoomScale:90,zoomScaleNormal:90}];
     ws.pageSetup.printTitlesRow='8:8';ws.pageSetup.printArea='A1:G'+last;
-    ['B','C','D','E','F'].forEach(function(c){var x=ws.getCell(c+'2');if(x.isMerged||c==='B')x.protection={locked:false}});
+    if(!full)['B','C','D','E','F'].forEach(function(c){var x=ws.getCell(c+'2');if(x.isMerged||c==='B')x.protection={locked:false}});
     lockSheet(ws);lockSheet(d);
     return ws}
   /* Danh sách chi bộ, đơn vị con 0%: sắp theo mã (gom theo đảng bộ), kèm bảng đếm theo đảng bộ cấp 1 */
@@ -7525,9 +7532,10 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       var tc=codeOf(x[0].r).split('.').slice(0,2).join('.');
       data.push([t,1,tc,t,x.length+' đơn vị 0%',sum('thu'),sum('chua'),brief(x),0,0,0,0,0,0,0,0]);
       x.forEach(function(u){data.push([t,3,codeOf(u.r),u.r[ni+1],pi>=0?u.r[pi+1]:'',u.thu,u.chua,u.note,1,u.paid,u.chua].concat(u.f))})});
-    var sub='Cập nhật '+(stamp||'')+(q?' · lọc: '+g('pbQ').value.trim():'')+' · Để trống ô tìm để xem tất cả · Tài khoản, xác nhận theo lần đồng bộ này';
+    var sub='Cập nhật '+(stamp||'')+(q?' · lọc: '+g('pbQ').value.trim():'')+' · Chọn hoặc gõ tên ở ô vàng, bấm ✖ để xem toàn bộ · Tài khoản, xác nhận theo lần đồng bộ này';
     var wb=new ExcelJS.Workbook();
-    zeroSheet(wb,data,(li<0?'ĐƠN VỊ':'CHI BỘ, ĐƠN VỊ CON')+' CÓ TỈ LỆ PHÂN BỔ 0%'+(ky?' – KỲ '+ky:''),sub);
+    var tit=(li<0?'ĐƠN VỊ':'CHI BỘ, ĐƠN VỊ CON')+' CÓ TỈ LỆ PHÂN BỔ 0%'+(ky?' – KỲ '+ky:'');
+    zeroSheet(wb,data,tit,sub);zeroSheet(wb,data,tit,sub,true);
     var head=['STT','Mã đơn vị','Tên đơn vị','Trực thuộc','Đảng bộ cấp 1'].concat(money.map(function(j){return dc[j]}),['Tỉ lệ phân bổ','Nguyên nhân']),nc=head.length;
     plainSheet(wb,'Danh sách 0%',head,info.map(function(u,i){var r=u.r;return[i+1,codeOf(r),r[ni+1],pi>=0?r[pi+1]:'',u.t].concat(money.map(function(j){return isNum(r[j+1])?toNum(r[j+1]):0}),[0,u.note])}),
       head.map(function(h,k){return k===0?6:k===1?16:k<5?34:k===nc-1?44:17}),function(c){return c===nc-2?'0.00%':c>=5&&c<nc-2?'#,##0':null});
@@ -7540,10 +7548,10 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   var exP=null;
   function needExcelJS(){return window.ExcelJS?Promise.resolve():exP||(exP=new Promise(function(res,rej){var s=document.createElement('script');s.src='vendor/exceljs.min.js?v=20261205b';s.onload=res;s.onerror=function(){exP=null;s.remove();rej(new Error('net'))};document.head.appendChild(s)}))}
   /* Một sheet "TRA CỨU": ô tìm đảng bộ cấp 1, 3 số lớn, bảng tự lọc bằng công thức (dữ liệu nằm ở sheet ẩn "dl") */
-  function lookupSheet(wb,data,title,sub){
-    var ws=wb.addWorksheet('TRA CỨU',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
-    var d=wb.addWorksheet('dl',{state:'hidden'}),N=data.length,F='Times New Roman';
-    data.forEach(function(r){d.addRow(r)});
+  function lookupSheet(wb,data,title,sub,full){
+    var ws=wb.addWorksheet(full?'TOÀN BỘ':'TRA CỨU',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
+    var d=wb.getWorksheet('dl'),N=data.length,F='Times New Roman';
+    if(!d){d=wb.addWorksheet('dl',{state:'hidden'});data.forEach(function(r){d.addRow(r)})}
     var tops=[],NOCODE='Chưa xếp được';data.forEach(function(r){if(r[1]===1&&tops.indexOf(r[0])<0)tops.push(r[0])});
     tops.sort(function(a,b){return(a.indexOf(NOCODE)===0)-(b.indexOf(NOCODE)===0)||a.localeCompare(b,'vi')});
     tops.forEach(function(t,i){d.getCell(i+1,11).value=t});
@@ -7553,9 +7561,12 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var put=function(a,v,size,o){o=o||{};var c=ws.getCell(a);c.value=v;c.font={name:F,size:size,bold:!!o.bold,italic:!!o.italic,color:{argb:'FF'+(o.color||'000000')}};
       c.alignment={horizontal:o.al||'center',vertical:'middle',wrapText:true};if(o.bg)c.fill=fill(o.bg);return c};
     ws.mergeCells('A1:E1');put('A1',title,13,{bold:true,color:'FFFFFF',bg:'9B1C1C'});ws.getRow(1).height=22;
-    put('A2','🔍',13);ws.mergeCells('B2:D2');var inp=put('B2',null,12,{bold:true,color:'C00000',al:'left',bg:'FFF2A8'});
-    inp.border={top:red,bottom:red,left:red,right:red};put('E2','◄ chọn hoặc gõ tên',10,{italic:true,color:'C00000'});ws.getRow(2).height=21;
-    if(tops.length)inp.dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:['dl!$K$1:$K$'+tops.length]};
+    ws.mergeCells('B2:D2');
+    /* trang TRA CỨU: ô tìm + nút ✖ sang trang TOÀN BỘ; trang TOÀN BỘ để trống B2 nên công thức hiện đủ mọi dòng */
+    if(!full){put('A2','🔍',13);var inp=put('B2',null,12,{bold:true,color:'C00000',al:'left',bg:'FFF2A8'});
+      inp.border={top:red,bottom:red,left:red,right:red};
+      if(tops.length)inp.dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:['dl!$K$1:$K$'+tops.length]}}
+    navBtn(ws,'E2',full?"'TRA CỨU'!B2":"'TOÀN BỘ'!A1",full?'⬅ Quay lại tìm kiếm':'✖  Xem toàn bộ');ws.getRow(2).height=21;
     var match='((TRIM($B$2)="")+ISNUMBER(SEARCH(TRIM($B$2),dl!$A$1:$A$'+N+'))>0)';
     [['A','C','CHƯA CÓ TÀI KHOẢN NGÂN HÀNG','G',6,'FDE2E2','9B1C1C'],['D','D','CHƯA XÁC NHẬN TỈ LỆ','H',7,'FFE8CC','9A4D00'],['E','E','CHỜ XÁC NHẬN TỈ LỆ MỚI','I',8,'FFF6C2','7A6300']].forEach(function(k){
       ws.mergeCells(k[0]+'3:'+k[1]+'3');ws.mergeCells(k[0]+'4:'+k[1]+'4');put(k[0]+'3',k[2],9,{bold:true,color:k[6],bg:k[5]});
@@ -7581,9 +7592,9 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       rule('A7:E'+last,'$G7=2',{font:{bold:true},border:box});
       rule('A7:E'+last,'$C7<>""',{border:box})}
     ws.getColumn(7).hidden=true;ws.getColumn(8).hidden=true;
-    ws.views=[{state:'frozen',ySplit:6,showGridLines:false,activeCell:'B2',zoomScale:90,zoomScaleNormal:90}];
+    ws.views=[{state:'frozen',ySplit:6,showGridLines:false,activeCell:full?'A1':'B2',zoomScale:90,zoomScaleNormal:90}];
     ws.pageSetup.printTitlesRow='6:6';ws.pageSetup.printArea='A1:E'+(6+N);
-    ['B','C','D'].forEach(function(c){var x=ws.getCell(c+'2');if(x.isMerged||c==='B')x.protection={locked:false}});
+    if(!full)['B','C','D'].forEach(function(c){var x=ws.getCell(c+'2');if(x.isMerged||c==='B')x.protection={locked:false}});
     lockSheet(ws);lockSheet(d);
     return ws}
   async function xlsFlags(){
@@ -7623,7 +7634,8 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var wb=new ExcelJS.Workbook();
     /* tên file và dòng phụ ghi rõ thời điểm xuất (giờ máy người dùng) */
     var now=new Date(),two=function(v){return(v<10?'0':'')+v},ngay=[two(now.getDate()),two(now.getMonth()+1),now.getFullYear()],gio=two(now.getHours()),phut=two(now.getMinutes());
-    lookupSheet(wb,data,'TÀI KHOẢN NGÂN HÀNG VÀ XÁC NHẬN TỈ LỆ PHÂN BỔ'+(ky?' – KỲ '+ky:''),'Xuất lúc '+gio+':'+phut+' ngày '+ngay.join('/')+' · Cập nhật '+(stamp||'')+(q?' · lọc: '+g('pbQ').value.trim():'')+' · Để trống ô tìm để xem tất cả');
+    var tit='TÀI KHOẢN NGÂN HÀNG VÀ XÁC NHẬN TỈ LỆ PHÂN BỔ'+(ky?' – KỲ '+ky:''),phu='Xuất lúc '+gio+':'+phut+' ngày '+ngay.join('/')+' · Cập nhật '+(stamp||'')+(q?' · lọc: '+g('pbQ').value.trim():'')+' · Chọn hoặc gõ tên ở ô vàng, bấm ✖ để xem toàn bộ';
+    lookupSheet(wb,data,tit,phu);lookupSheet(wb,data,tit,phu,true);
     var buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download='TK ngân hàng và xác nhận'+(ky?' - kỳ '+ky.replace('/','-'):'')+' - xuất '+ngay.join('-')+' '+gio+'h'+phut+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
   g('pbGt').onclick=xlsFlags;
