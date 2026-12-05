@@ -7204,7 +7204,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <button type="button" id="pbOpen" hidden>Theo dõi phân bổ đảng phí</button>
 <div id="pbOv" role="dialog" aria-modal="true" aria-labelledby="pbTtl"><div id="pbBox">
 <div class="pb-head"><div><h3 id="pbTtl">📊 Theo dõi phân bổ đảng phí</h3><p class="pb-sub" id="pbSub">Nguồn: gqtthc.dcs.vn · Quản lý theo dõi phân bổ Đảng phí tổ chức Đảng · không gồm đơn vị hết hiệu lực.</p></div>
-<div class="pb-act"><button type="button" class="btn" id="pbXls" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbGx" title="Xuất Excel: đơn vị và tỉ lệ, chia theo nhóm %">⬇ Excel theo nhóm %</button><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
+<div class="pb-act"><button type="button" class="btn" id="pbXls" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbGx" title="Xuất Excel: đơn vị và tỉ lệ, chia theo nhóm %">⬇ Excel theo nhóm %</button><button type="button" class="btn" id="pbG0" title="Xuất Excel danh sách chi bộ, đơn vị con có tỉ lệ phân bổ 0% (theo kỳ và ô tìm kiếm đang chọn)">⬇ Excel nhóm 0%</button><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
 <div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><select id="pbKy" aria-label="Kỳ đảng phí"></select><select id="pbLv" aria-label="Cấp đơn vị" hidden><option value="1">Đơn vị cấp 1</option><option value="2">Chỉ đơn vị con</option><option value="all">Tất cả (theo cây)</option></select></div>
 <div class="pb-grp" id="pbGrp" hidden></div>
 <div class="pb-tbl"><table><thead><tr id="pbHead"></tr></thead><tbody id="pbBody"></tbody><tfoot><tr id="pbFoot"></tr></tfoot></table><div class="pb-msg" id="pbMsg" hidden></div></div>
@@ -7387,14 +7387,39 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     filtered();var ci=cols.slice(1).findIndex(function(x){return /^mã đơn vị/i.test(x)}),ni=cols.slice(1).findIndex(function(x){return /^tên đơn vị/i.test(x)});
     if(!baseL.length||ni<0){setMsg('Không có dữ liệu để xuất.',true);return}
     var aoa=[['TỈ LỆ HOÀN THÀNH PHÂN BỔ ĐẢNG PHÍ THEO NHÓM'+(ky?' – KỲ '+ky:'')],[stamp?'Cập nhật '+stamp:''],[]],merges=[],pct=[];
-    GRP.slice(1).forEach(function(G){var l=baseL.filter(function(r){var v=rateOf(r);return v>=G[3]&&v<G[4]}).sort(function(a,b){return rateOf(b)-rateOf(a)});
-      merges.push({s:{r:aoa.length,c:0},e:{r:aoa.length,c:3}});aoa.push(['Nhóm '+G[1]+' – '+l.length+' đơn vị']);aoa.push(['STT','Mã đơn vị','Tên đơn vị','Tỉ lệ phân bổ hoàn thành']);
+    GRP.slice(1).forEach(function(G){var l=baseL.filter(function(r){var v=rateOf(r);return v>=G[3]&&v<G[4]&&!(G[0]==='0'&&v<=0)}).sort(function(a,b){return rateOf(b)-rateOf(a)});
+      merges.push({s:{r:aoa.length,c:0},e:{r:aoa.length,c:3}});aoa.push(['Nhóm '+(G[0]==='0'?'trên 0% – dưới 50%':G[1])+' – '+l.length+' đơn vị']);aoa.push(['STT','Mã đơn vị','Tên đơn vị','Tỉ lệ phân bổ hoàn thành']);
       l.forEach(function(r,i){pct.push(aoa.length);aoa.push([i+1,ci>=0?r[ci+1]:'',r[ni+1],Math.floor(rateOf(r)*100)/10000])});aoa.push([])});
     var ws=XLSX.utils.aoa_to_sheet(aoa);ws['!merges']=merges;ws['!cols']=[{wch:6},{wch:14},{wch:42},{wch:24}];
     pct.forEach(function(r){var c=ws[XLSX.utils.encode_cell({r:r,c:3})];if(c)c.z='0.00%'});
     var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Theo nhóm');
     XLSX.writeFile(wb,'ti-le-phan-bo-theo-nhom-'+(ky||'').replace('/','-')+'.xlsx')}
   g('pbGx').onclick=xlsGroup;
+  /* Danh sách chi bộ, đơn vị con 0%: sắp theo mã (gom theo đảng bộ), kèm bảng đếm theo đảng bộ cấp 1 */
+  function xlsZero(){
+    if(typeof XLSX==='undefined'){setMsg('Chưa tải được thư viện Excel. Kiểm tra mạng rồi thử lại.',true);return}
+    var dc=cols.slice(1),li=dc.indexOf('Cấp'),ni=dc.findIndex(function(x){return /^tên đơn vị/i.test(x)}),pi=dc.indexOf('Đơn vị cấp trên');
+    var q=fold(g('pbQ').value.trim());
+    var l=ni<0?[]:rows.filter(function(r){return(li<0||(+r[li+1]||1)>1)&&(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)&&rateOf(r)<=0}).sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});
+    if(!l.length){setMsg('Không có đơn vị 0% để xuất.');return}
+    var money=dc.map(function(c,j){return j}).filter(function(j){return /số tiền/i.test(dc[j])});
+    var i1=dc.findIndex(function(x){return /\(1\)/.test(x)});
+    var top=function(r){var c=codeOf(r).split('.').slice(0,2).join('.');return c?nameOf(c):''};
+    var head=['STT','Mã đơn vị','Tên đơn vị','Trực thuộc','Đảng bộ cấp 1'].concat(money.map(function(j){return dc[j]}),['Tỉ lệ phân bổ','Ghi chú']);
+    var aoa=[[(li<0?'ĐƠN VỊ':'CHI BỘ, ĐƠN VỊ CON')+' CÓ TỈ LỆ PHÂN BỔ ĐẢNG PHÍ 0%'+(ky?' – KỲ '+ky:'')],['Tổng số: '+l.length+' đơn vị'+(stamp?' · cập nhật '+stamp:'')],[],head],count={};
+    l.forEach(function(r,i){var t=top(r),paid=i1>=0&&toNum(r[i1+1])>0;
+      var c=count[t]||(count[t]=[0,0]);c[0]++;if(paid)c[1]++;
+      aoa.push([i+1,codeOf(r),r[ni+1],pi>=0?r[pi+1]:'',t].concat(money.map(function(j){return isNum(r[j+1])?toNum(r[j+1]):0}),[0,paid?'Đã thu, chưa phân bổ':'Chưa thu']))});
+    var ws=XLSX.utils.aoa_to_sheet(aoa),nc=head.length;
+    ws['!cols']=head.map(function(h,k){return{wch:k===0?6:k===1?16:k<5?36:k===nc-1?24:18}});
+    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:3,c:0},e:{r:aoa.length-1,c:nc-1}})};
+    for(var rr=4;rr<aoa.length;rr++)for(var k=5;k<nc-1;k++){var cell=ws[XLSX.utils.encode_cell({r:rr,c:k})];if(cell)cell.z=k===nc-2?'0.00%':'#,##0'}
+    var sm=[['STT','Đảng bộ cấp 1','Số đơn vị 0%','Trong đó: đã thu, chưa phân bổ']];
+    Object.keys(count).sort(function(a,b){return count[b][0]-count[a][0]||a.localeCompare(b,'vi')}).forEach(function(t,i){sm.push([i+1,t,count[t][0],count[t][1]])});
+    var ws2=XLSX.utils.aoa_to_sheet(sm);ws2['!cols']=[{wch:6},{wch:46},{wch:16},{wch:32}];
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Danh sách 0%');XLSX.utils.book_append_sheet(wb,ws2,'Tổng hợp theo đảng bộ');
+    XLSX.writeFile(wb,'phan-bo-0-phan-tram-'+(ky||'').replace('/','-')+'.xlsx')}
+  g('pbG0').onclick=xlsZero;
   function fit(box){try{var t=box.querySelector('table'),w=box.querySelector('.pb-tbl,.pc-tbl');if(!t||!w)return;t.style.zoom=1;var cw=w.clientWidth-4,tw=t.scrollWidth;if(tw>cw)t.style.zoom=Math.max(.55,cw/tw)}catch(_){}}
   var fitAll=function(){fit(g('pbBox'));fit(g('pcBox'))};window.addEventListener('resize',fitAll);
   function open(){g('pbOv').classList.add('on');render();load()}
