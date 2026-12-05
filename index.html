@@ -7621,9 +7621,11 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
         data.push([G,1,G,n[0]?n[0]+' đơn vị chưa có':'✓ Đủ',[n[1]?n[1]+' chưa xác nhận':'',n[2]?n[2]+' chờ':''].filter(Boolean).join(' · ')||'✓ Đủ','',0,0,0]);
         names2.forEach(function(k){var v=un[k];data.push([G,3,pad(2)+k,v[0]?'✗ Chưa có':'',self3(v)[0],''].concat(v))})}
     var wb=new ExcelJS.Workbook();
-    lookupSheet(wb,data,'TÀI KHOẢN NGÂN HÀNG VÀ XÁC NHẬN TỈ LỆ PHÂN BỔ'+(ky?' – KỲ '+ky:''),'Cập nhật '+(stamp||'')+(q?' · lọc: '+g('pbQ').value.trim():'')+' · Để trống ô tìm để xem tất cả');
+    /* tên file và dòng phụ ghi rõ thời điểm xuất (giờ máy người dùng) */
+    var now=new Date(),two=function(v){return(v<10?'0':'')+v},ngay=[two(now.getDate()),two(now.getMonth()+1),now.getFullYear()],gio=two(now.getHours()),phut=two(now.getMinutes());
+    lookupSheet(wb,data,'TÀI KHOẢN NGÂN HÀNG VÀ XÁC NHẬN TỈ LỆ PHÂN BỔ'+(ky?' – KỲ '+ky:''),'Xuất lúc '+gio+':'+phut+' ngày '+ngay.join('/')+' · Cập nhật '+(stamp||'')+(q?' · lọc: '+g('pbQ').value.trim():'')+' · Để trống ô tìm để xem tất cả');
     var buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    a.download='tra-cuu-phan-bo-'+(ky||'').replace('/','-')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+    a.download='TK ngân hàng và xác nhận'+(ky?' - kỳ '+ky.replace('/','-'):'')+' - xuất '+ngay.join('-')+' '+gio+'h'+phut+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
   g('pbGt').onclick=xlsFlags;
   function fit(box){try{var t=box.querySelector('table'),w=box.querySelector('.pb-tbl,.pc-tbl');if(!t||!w)return;t.style.zoom=1;var cw=w.clientWidth-4,tw=t.scrollWidth;if(tw>cw)t.style.zoom=Math.max(.55,cw/tw)}catch(_){}}
   var fitAll=function(){fit(g('pbBox'));fit(g('pcBox'))};window.addEventListener('resize',fitAll);
