@@ -7598,7 +7598,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var cnt=function(r){return keys.map(function(k){var i=cols.indexOf(CNT[k]);return i<0?0:(+r[i]||0)})};
       var have={},tree=[],meta=[],pend={};
       all.forEach(function(r){if(codeOf(r).split('.').length===2)have[codeOf(r)]=1});
-      all.forEach(function(r){var code=codeOf(r),lv=+r[li+1]||1,n=cnt(r);if(!code||(lv>1&&!(n[0]||n[1]||n[2])))return;
+      all.forEach(function(r){var code=codeOf(r),lv=code.split('.').length===2?1:+r[li+1]||1,n=cnt(r);if(!code||(lv>1&&!(n[0]||n[1]||n[2])))return;
         var tc=topCode(r);
         /* đảng bộ cấp 1 không có dòng riêng: thêm dòng cha, số cộng từ các cấp con */
         if(lv>1&&!have[tc]){var p=pend[tc];if(!p){p=pend[tc]=[tc,names[tc]||tc,1,'',0,0,0,''];tree.push(p);meta.push({lv:1,self:[0,0,0]})}
