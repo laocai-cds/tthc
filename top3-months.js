@@ -15,6 +15,32 @@
   const pct = v => (v * 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   const MEDAL = ['🥇', '🥈', '🥉'];
   const cache = new Map();
+  /* Đơn vị hoàn thành thu nộp đảng phí (100%) đầu tiên của từng tháng: tab HOAN THANH SOM (Apps Script ghi nhận theo thời điểm đồng bộ) */
+  const SH_DP = '1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g';
+  const cellTxt = c => c ? String(c.f != null ? c.f : c.v != null ? c.v : '').trim() : '';
+  const tsOf = w => { const x = /(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)/.exec(w || ''); return x ? new Date(+x[3], +x[2] - 1, +x[1], +x[4], +x[5]).getTime() : 0; };
+  let firstP = null;
+  function loadFirst() {
+    if (firstP) return firstP;
+    return firstP = new Promise(res => {
+      const cb = '__tmfd' + Date.now() + Math.random().toString(36).slice(2), sc = doc.createElement('script');
+      const to = setTimeout(() => { delete root[cb]; sc.remove(); res([]); }, 15000);
+      root[cb] = j => {
+        clearTimeout(to); delete root[cb]; sc.remove();
+        try { res(j && j.table ? (j.table.rows || []).map(r => r.c || []).map(c => ({ month: cellTxt(c[0]), unit: cellTxt(c[1]), when: cellTxt(c[2]) })).filter(x => x.month && x.unit) : []); } catch (e) { res([]); }
+      };
+      sc.onerror = () => { clearTimeout(to); res([]); };
+      sc.src = 'https://docs.google.com/spreadsheets/d/' + SH_DP + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=' + encodeURIComponent('HOAN THANH SOM') + '&headers=1&_=' + Date.now();
+      doc.head.appendChild(sc);
+    });
+  }
+  function firstLine(k, first) {
+    const L = (first || []).filter(x => x.month === k).sort((a, b) => tsOf(a.when) - tsOf(b.when));
+    if (!L.length) return '';
+    const t = tsOf(L[0].when), d = t ? new Date(t) : null,
+      at = d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ngày ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') : '';
+    return '<div class="tm-first"><span aria-hidden="true">🥇</span><span><b>HT đảng phí đầu tiên:</b> <em>' + esc(L[0].unit) + '</em>' + (at ? '<small>' + at + '</small>' : '') + '</span></div>';
+  }
 
   const css = doc.createElement('style');
   css.textContent = '.tm-top3{margin:0 0 14px;padding:0;overflow:hidden}' +
@@ -28,6 +54,8 @@
     '.tm-top3 .tm-row{display:flex;align-items:flex-start;gap:8px;width:100%;padding:3px 4px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;font-size:var(--tm-fs,13px)!important;color:#182b44;min-width:0}' +
     '.tm-top3 .tm-row:hover{background:#fdf0cf}.tm-top3 .tm-row span.n{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-weight:500!important;font-size:var(--tm-fs,13px)!important;color:#0f1f38}' +
     '.tm-top3 .tm-row b{font-variant-numeric:tabular-nums;color:#0c8f75;font-size:var(--tm-fs,13px)!important}' +
+    '.tm-top3 .tm-first{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;padding:7px 8px;border-radius:10px;background:linear-gradient(135deg,#fff3d1,#ffe7a8);border:1px solid #efc98a;font-size:var(--tm-fs,13px)!important;line-height:1.3;color:#5b3a00}' +
+    '.tm-top3 .tm-first b{color:#8f0b12;font-weight:800}.tm-top3 .tm-first em{font-style:normal;font-weight:800;color:#b4400e;overflow-wrap:anywhere}.tm-top3 .tm-first small{display:block;font-size:11px;color:#8a6a1c;margin-top:1px}' +
     '.tm-top3 .tm-note{margin:6px 0 0;font-size:11px;color:#8a6a1c}.tm-top3 .tm-msg{padding:10px 4px;color:#44566f;font-size:13px}';
   doc.head.appendChild(css);
 
@@ -96,10 +124,10 @@
     cache.set(k, out); return out;
   }
 
-  function cardHTML(k, r) {
+  function cardHTML(k, r, first) {
     const t = '<h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3>';
-    if (!r || !r.top.length) return '<div class="tm-card">' + t + '<div class="tm-msg">Chưa có số liệu.</div></div>';
-    return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + '</div>';
+    if (!r || !r.top.length) return '<div class="tm-card">' + t + '<div class="tm-msg">Chưa có số liệu.</div>' + firstLine(k, first) + '</div>';
+    return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
   }
 
   let started = false, tries = 0;
@@ -120,8 +148,8 @@
     const worker = async () => {
       while (i < keys.length) {
         const k = keys[i++];
-        let r = null; try { r = await compute(k); } catch (e) { r = null; }
-        const el = grid.querySelector('[data-k="' + k + '"]'); if (el) el.outerHTML = cardHTML(k, r);
+        let r = null, first = []; try { [r, first] = await Promise.all([compute(k), loadFirst()]); } catch (e) { r = null; }
+        const el = grid.querySelector('[data-k="' + k + '"]'); if (el) el.outerHTML = cardHTML(k, r, first);
       }
     };
     await Promise.all([worker(), worker(), worker()]);
