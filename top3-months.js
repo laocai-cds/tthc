@@ -39,7 +39,7 @@
     if (!L.length) return '';
     const t = tsOf(L[0].when), d = t ? new Date(t) : null,
       at = d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ngày ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') : '';
-    return '<div class="tm-first"><span aria-hidden="true">🥇</span><span><b>HT đảng phí đầu tiên:</b> <em>' + esc(L[0].unit) + '</em>' + (at ? '<small>' + at + '</small>' : '') + '</span></div>';
+    return '<div class="tm-first"><span aria-hidden="true">🥇</span><span><b>HT thu đảng phí đầu tiên:</b> <em>' + esc(L[0].unit) + '</em>' + (at ? '<small>' + at + '</small>' : '') + '</span></div>';
   }
 
   const css = doc.createElement('style');
