@@ -356,6 +356,8 @@ function writeCore_(payload) {
     SpreadsheetApp.flush();
     const info = { syncId: String(payload.syncId || ''), updatedAtText: when, rowCount: data.length, fileName: payload.fileName || '', spreadsheetId: SPREADSHEET_ID, month: key, tab: sh.getName() };
     PropertiesService.getScriptProperties().setProperty('LAST_SYNC', JSON.stringify(info));
+    /* Ghi nhận đơn vị hoàn thành 100%: chạy riêng, TRƯỚC nhật ký/danh mục, để lỗi ở các bước sau không làm mất dòng ghi nhận (giờ ghi = giờ đồng bộ) */
+    if (key === nowKey) { try { recordFirstDone_(ss, key, data, when); PropertiesService.getScriptProperties().deleteProperty('FIRST_DONE_ERROR'); } catch (e) { Logger.log('recordFirstDone_: ' + e); PropertiesService.getScriptProperties().setProperty('FIRST_DONE_ERROR', when + ' · ' + e); } }
     /* Các việc phụ (nhật ký, danh mục tháng, hoàn thành sớm) làm SAU khi đã báo LAST_SYNC để trang xác nhận ngay */
     try {
       const t = payload.totals || {};
@@ -369,7 +371,6 @@ function writeCore_(payload) {
       log.getRange(2, 1, 1, 9).setValues([[when, payload.fileName || '', data.length, t.members || 0, t.paidProfiles || 0, t.declared || 0, t.paid || 0, t.rate || 0, payload.syncId || '']]);
 
       updateRegistry_(ss, key, when);
-      if (key === nowKey) { try { recordFirstDone_(ss, key, data, when); } catch (e) { /* ghi nhận phụ, không làm hỏng đồng bộ */ Logger.log('recordFirstDone_: ' + e); PropertiesService.getScriptProperties().setProperty('FIRST_DONE_ERROR', when + ' · ' + e); } }
 
     } catch (e9) { Logger.log('phụ: ' + e9); PropertiesService.getScriptProperties().setProperty('AFTER_ERROR', when + ' · ' + e9); }
     return { ok: true, syncId: payload.syncId, rowCount: data.length, updatedAtText: when, spreadsheetId: SPREADSHEET_ID, month: key, tab: sh.getName() };
