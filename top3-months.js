@@ -36,7 +36,8 @@
   }
   function firstLine(k, first) {
     const L = (first || []).filter(x => x.month === k).sort((a, b) => tsOf(a.when) - tsOf(b.when));
-    if (!L.length) return '';
+    if (first == null) return '<div class="tm-first tm-first-ph" aria-hidden="true"><span class="tf-ic">★</span><span class="tf-tx"><span class="tf-lb">&nbsp;</span><em>&nbsp;</em></span></div>';
+    if (!L.length) return '<div class="tm-first tm-first-none"><span class="tf-ic" aria-hidden="true">★</span><span class="tf-tx"><span class="tf-lb">HT đảng phí đầu tiên</span><em>Chưa ghi nhận</em></span></div>';
     const t = tsOf(L[0].when), d = t ? new Date(t) : null,
       at = d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ngày ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') : '';
     return '<div class="tm-first"><span class="tf-ic" aria-hidden="true">★</span><span class="tf-tx"><span class="tf-lb">HT đảng phí đầu tiên</span><em>' + esc(L[0].unit) + '</em></span>' + (at ? '<small>' + at + '</small>' : '') + '</div>';
@@ -67,6 +68,7 @@
     '.tm-top3 .tm-rk.r3{height:24px;background:#f0997b;color:#4a1b0c;font-size:14px;border-radius:0 8px 0 0;border-left:1px solid #fff}' +
     '.tm-top3 .tm-row:hover .tm-rk{filter:brightness(.95)}' +
     '.tm-top3 .tm-bar{display:none}' +
+    '.tm-top3 .tm-first{min-height:56px;box-sizing:border-box;margin-top:auto}.tm-top3 .tm-first-ph{visibility:hidden}.tm-top3 .tm-first-none{background:#f4f6fa;border-color:#e2e7f0;color:#6b7a90}.tm-top3 .tm-first-none .tf-ic{background:#c3ccd9}.tm-top3 .tm-first-none .tf-lb{color:#8a96a8}.tm-top3 .tm-first-none em{color:#6b7a90;font-weight:600}' +
     '.tm-top3 .tm-card{display:flex;flex-direction:column}.tm-top3 .tm-card .tm-list{flex:1 1 auto}' +
     '.tm-top3 .tm-ph{cursor:default;pointer-events:none}.tm-top3 .tm-ph .n,.tm-top3 .tm-ph b{color:#9aa6b6!important;font-weight:600}.tm-top3 .tm-ph .tm-rk{background:#e6eaf1!important;color:#9aa6b6!important;border:1px dashed #c3ccd9;border-bottom:0}.tm-top3 .tm-row.tm-ph:nth-child(1)::before{content:"⏳"}.tm-top3 .tm-card.tm-pend h3 em{background:#e3f4ee;color:#0b7a63}' +
     '.tm-top3 .tm-first{display:flex;align-items:center;gap:10px;margin:10px 14px 0;padding:8px 10px;border-radius:9px;background:#fff8e6;border:1px solid #f0dca4;font-size:var(--tm-fs,13px)!important;line-height:1.3;color:#5b3a00}' +
@@ -167,7 +169,7 @@
     body.innerHTML = '<div class="tm-grid" id="tmGrid"></div>';
     const grid = body.querySelector('#tmGrid');
     const pend = /^\d{4}-\d{2}$/.test(cur) && cur >= '2026-10' ? cur : '';
-    grid.innerHTML = (pend ? pendHTML(pend, []) : '') + keys.map(k => '<div class="tm-card" data-k="' + k + '"><h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3><div class="tm-msg">Đang tải…</div></div>').join('');
+    grid.innerHTML = (pend ? pendHTML(pend, null) : '') + keys.map(k => '<div class="tm-card" data-k="' + k + '"><h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3><div class="tm-msg">Đang tải…</div></div>').join('');
     let i = 0;
     const worker = async () => {
       while (i < keys.length) {
