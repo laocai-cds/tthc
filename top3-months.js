@@ -69,9 +69,8 @@
     '.tm-top3 .tm-row:hover .tm-rk{filter:brightness(.95)}' +
     '.tm-top3 .tm-bar{display:none}' +
     '.tm-top3 .tm-card[hidden]{display:none}.tm-top3 .tm-sel{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}' +
-    '.tm-top3 .tm-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;border:1px solid #e2e7f0;background:#fff;color:#44566f;font:inherit;font-size:var(--tm-fs,13px)!important;font-weight:700;cursor:pointer;line-height:1.2}' +
-    '.tm-top3 .tm-chip:hover{border-color:#c9d3e3;background:#f4f7fc}.tm-top3 .tm-chip.on{background:#a81d27;border-color:#a81d27;color:#fff}' +
-    '.tm-top3 .tm-chip i{width:7px;height:7px;border-radius:50%;background:#27a98b;display:inline-block}.tm-top3 .tm-chip.on i{background:#fff}' +
+    '.tm-top3 .tm-pick{display:inline-flex;align-items:center;gap:8px;font-size:var(--tm-fs,13px)!important;font-weight:700;color:#44566f}' +
+    '.tm-top3 .tm-pick select{font:inherit;font-weight:700;color:#a81d27;padding:7px 32px 7px 14px;border-radius:999px;border:1px solid #e2e7f0;background:#fff;cursor:pointer;min-width:170px}' +
     '.tm-top3 .tm-first{min-height:56px;box-sizing:border-box;margin-top:auto}.tm-top3 .tm-first-ph{visibility:hidden}.tm-top3 .tm-first-none{background:#f4f6fa;border-color:#e2e7f0;color:#6b7a90}.tm-top3 .tm-first-none .tf-ic{background:#c3ccd9}.tm-top3 .tm-first-none .tf-lb{color:#8a96a8}.tm-top3 .tm-first-none em{color:#6b7a90;font-weight:600}' +
     '.tm-top3 .tm-card{display:flex;flex-direction:column}.tm-top3 .tm-card .tm-list{flex:1 1 auto}' +
     '.tm-top3 .tm-ph{cursor:default;pointer-events:none}.tm-top3 .tm-ph .n,.tm-top3 .tm-ph b{color:#9aa6b6!important;font-weight:600}.tm-top3 .tm-ph .tm-rk{background:#e6eaf1!important;color:#9aa6b6!important;border:1px dashed #c3ccd9;border-bottom:0}.tm-top3 .tm-row.tm-ph:nth-child(1)::before{content:"⏳"}.tm-top3 .tm-card.tm-pend h3 em{background:#e3f4ee;color:#0b7a63}' +
@@ -170,7 +169,7 @@
       return;
     }
     started = true;
-    body.innerHTML = '<div class="tm-sel" id="tmSel" role="tablist" aria-label="Chọn tháng"></div><div class="tm-grid" id="tmGrid"></div>';
+    body.innerHTML = '<div class="tm-sel" id="tmSel"></div><div class="tm-grid" id="tmGrid"></div>';
     const grid = body.querySelector('#tmGrid'), selBox = body.querySelector('#tmSel');
     const pend = /^\d{4}-\d{2}$/.test(cur) && cur >= '2026-10' ? cur : '';
     grid.innerHTML = (pend ? pendHTML(pend, null) : '') + keys.map(k => '<div class="tm-card" data-k="' + k + '"><h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3><div class="tm-msg">Đang tải…</div></div>').join('');
@@ -178,10 +177,11 @@
     let sel = allKeys[0];
     const applySel = () => {
       grid.querySelectorAll('.tm-card').forEach(c => { c.hidden = c.dataset.k !== sel; });
-      selBox.querySelectorAll('.tm-chip').forEach(b => { const on = b.dataset.k === sel; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      const sl = selBox.querySelector('select'); if (sl) sl.value = sel;
     };
-    selBox.innerHTML = allKeys.map(k => '<button type="button" class="tm-chip" role="tab" data-k="' + k + '">' + (k === pend ? '<i aria-hidden="true"></i>' : '') + 'Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</button>').join('');
-    selBox.addEventListener('click', e => { const b = e.target.closest('.tm-chip'); if (!b) return; sel = b.dataset.k; applySel(); });
+    selBox.innerHTML = '<label class="tm-pick">Xem tháng khác<select aria-label="Chọn tháng">' + allKeys.map(k => '<option value="' + k + '">Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + (k === pend ? ' (hiện tại)' : '') + '</option>').join('') + '</select></label>';
+    selBox.addEventListener('change', e => { if (e.target.tagName !== 'SELECT') return; sel = e.target.value; applySel(); });
+    if (allKeys.length < 2) selBox.hidden = true;
     applySel();
     let i = 0;
     const worker = async () => {
