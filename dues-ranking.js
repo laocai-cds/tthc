@@ -119,7 +119,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-tb .c{text-align:center}.dr-tb .r{text-align:right;white-space:nowrap}',
     '.dr-rk{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:#eef1f6;color:#45566d;font-weight:800;font-size:12px}',
     '.dr-rk.g1{background:linear-gradient(135deg,#ffe07a,#f2b51e);color:#6b4a00}.dr-rk.g2{background:linear-gradient(135deg,#eef2f7,#c4ccd8);color:#3c4a5c}.dr-rk.g3{background:linear-gradient(135deg,#f6c9a4,#d98c55);color:#5a2c08}',
-    '.dr-t100{display:block;margin-top:3px;font-size:11px;font-weight:600;color:#8a5a00}.dr-t100.none{color:#8a96a8;font-weight:500}' +
+    '.dr-t100{margin-top:3px;font-size:11px;font-weight:600;color:#8a5a00}.dr-t100.none{color:#8a96a8;font-weight:500}.dr-t100c{white-space:nowrap;font-variant-numeric:tabular-nums}.dr-t100c b{display:block;font-weight:800;color:#8a5a00}.dr-t100c small{display:block;font-size:11px;color:#8a6a1c}.dr-t100c .none{color:#a4aebd;font-weight:500;font-size:12px}' +
     '.dr-rate{display:flex;align-items:center;gap:8px;min-width:170px}.dr-rate b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}',
     '.dr-bar{flex:1;height:7px;border-radius:99px;background:#eef1f6;overflow:hidden}.dr-bar i{display:block;height:100%;border-radius:99px}',
     '.dr-d{font-weight:700;font-variant-numeric:tabular-nums}.dr-d.up{color:#0d8a62}.dr-d.dn{color:#c5302a}.dr-d.eq{color:#8290a2}.dr-d small{display:block;font-weight:400;color:#8290a2;font-size:11px}',
@@ -144,7 +144,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   ov.innerHTML = '<section class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drTitle">' +
     '<header class="dr-head"><div><h2 id="drTitle">🏆 ' + TITLE + ' <span id="drPeriod"></span></h2><div class="dr-sub" id="drSub">Đang tải dữ liệu…</div></div><span class="sp"></span><button type="button" class="dr-x" id="drClose" aria-label="Đóng">✕</button></header>' +
     '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div></div>' +
-    '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="5" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
+    '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="dr-hide-sm">Thời gian đạt 100%</th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
     '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo số đảng viên đã nộp, rồi theo số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
   document.body.appendChild(ov);
 
@@ -160,14 +160,14 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     if (!ui.data) return;
     const g = GROUPS.find(x => x.id === ui.group) || GROUPS[0], q = norm(ui.q);
     const list = ui.data.rows.filter(r => g.test(r.rate) && (!q || r.key.includes(q)));
-    if (!list.length) { tb.innerHTML = '<tr><td colspan="5" class="dr-empty">Không có đơn vị phù hợp.</td></tr>'; return; }
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="6" class="dr-empty">Không có đơn vị phù hợp.</td></tr>'; return; }
     tb.innerHTML = list.map(r => {
       const gr = groupOf(r.rate), d = r.diff;
       const diff = d == null ? '<span class="dr-d eq">—<small>chưa có số liệu</small></span>'
         : '<span class="dr-d ' + (d > 0.005 ? 'up' : d < -0.005 ? 'dn' : 'eq') + '">' + (d > 0.005 ? '▲ +' : d < -0.005 ? '▼ ' : '') + num2(d) + ' điểm<small>kỳ trước ' + pct(r.prev) + '</small></span>';
       return '<tr><td class="c"><span class="dr-rk' + (r.rank <= 3 ? ' g' + r.rank : '') + '">' + r.rank + '</span></td><td>' + esc(r.name) + '<small class="dr-sm-only">' + r.dn.toLocaleString('vi-VN') + ' / ' + r.need.toLocaleString('vi-VN') + ' đảng viên</small></td>' +
         '<td class="r dr-hide-sm">' + r.dn.toLocaleString('vi-VN') + ' / ' + r.need.toLocaleString('vi-VN') + '</td>' +
-        '<td><div class="dr-rate ' + gr.cls + '"><b>' + pct(r.rate) + '</b><span class="dr-bar"><i style="width:' + Math.min(100, r.rate).toFixed(2) + '%"></i></span></div>' + (r.t100 != null ? '<small class="dr-t100' + (r.t100 > 0 ? '' : ' none') + '">' + (r.t100 > 0 ? 'Đạt 100% lúc ' + fmtWhen(r.t100) : 'Đạt 100% (chưa rõ giờ)') + '</small>' : '') + '</td><td class="r">' + diff + '</td></tr>';
+        '<td><div class="dr-rate ' + gr.cls + '"><b>' + pct(r.rate) + '</b><span class="dr-bar"><i style="width:' + Math.min(100, r.rate).toFixed(2) + '%"></i></span></div>' + (r.t100 != null && r.t100 > 0 ? '<small class="dr-t100 dr-sm-only">Đạt 100% lúc ' + fmtWhen(r.t100) + '</small>' : '') + '</td><td class="dr-hide-sm dr-t100c">' + (r.t100 > 0 ? '<b>' + fmtWhen(r.t100).replace(' ngày ', '</b><small>') + '</small>' : r.t100 === 0 ? '<span class="none">Chưa rõ giờ</span>' : '<span class="none">—</span>') + '</td><td class="r">' + diff + '</td></tr>';
     }).join('');
   }
   function fillMonths(k) {
