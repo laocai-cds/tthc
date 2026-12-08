@@ -119,7 +119,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-tb .c{text-align:center}.dr-tb .r{text-align:right;white-space:nowrap}',
     '.dr-rk{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:#eef1f6;color:#45566d;font-weight:800;font-size:12px}',
     '.dr-rk.g1{background:linear-gradient(135deg,#ffe07a,#f2b51e);color:#6b4a00}.dr-rk.g2{background:linear-gradient(135deg,#eef2f7,#c4ccd8);color:#3c4a5c}.dr-rk.g3{background:linear-gradient(135deg,#f6c9a4,#d98c55);color:#5a2c08}',
-    '.dr-t100{margin-top:3px;font-size:11px;font-weight:600;color:#8a5a00}.dr-t100.none{color:#8a96a8;font-weight:500}.dr-t100c{white-space:nowrap;font-variant-numeric:tabular-nums}.dr-t100c b{display:block;font-weight:800;color:#8a5a00}.dr-t100c small{display:block;font-size:11px;color:#8a6a1c}.dr-t100c .none{color:#a4aebd;font-weight:500;font-size:12px}' +
+    '.dr-t100{margin-top:3px;font-size:11px;font-weight:600;color:#8a5a00}.dr-t100.none{color:#8a96a8;font-weight:500}.dr-sortable{cursor:pointer;user-select:none}.dr-sortable i{font-style:normal;color:#9aa7b8;margin-left:2px}.dr-sortable:hover,.dr-sortable.on{color:#a90e17}.dr-sortable.on i{color:#c51620}.dr-t100c{white-space:nowrap;font-variant-numeric:tabular-nums}.dr-t100c b{display:block;font-weight:800;color:#8a5a00}.dr-t100c small{display:block;font-size:11px;color:#8a6a1c}.dr-t100c .none{color:#a4aebd;font-weight:500;font-size:12px}' +
     '.dr-rate{display:flex;align-items:center;gap:8px;min-width:150px}.dr-rate b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}',
     '.dr-bar{flex:1;height:7px;border-radius:99px;background:#eef1f6;overflow:hidden}.dr-bar i{display:block;height:100%;border-radius:99px}',
     '.dr-d{font-weight:700;font-variant-numeric:tabular-nums}.dr-d.up{color:#0d8a62}.dr-d.dn{color:#c5302a}.dr-d.eq{color:#8290a2}.dr-d small{display:block;font-weight:400;color:#8290a2;font-size:11px}',
@@ -144,12 +144,12 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   ov.innerHTML = '<section class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drTitle">' +
     '<header class="dr-head"><div><h2 id="drTitle">🏆 ' + TITLE + ' <span id="drPeriod"></span></h2><div class="dr-sub" id="drSub">Đang tải dữ liệu…</div></div><span class="sp"></span><button type="button" class="dr-x" id="drClose" aria-label="Đóng">✕</button></header>' +
     '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div></div>' +
-    '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="dr-hide-sm">Thời gian đạt 100%</th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
+    '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="dr-hide-sm dr-sortable" id="drTimeHead" role="button" tabindex="0" aria-sort="none" title="Bấm để xếp theo thời gian đạt 100% (sớm nhất lên đầu)">Thời gian đạt 100% <i>⇅</i></th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
     '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo số đảng viên đã nộp, rồi theo số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
   document.body.appendChild(ov);
 
   const $ = id => document.getElementById(id);
-  const ui = { data: null, group: 'all', q: '', seq: 0, month: null };
+  const ui = { data: null, group: 'all', q: '', seq: 0, month: null, sortT: false };
 
   function renderChips() {
     const rows = ui.data ? ui.data.rows : [];
@@ -159,7 +159,9 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const tb = $('drRows');
     if (!ui.data) return;
     const g = GROUPS.find(x => x.id === ui.group) || GROUPS[0], q = norm(ui.q);
-    const list = ui.data.rows.filter(r => g.test(r.rate) && (!q || r.key.includes(q)));
+    let list = ui.data.rows.filter(r => g.test(r.rate) && (!q || r.key.includes(q)));
+    if (ui.sortT) list = list.slice().sort((a, b) => tCmp(a.t100, b.t100) || a.rank - b.rank);   // sớm nhất lên đầu; chưa có giờ giữ thứ tự hạng
+    const th = $('drTimeHead'); if (th) { th.classList.toggle('on', ui.sortT); th.setAttribute('aria-sort', ui.sortT ? 'ascending' : 'none'); th.querySelector('i').textContent = ui.sortT ? '▲' : '⇅'; }
     if (!list.length) { tb.innerHTML = '<tr><td colspan="6" class="dr-empty">Không có đơn vị phù hợp.</td></tr>'; return; }
     tb.innerHTML = list.map(r => {
       const gr = groupOf(r.rate), d = r.diff;
@@ -257,6 +259,9 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   $('drClose').addEventListener('click', close);
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   $('drSearch').addEventListener('input', e => { ui.q = e.target.value; renderRows(); });
+  const toggleSortT = () => { ui.sortT = !ui.sortT; renderRows(); };
+  $('drTimeHead').addEventListener('click', toggleSortT);
+  $('drTimeHead').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSortT(); } });
   $('drChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; ui.group = b.dataset.g; renderChips(); renderRows(); });
   root.addEventListener('dues-month-change', () => { ui.month = null; if (ov.classList.contains('open')) refresh(); });
   async function rates(k) {
