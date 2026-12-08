@@ -101,7 +101,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-open{flex:none;display:flex;width:100%;justify-content:center;align-items:center;gap:6px;margin-top:6px;border:1px solid #efc98a;background:linear-gradient(135deg,#fff7e6,#ffe9c2);color:#b4400e;font-family:inherit;font-weight:700;font-size:10.5px;line-height:1.2;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s}',
     '.dr-open:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(214,120,20,.25);border-color:#e3a84a}.dr-open:focus-visible{outline:2px solid #e3a84a;outline-offset:2px}',
     '.dr-ov{position:fixed;inset:0;height:100vh;height:100dvh;box-sizing:border-box;z-index:10060;display:none;place-items:center;padding:16px;background:rgba(10,24,46,.62);backdrop-filter:blur(3px)}.dr-ov.open{display:grid}',
-    '.dr-panel{width:min(920px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(10,24,46,.45);overflow:hidden;font-family:inherit;color:#1f2f45}',
+    '.dr-panel{width:min(1060px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 24px 70px rgba(10,24,46,.45);overflow:hidden;font-family:inherit;color:#1f2f45}',
     '.dr-head{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 12px;background:linear-gradient(110deg,#8f0b12,#c51620 60%,#e15a36);color:#fff}',
     '.dr-head h2{margin:0;font-size:17px;line-height:1.3}.dr-head .dr-sub{margin-top:3px;font-size:11.5px;opacity:.9}.dr-head .sp{flex:1}',
     '.dr-x{flex:none;width:32px;height:32px;border:0;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}.dr-x:hover{background:rgba(255,255,255,.3)}',
@@ -114,13 +114,13 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-body{overflow:auto;flex:1;min-height:0}',
     '.dr-sm-only{display:none}',
     '.dr-tb{width:100%;border-collapse:collapse;font-size:13px}',
-    '.dr-tb th{position:sticky;top:0;z-index:1;background:#f4f6fa;color:#5d6d83;font-size:11.5px;font-weight:700;text-align:left;padding:9px 12px;border-bottom:1px solid #e6e9ef;white-space:nowrap}',
-    '.dr-panel .dr-tb td{padding:8px 12px;border-bottom:1px solid #f0f2f6;vertical-align:middle;font-size:13px;line-height:1.35;color:#1f2f45}.dr-tb tr:hover td{background:#fffaf3}',
+    '.dr-tb th{position:sticky;top:0;z-index:1;background:#f4f6fa;color:#5d6d83;font-size:11.5px;font-weight:700;text-align:left;padding:9px 10px;border-bottom:1px solid #e6e9ef;white-space:nowrap}',
+    '.dr-panel .dr-tb td{padding:8px 10px;border-bottom:1px solid #f0f2f6;vertical-align:middle;font-size:13px;line-height:1.35;color:#1f2f45}.dr-tb tr:hover td{background:#fffaf3}',
     '.dr-tb .c{text-align:center}.dr-tb .r{text-align:right;white-space:nowrap}',
     '.dr-rk{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:#eef1f6;color:#45566d;font-weight:800;font-size:12px}',
     '.dr-rk.g1{background:linear-gradient(135deg,#ffe07a,#f2b51e);color:#6b4a00}.dr-rk.g2{background:linear-gradient(135deg,#eef2f7,#c4ccd8);color:#3c4a5c}.dr-rk.g3{background:linear-gradient(135deg,#f6c9a4,#d98c55);color:#5a2c08}',
     '.dr-t100{margin-top:3px;font-size:11px;font-weight:600;color:#8a5a00}.dr-t100.none{color:#8a96a8;font-weight:500}.dr-t100c{white-space:nowrap;font-variant-numeric:tabular-nums}.dr-t100c b{display:block;font-weight:800;color:#8a5a00}.dr-t100c small{display:block;font-size:11px;color:#8a6a1c}.dr-t100c .none{color:#a4aebd;font-weight:500;font-size:12px}' +
-    '.dr-rate{display:flex;align-items:center;gap:8px;min-width:170px}.dr-rate b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}',
+    '.dr-rate{display:flex;align-items:center;gap:8px;min-width:150px}.dr-rate b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}',
     '.dr-bar{flex:1;height:7px;border-radius:99px;background:#eef1f6;overflow:hidden}.dr-bar i{display:block;height:100%;border-radius:99px}',
     '.dr-d{font-weight:700;font-variant-numeric:tabular-nums}.dr-d.up{color:#0d8a62}.dr-d.dn{color:#c5302a}.dr-d.eq{color:#8290a2}.dr-d small{display:block;font-weight:400;color:#8290a2;font-size:11px}',
     '.dr-panel .ga{--gc:#0d8a62}.dr-panel .gb{--gc:#2f6df0}.dr-panel .gc{--gc:#d99412}.dr-panel .gd{--gc:#e07b2f}.dr-panel .ge{--gc:#e0623f}.dr-panel .gz{--gc:#9aa7b8}',
@@ -128,7 +128,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-empty{padding:28px;text-align:center;color:#8290a2}',
     '.dr-foot{padding:9px 18px;border-top:1px solid #eef0f4;font-size:11px;color:#728198;background:#fbfbfd}',
     '@media(max-width:760px){.dr-panel{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.dr-ov{padding:8px}.dr-head{padding:12px 12px 10px}.dr-tools{padding:10px 12px;gap:6px}.dr-chips{gap:5px}.dr-chip{height:27px;padding:0 8px;font-size:11px;gap:4px}.dr-chip b{min-width:0;padding:1px 5px;font-size:10px}',
-    '.dr-tb{table-layout:fixed}.dr-panel .dr-tb th,.dr-panel .dr-tb td{padding:7px 5px;font-size:12px;overflow-wrap:anywhere}.dr-tb th{white-space:normal;font-size:10.5px;line-height:1.25}.dr-tb th:nth-child(1){width:44px}.dr-tb th:nth-child(4){width:64px}.dr-tb th:nth-child(5){width:96px}.dr-rk{min-width:26px;height:26px}',
+    '.dr-tb{table-layout:fixed}.dr-panel .dr-tb th,.dr-panel .dr-tb td{padding:7px 5px;font-size:12px;overflow-wrap:anywhere}.dr-tb th{white-space:normal;font-size:10.5px;line-height:1.25}.dr-tb th:nth-child(1){width:44px}.dr-tb th:nth-child(4){width:64px}.dr-tb th:nth-child(6){width:96px}.dr-rk{min-width:26px;height:26px}',
     '.dr-rate{min-width:0;justify-content:flex-end}.dr-rate b{min-width:0;text-align:right}.dr-bar{display:none}.dr-hide-sm{display:none}.dr-sm-only{display:block;margin-top:2px;font-size:10.5px;color:#728198}.dr-d small{font-size:10px}.dr-head h2{font-size:15px}.dr-foot{padding:8px 12px;font-size:10.5px;line-height:1.4}.dr-search{flex-basis:100%}#drMonth{width:100%!important}}'
   ].join('\n');
   document.head.appendChild(css);
