@@ -282,7 +282,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   const preload = () => {
     const dm = root.DuesMonth, k = dm && dm.currentKey ? dm.currentKey() : '';
     if (!/^\d{4}-\d{2}$/.test(k)) { if (++preTries < 20) setTimeout(preload, 1500); return; }
-    doneTimes(k).then(m => { root.__t100 = { k, map: m, norm }; }).catch(() => {});
+    doneTimes(k).then(m => { root.__t100 = { k, map: m, norm }; if (typeof root.renderOverview === 'function') root.renderOverview(); }).catch(() => {});
   };
-  setTimeout(preload, 800); root.addEventListener('dues-month-change', () => { preTries = 0; preload(); });
+  setTimeout(preload, 800); setInterval(preload, 120000); root.addEventListener('dues-month-change', () => { preTries = 0; preload(); });
 })(window);
