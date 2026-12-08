@@ -446,8 +446,9 @@ function recordFirstDone_(ss, key, data, when) {
     sh.setFrozenRows(1);
     sh.getRange('A:C').setNumberFormat('@');
   }
+  /* Mỗi tháng chỉ ghi nhận MỘT đơn vị hoàn thành đầu tiên: đã có dòng của tháng này thì thôi */
+  if (sh.getLastRow() > 1 && sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().some(r => String(r[0]).trim() === key && String(r[1]).trim())) return;
   const seen = {};
-  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => { seen[String(r[0]).trim() + '|' + String(r[1]).trim()] = true; });
   const add = [];
   data.forEach(r => {
     const den = (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0);
@@ -455,7 +456,7 @@ function recordFirstDone_(ss, key, data, when) {
     const name = String(r[1]).trim();
     if (den > 0 && dn >= den && !seen[key + '|' + name]) add.push([key, name, when, den, dn]);
   });
-  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 5).setValues(add);
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, 1, 5).setValues([add[0]]);   // chỉ đơn vị đầu danh sách khi nhiều đơn vị cùng đạt trong một lần
 }
 
 /** Chạy tay 1 lần (Run) để ghi bù các đơn vị đã đạt 100% ở tab tháng hiện tại vào tab HOAN THANH SOM. */
