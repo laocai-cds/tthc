@@ -128,8 +128,13 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-empty{padding:28px;text-align:center;color:#8290a2}',
     '.dr-foot{padding:9px 18px;border-top:1px solid #eef0f4;font-size:11px;color:#728198;background:#fbfbfd}',
     '@media(max-width:760px){.dr-panel{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}.dr-ov{padding:8px}.dr-head{padding:12px 12px 10px}.dr-tools{padding:10px 12px;gap:6px}.dr-chips{gap:5px}.dr-chip{height:27px;padding:0 8px;font-size:11px;gap:4px}.dr-chip b{min-width:0;padding:1px 5px;font-size:10px}',
-    '.dr-tb{table-layout:fixed}.dr-panel .dr-tb th,.dr-panel .dr-tb td{padding:7px 5px;font-size:12px;overflow-wrap:anywhere}.dr-tb th{white-space:normal;font-size:10.5px;line-height:1.25}.dr-tb th:nth-child(1){width:44px}.dr-tb th:nth-child(4){width:64px}.dr-tb th:nth-child(6){width:96px}.dr-rk{min-width:26px;height:26px}',
-    '.dr-rate{min-width:0;justify-content:flex-end}.dr-rate b{min-width:0;text-align:right}.dr-bar{display:none}.dr-hide-sm{display:none}.dr-sm-only{display:block;margin-top:2px;font-size:10.5px;color:#728198}.dr-d small{font-size:10px}.dr-head h2{font-size:15px}.dr-foot{padding:8px 12px;font-size:10.5px;line-height:1.4}.dr-search{flex-basis:100%}#drMonth{width:100%!important}}'
+    /* Điện thoại: giữ đủ 6 cột, vuốt ngang để xem; cột Hạng và Đơn vị đứng yên */
+    '.dr-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.dr-panel .dr-tb{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}.dr-panel .dr-tb th,.dr-panel .dr-tb td{padding:7px 8px;font-size:12px;white-space:nowrap}.dr-tb th{font-size:10.5px}',
+    '.dr-panel .dr-tb th:nth-child(1),.dr-panel .dr-tb td:nth-child(1){position:sticky;left:0;z-index:2;box-sizing:border-box;width:44px;min-width:44px;max-width:44px;padding-left:6px;padding-right:6px}',
+    '.dr-panel .dr-tb th:nth-child(2),.dr-panel .dr-tb td:nth-child(2){position:sticky;left:44px;z-index:2;box-sizing:border-box;width:136px;min-width:136px;max-width:136px;white-space:normal;box-shadow:2px 0 5px -2px rgba(10,24,46,.22)}',
+    '.dr-panel .dr-tb th:nth-child(2),.dr-panel .dr-tb td:nth-child(2){width:124px;min-width:124px;max-width:124px}.dr-panel .dr-tb th:nth-child(3){white-space:normal;min-width:84px;max-width:84px;line-height:1.25}.dr-panel .dr-tb td:nth-child(3){padding-left:4px}',
+    '.dr-panel .dr-tb thead th:nth-child(-n+2){z-index:3}.dr-panel .dr-tb tbody td{background:#fff}.dr-panel .dr-tb tbody tr.dr-done td{background:#f1faf5}.dr-panel .dr-tb td.dr-empty{position:static;max-width:none;width:auto;box-shadow:none}',
+    '.dr-rate{min-width:0;justify-content:flex-end}.dr-rate b{min-width:0}.dr-bar{display:none}.dr-rk{min-width:26px;height:26px}.dr-d small{font-size:10px}.dr-head h2{font-size:15px}.dr-foot{padding:8px 12px;font-size:10.5px;line-height:1.4}.dr-search{flex-basis:100%}#drMonth{width:100%!important}}'
   ].join('\n');
   document.head.appendChild(css);
 
