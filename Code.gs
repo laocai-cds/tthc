@@ -467,6 +467,31 @@ function backfillFirstDone() {
   recordFirstDone_(ss, key, vals, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm:ss'));
 }
 
+/** Chạy theo lịch (trigger 5 phút/lần): tự ghi nhận đơn vị vừa đạt 100% ở tab tháng hiện tại vào HOAN THANH SOM,
+ *  không phụ thuộc đường đồng bộ nào ghi số liệu. Giờ ghi = lúc trigger phát hiện (trễ tối đa ~5 phút). */
+function autoRecordFirstDone() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID), key = monthKey_();
+    const sh = ss.getSheetByName(monthTab_(key));
+    if (!sh || sh.getLastRow() <= HEADER_ROWS) return;
+    const vals = sh.getRange(HEADER_ROWS + 1, 1, sh.getLastRow() - HEADER_ROWS, 10).getValues().filter(r => r[1]);
+    recordFirstDone_(ss, key, vals, Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm:ss'));
+    PropertiesService.getScriptProperties().deleteProperty('FIRST_DONE_ERROR');
+  } catch (e) {
+    Logger.log('autoRecordFirstDone: ' + e);
+    PropertiesService.getScriptProperties().setProperty('FIRST_DONE_ERROR', Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm:ss') + ' · auto · ' + e);
+  } finally { lock.releaseLock(); }
+}
+
+/** CHẠY TAY 1 LẦN (Run) để cài trigger 5 phút/lần cho autoRecordFirstDone (gọi lại không tạo trùng). */
+function installFirstDoneTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'autoRecordFirstDone').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('autoRecordFirstDone').timeBased().everyMinutes(5).create();
+  autoRecordFirstDone();
+}
+
 /** Bảo đảm tab có ít nhất 17 cột (tab cũ có thể chỉ có 14 cột). */
 function ensureCols_(sh) {
   const need = COLS_S02 - sh.getMaxColumns();
