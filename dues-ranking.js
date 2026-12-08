@@ -25,7 +25,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const num2 = n => { const r = Math.round(n * 100) / 100; return r.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  const pct = n => num2(n) + '%';
+  // Cắt (không làm tròn lên) để khớp thẻ Top 03 ở trang chính (pctF)
+  const pct = n => { n = Number(n) || 0; const t = n >= 100 - 1e-9 ? 100 : Math.floor(n * 100 + 1e-9) / 100; return t.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; };
   const groupOf = r => GROUPS.slice(1).find(g => g.test(r));
   const cellText = c => String(c ? (c.v != null ? c.v : (c.f != null ? c.f : '')) : '').trim();
   const cellNum = c => { if (!c) return 0; if (typeof c.v === 'number') return c.v; const s = String(c.f != null ? c.f : (c.v != null ? c.v : '')).replace(/[^\d-]/g, ''); return s ? parseInt(s, 10) : 0; };
