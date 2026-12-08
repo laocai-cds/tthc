@@ -1,5 +1,5 @@
 /*
- * ĐƠN VỊ TIÊU BIỂU CÁC THÁNG – khung thu gọn đặt ngay trên "Bảng điện tử tiến độ – trực tuyến".
+ * ĐƠN VỊ TIÊU BIỂU CỦA THÁNG – khung thu gọn đặt ngay trên "Bảng điện tử tiến độ – trực tuyến".
  * Mỗi tháng đã qua: 3 đơn vị có tiến độ tổng hợp (bình quân 04 thủ tục) cao nhất, tính bằng đúng công thức của trang:
  *  - Thu nộp đảng phí: tab tháng của bảng đảng phí (DuesRanking.rates);
  *  - 3 thủ tục còn lại: tab "03 THANG mm-yyyy" của bảng 03 thủ tục. Tháng chưa có tab thì chỉ xếp theo đảng phí (có ghi chú).
@@ -83,8 +83,8 @@
 
   const box = doc.createElement('section');
   box.className = 'panel tm-top3'; box.id = 'tmTop3';
-  box.setAttribute('aria-label', 'Đơn vị tiêu biểu các tháng');
-  box.innerHTML = '<button type="button" class="tm-toggle" aria-expanded="false" aria-controls="tmBody"><span class="tm-ttl"><span class="tm-ico" aria-hidden="true">🏆</span><span>Đơn vị tiêu biểu các tháng<span class="tm-sub">Top 3 theo tiến độ bình quân 04 thủ tục</span></span></span><span class="tm-chev" aria-hidden="true">⌄</span></button><div class="tm-body" id="tmBody"><div class="tm-msg">Bấm để xem.</div></div>';
+  box.setAttribute('aria-label', 'Đơn vị tiêu biểu của tháng');
+  box.innerHTML = '<button type="button" class="tm-toggle" aria-expanded="false" aria-controls="tmBody"><span class="tm-ttl"><span class="tm-ico" aria-hidden="true">🏆</span><span>Đơn vị tiêu biểu của tháng<span class="tm-sub">Top 3 theo tiến độ bình quân 04 thủ tục</span></span></span><span class="tm-chev" aria-hidden="true">⌄</span></button><div class="tm-body" id="tmBody"><div class="tm-msg">Bấm để xem.</div></div>';
   const board = doc.querySelector('.mkb'), hero = doc.querySelector('.content > .heading.hero');
   if (board) board.parentNode.insertBefore(box, board);
   else if (hero) hero.insertAdjacentElement('afterend', box);
