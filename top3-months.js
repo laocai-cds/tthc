@@ -124,9 +124,10 @@
 
   async function compute(k) {
     if (cache.has(k)) return cache.get(k);
-    const [rates, m03] = await Promise.all([
+    const [rates, m03, t100] = await Promise.all([
       root.DuesRanking && root.DuesRanking.rates ? root.DuesRanking.rates(k).catch(() => null) : Promise.resolve(null),
-      load03(k)
+      load03(k),
+      root.DuesRanking && root.DuesRanking.doneTimes ? root.DuesRanking.doneTimes(k).catch(() => null) : Promise.resolve(null)
     ]);
     let out = null;
     if (rates || m03) {
@@ -144,8 +145,9 @@
           const r = rows.get(unit) || { unit, sum: 0, n: 0 }; r.sum += v; r.n++; rows.set(unit, r);
         });
       });
+      const tv = u => { const v = t100 && t100.get(NF(u)); return v > 0 ? v : Infinity; }, tc = (a, b) => { const x = tv(a), y = tv(b); return x === y ? 0 : x < y ? -1 : 1; };
       const list = [...rows.values()].map(r => ({ unit: r.unit, avg: r.n ? r.sum / r.n : 0 })).filter(r => r.avg > 0)
-        .sort((a, b) => b.avg - a.avg || a.unit.localeCompare(b.unit, 'vi'));
+        .sort((a, b) => b.avg - a.avg || tc(a.unit, b.unit) || a.unit.localeCompare(b.unit, 'vi'));
       out = { key: k, rows: list.map(r => ({ unit: r.unit, average: r.avg })), ov, skip, top: list.slice(0, 3), partial: !(rates && m03), note: !m03 ? 'Chỉ tính theo thu nộp đảng phí (chưa có số liệu 03 thủ tục của tháng này).' : !rates ? 'Chỉ tính theo 03 thủ tục (chưa có số liệu đảng phí của tháng này).' : '' };
     }
     cache.set(k, out); return out;
