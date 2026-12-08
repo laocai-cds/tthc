@@ -51,7 +51,7 @@
     '.tm-top3 .tm-sub{display:block;margin-top:2px;font-weight:500;font-size:.78em;letter-spacing:.02em;text-transform:none;opacity:.82}' +
     '.tm-top3 .tm-chev{transition:transform .2s;font-size:18px;opacity:.9}.tm-top3.open .tm-chev{transform:rotate(180deg)}' +
     '.tm-top3 .tm-body{display:none;padding:16px 18px 18px;background:#f5f7fb}.tm-top3.open .tm-body{display:block}' +
-    '.tm-top3 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}' +
+    '.tm-top3 .tm-grid{display:grid;grid-template-columns:minmax(0,640px);justify-content:center;gap:14px}' +
     '.tm-top3 .tm-card{position:relative;border:1px solid #e2e7f0;border-radius:12px;background:#fff;padding:0 0 12px;min-width:0;overflow:hidden;box-shadow:0 1px 3px rgba(16,36,70,.06)}' +
     '.tm-top3 .tm-card:before{content:"";display:block;height:3px;background:linear-gradient(90deg,#a81d27,#e0a526)}' +
     '.tm-top3 .tm-card h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:11px 14px 9px;font-size:var(--tm-fs,13px)!important;color:#1b2a44;letter-spacing:.04em;font-weight:800;text-transform:uppercase;border-bottom:1px solid #eef1f6}' +
@@ -68,6 +68,10 @@
     '.tm-top3 .tm-rk.r3{height:24px;background:#f0997b;color:#4a1b0c;font-size:14px;border-radius:0 8px 0 0;border-left:1px solid #fff}' +
     '.tm-top3 .tm-row:hover .tm-rk{filter:brightness(.95)}' +
     '.tm-top3 .tm-bar{display:none}' +
+    '.tm-top3 .tm-card[hidden]{display:none}.tm-top3 .tm-sel{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}' +
+    '.tm-top3 .tm-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;border:1px solid #e2e7f0;background:#fff;color:#44566f;font:inherit;font-size:var(--tm-fs,13px)!important;font-weight:700;cursor:pointer;line-height:1.2}' +
+    '.tm-top3 .tm-chip:hover{border-color:#c9d3e3;background:#f4f7fc}.tm-top3 .tm-chip.on{background:#a81d27;border-color:#a81d27;color:#fff}' +
+    '.tm-top3 .tm-chip i{width:7px;height:7px;border-radius:50%;background:#27a98b;display:inline-block}.tm-top3 .tm-chip.on i{background:#fff}' +
     '.tm-top3 .tm-first{min-height:56px;box-sizing:border-box;margin-top:auto}.tm-top3 .tm-first-ph{visibility:hidden}.tm-top3 .tm-first-none{background:#f4f6fa;border-color:#e2e7f0;color:#6b7a90}.tm-top3 .tm-first-none .tf-ic{background:#c3ccd9}.tm-top3 .tm-first-none .tf-lb{color:#8a96a8}.tm-top3 .tm-first-none em{color:#6b7a90;font-weight:600}' +
     '.tm-top3 .tm-card{display:flex;flex-direction:column}.tm-top3 .tm-card .tm-list{flex:1 1 auto}' +
     '.tm-top3 .tm-ph{cursor:default;pointer-events:none}.tm-top3 .tm-ph .n,.tm-top3 .tm-ph b{color:#9aa6b6!important;font-weight:600}.tm-top3 .tm-ph .tm-rk{background:#e6eaf1!important;color:#9aa6b6!important;border:1px dashed #c3ccd9;border-bottom:0}.tm-top3 .tm-row.tm-ph:nth-child(1)::before{content:"⏳"}.tm-top3 .tm-card.tm-pend h3 em{background:#e3f4ee;color:#0b7a63}' +
@@ -145,8 +149,8 @@
 
   function cardHTML(k, r, first) {
     const t = '<h3><span>Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</span><em>Top 3</em></h3>';
-    if (!r || !r.top.length) return '<div class="tm-card">' + t + '<div class="tm-msg">Chưa có số liệu.</div>' + firstLine(k, first) + '</div>';
-    return '<div class="tm-card">' + t + '<div class="tm-list">' + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span class="tm-rk r' + (i + 1) + '" aria-label="Hạng ' + (i + 1) + '">' + (i + 1) + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b><span class="tm-bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, x.avg * 100)).toFixed(1) + '%"></i></span></button>').join('') + '</div>' + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
+    if (!r || !r.top.length) return '<div class="tm-card" data-k="' + k + '">' + t + '<div class="tm-msg">Chưa có số liệu.</div>' + firstLine(k, first) + '</div>';
+    return '<div class="tm-card" data-k="' + k + '">' + t + '<div class="tm-list">' + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span class="tm-rk r' + (i + 1) + '" aria-label="Hạng ' + (i + 1) + '">' + (i + 1) + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b><span class="tm-bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, x.avg * 100)).toFixed(1) + '%"></i></span></button>').join('') + '</div>' + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
   }
 
   function pendHTML(k, first) {
@@ -166,19 +170,28 @@
       return;
     }
     started = true;
-    body.innerHTML = '<div class="tm-grid" id="tmGrid"></div>';
-    const grid = body.querySelector('#tmGrid');
+    body.innerHTML = '<div class="tm-sel" id="tmSel" role="tablist" aria-label="Chọn tháng"></div><div class="tm-grid" id="tmGrid"></div>';
+    const grid = body.querySelector('#tmGrid'), selBox = body.querySelector('#tmSel');
     const pend = /^\d{4}-\d{2}$/.test(cur) && cur >= '2026-10' ? cur : '';
     grid.innerHTML = (pend ? pendHTML(pend, null) : '') + keys.map(k => '<div class="tm-card" data-k="' + k + '"><h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3><div class="tm-msg">Đang tải…</div></div>').join('');
+    const allKeys = (pend ? [pend] : []).concat(keys);
+    let sel = allKeys[0];
+    const applySel = () => {
+      grid.querySelectorAll('.tm-card').forEach(c => { c.hidden = c.dataset.k !== sel; });
+      selBox.querySelectorAll('.tm-chip').forEach(b => { const on = b.dataset.k === sel; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    };
+    selBox.innerHTML = allKeys.map(k => '<button type="button" class="tm-chip" role="tab" data-k="' + k + '">' + (k === pend ? '<i aria-hidden="true"></i>' : '') + 'Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</button>').join('');
+    selBox.addEventListener('click', e => { const b = e.target.closest('.tm-chip'); if (!b) return; sel = b.dataset.k; applySel(); });
+    applySel();
     let i = 0;
     const worker = async () => {
       while (i < keys.length) {
         const k = keys[i++];
         let r = null, first = []; try { [r, first] = await Promise.all([compute(k), loadFirst()]); } catch (e) { r = null; }
-        const el = grid.querySelector('[data-k="' + k + '"]'); if (el) el.outerHTML = cardHTML(k, r, first);
+        const el = grid.querySelector('[data-k="' + k + '"]'); if (el) { el.outerHTML = cardHTML(k, r, first); applySel(); }
       }
     };
-    if (pend) loadFirst().then(f => { const el = grid.querySelector('[data-pend="1"]'); if (el) el.outerHTML = pendHTML(pend, f); }).catch(() => {});
+    if (pend) loadFirst().then(f => { const el = grid.querySelector('[data-pend="1"]'); if (el) { el.outerHTML = pendHTML(pend, f); applySel(); } }).catch(() => {});
     await Promise.all([worker(), worker(), worker()]);
   }
 
