@@ -39,30 +39,42 @@
     if (!L.length) return '';
     const t = tsOf(L[0].when), d = t ? new Date(t) : null,
       at = d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' ngày ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') : '';
-    return '<div class="tm-first"><span aria-hidden="true">🥇</span><span><b>HT thu đảng phí đầu tiên:</b> <em>' + esc(L[0].unit) + '</em>' + (at ? '<small>' + at + '</small>' : '') + '</span></div>';
+    return '<div class="tm-first"><span class="tf-ic" aria-hidden="true">★</span><span class="tf-tx"><span class="tf-lb">HT đảng phí đầu tiên</span><em>' + esc(L[0].unit) + '</em></span>' + (at ? '<small>' + at + '</small>' : '') + '</div>';
   }
 
   const css = doc.createElement('style');
-  css.textContent = '.tm-top3{margin:0 0 14px;padding:0;overflow:hidden}' +
-    '.tm-top3 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 16px;border:0;background:linear-gradient(135deg,#7a0d14,#b3202a);color:#fff;font-family:inherit;font-weight:800!important;font-size:calc(var(--tm-fs,13px)*.95)!important;line-height:1.2;letter-spacing:.03em;cursor:pointer;text-align:left}' +
-    '.tm-top3 .tm-toggle small{font-weight:600;opacity:.85;letter-spacing:0;margin-left:8px}' +
-    '.tm-top3 .tm-chev{transition:transform .2s;font-size:18px}.tm-top3.open .tm-chev{transform:rotate(180deg)}' +
-    '.tm-top3 .tm-body{display:none;padding:14px 16px 16px}.tm-top3.open .tm-body{display:block}' +
-    '.tm-top3 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}' +
-    '.tm-top3 .tm-card{border:1px solid #ecd9a6;border-radius:12px;background:linear-gradient(180deg,#fffaf0,#fff);padding:10px 12px;min-width:0}' +
-    '.tm-top3 .tm-card h3{margin:0 0 6px;font-size:var(--tm-fs,13px)!important;color:#8f0b12;letter-spacing:.03em}' +
-    '.tm-top3 .tm-row{display:flex;align-items:flex-start;gap:8px;width:100%;padding:3px 4px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;font-size:var(--tm-fs,13px)!important;color:#182b44;min-width:0}' +
-    '.tm-top3 .tm-row:hover{background:#fdf0cf}.tm-top3 .tm-row span.n{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-weight:500!important;font-size:var(--tm-fs,13px)!important;color:#0f1f38}' +
-    '.tm-top3 .tm-row b{font-variant-numeric:tabular-nums;color:#0c8f75;font-size:var(--tm-fs,13px)!important}' +
-    '.tm-top3 .tm-first{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;padding:7px 8px;border-radius:10px;background:linear-gradient(135deg,#fff3d1,#ffe7a8);border:1px solid #efc98a;font-size:var(--tm-fs,13px)!important;line-height:1.3;color:#5b3a00}' +
-    '.tm-top3 .tm-first b{color:#8f0b12;font-weight:800}.tm-top3 .tm-first em{font-style:normal;font-weight:800;color:#b4400e;overflow-wrap:anywhere}.tm-top3 .tm-first small{display:block;font-size:11px;color:#8a6a1c;margin-top:1px}' +
-    '.tm-top3 .tm-note{margin:6px 0 0;font-size:11px;color:#8a6a1c}.tm-top3 .tm-msg{padding:10px 4px;color:#44566f;font-size:13px}';
+  css.textContent = '.tm-top3{margin:0 0 14px;padding:0;overflow:hidden;border-radius:14px}' +
+    '.tm-top3 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 18px;border:0;background:linear-gradient(135deg,#6f0c13,#a81d27);color:#fff;font-family:inherit;font-weight:800!important;font-size:calc(var(--tm-fs,13px)*.95)!important;line-height:1.2;letter-spacing:.06em;cursor:pointer;text-align:left;text-transform:uppercase}' +
+    '.tm-top3 .tm-ttl{display:flex;align-items:center;gap:10px;min-width:0}' +
+    '.tm-top3 .tm-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:14px;flex:none}' +
+    '.tm-top3 .tm-sub{display:block;margin-top:2px;font-weight:500;font-size:.78em;letter-spacing:.02em;text-transform:none;opacity:.82}' +
+    '.tm-top3 .tm-chev{transition:transform .2s;font-size:18px;opacity:.9}.tm-top3.open .tm-chev{transform:rotate(180deg)}' +
+    '.tm-top3 .tm-body{display:none;padding:16px 18px 18px;background:#f5f7fb}.tm-top3.open .tm-body{display:block}' +
+    '.tm-top3 .tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}' +
+    '.tm-top3 .tm-card{position:relative;border:1px solid #e2e7f0;border-radius:12px;background:#fff;padding:0 0 12px;min-width:0;overflow:hidden;box-shadow:0 1px 3px rgba(16,36,70,.06)}' +
+    '.tm-top3 .tm-card:before{content:"";display:block;height:3px;background:linear-gradient(90deg,#a81d27,#e0a526)}' +
+    '.tm-top3 .tm-card h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:11px 14px 9px;font-size:var(--tm-fs,13px)!important;color:#1b2a44;letter-spacing:.04em;font-weight:800;text-transform:uppercase;border-bottom:1px solid #eef1f6}' +
+    '.tm-top3 .tm-card h3 em{font-style:normal;font-size:.8em;font-weight:700;letter-spacing:.02em;color:#a81d27;background:#fbeaec;border-radius:999px;padding:2px 9px}' +
+    '.tm-top3 .tm-list{padding:6px 8px 0}' +
+    '.tm-top3 .tm-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center;width:100%;padding:8px 6px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left;font:inherit;font-size:var(--tm-fs,13px)!important;color:#182b44;min-width:0}' +
+    '.tm-top3 .tm-row+.tm-row{border-top:1px dashed #edf0f5}' +
+    '.tm-top3 .tm-row:hover{background:#f4f7fc}' +
+    '.tm-top3 .tm-rk{grid-row:1/3;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:12px;color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)}' +
+    '.tm-top3 .tm-rk.r1{background:linear-gradient(135deg,#f4c542,#c98f00)}.tm-top3 .tm-rk.r2{background:linear-gradient(135deg,#bfc7d3,#8b95a5)}.tm-top3 .tm-rk.r3{background:linear-gradient(135deg,#dd9a62,#a85f27)}' +
+    '.tm-top3 .tm-row span.n{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-weight:600!important;font-size:var(--tm-fs,13px)!important;color:#0f1f38}' +
+    '.tm-top3 .tm-row b{font-variant-numeric:tabular-nums;color:#0b7a63;font-size:var(--tm-fs,13px)!important;font-weight:800}' +
+    '.tm-top3 .tm-bar{grid-column:2/4;height:5px;border-radius:999px;background:#e8edf4;overflow:hidden}.tm-top3 .tm-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#27a98b,#0b7a63)}' +
+    '.tm-top3 .tm-first{display:flex;align-items:center;gap:10px;margin:10px 14px 0;padding:8px 10px;border-radius:9px;background:#fff8e6;border:1px solid #f0dca4;font-size:var(--tm-fs,13px)!important;line-height:1.3;color:#5b3a00}' +
+    '.tm-top3 .tm-first .tf-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f4c542;color:#fff;font-size:13px;flex:none}' +
+    '.tm-top3 .tm-first .tf-tx{min-width:0;display:flex;flex-direction:column;gap:1px}.tm-top3 .tm-first .tf-lb{font-size:.78em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6a1c}' +
+    '.tm-top3 .tm-first em{font-style:normal;font-weight:800;color:#8f0b12;overflow-wrap:anywhere}.tm-top3 .tm-first small{margin-left:auto;flex:none;font-size:.82em;font-weight:700;color:#7a5a0a;background:#fdeebc;border-radius:999px;padding:2px 9px;white-space:nowrap}' +
+    '.tm-top3 .tm-note{margin:8px 14px 0;font-size:11px;color:#7a6a3c}.tm-top3 .tm-msg{padding:12px 14px;color:#44566f;font-size:13px}';
   doc.head.appendChild(css);
 
   const box = doc.createElement('section');
   box.className = 'panel tm-top3'; box.id = 'tmTop3';
   box.setAttribute('aria-label', 'Đơn vị tiêu biểu các tháng');
-  box.innerHTML = '<button type="button" class="tm-toggle" aria-expanded="false" aria-controls="tmBody"><span>🏆 ĐƠN VỊ TIÊU BIỂU CÁC THÁNG</span><span class="tm-chev" aria-hidden="true">⌄</span></button><div class="tm-body" id="tmBody"><div class="tm-msg">Bấm để xem.</div></div>';
+  box.innerHTML = '<button type="button" class="tm-toggle" aria-expanded="false" aria-controls="tmBody"><span class="tm-ttl"><span class="tm-ico" aria-hidden="true">🏆</span><span>Đơn vị tiêu biểu các tháng<span class="tm-sub">Top 3 theo tiến độ bình quân 04 thủ tục</span></span></span><span class="tm-chev" aria-hidden="true">⌄</span></button><div class="tm-body" id="tmBody"><div class="tm-msg">Bấm để xem.</div></div>';
   const board = doc.querySelector('.mkb'), hero = doc.querySelector('.content > .heading.hero');
   if (board) board.parentNode.insertBefore(box, board);
   else if (hero) hero.insertAdjacentElement('afterend', box);
@@ -125,9 +137,9 @@
   }
 
   function cardHTML(k, r, first) {
-    const t = '<h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3>';
+    const t = '<h3><span>Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</span><em>Top 3</em></h3>';
     if (!r || !r.top.length) return '<div class="tm-card">' + t + '<div class="tm-msg">Chưa có số liệu.</div>' + firstLine(k, first) + '</div>';
-    return '<div class="tm-card">' + t + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span aria-hidden="true">' + MEDAL[i] + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b></button>').join('') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
+    return '<div class="tm-card">' + t + '<div class="tm-list">' + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span class="tm-rk r' + (i + 1) + '" aria-label="Hạng ' + (i + 1) + '">' + (i + 1) + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b><span class="tm-bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, x.avg * 100)).toFixed(1) + '%"></i></span></button>').join('') + '</div>' + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
   }
 
   let started = false, tries = 0;
