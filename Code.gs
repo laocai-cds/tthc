@@ -439,6 +439,7 @@ const FIRST_DONE_SHEET = 'HOAN THANH SOM';
 /** Mỗi lần đồng bộ tháng hiện tại: đơn vị nào vừa đạt 100% (đã nộp ≥ phải nộp > 0) mà chưa được ghi nhận trong tháng
  *  thì thêm một dòng (THANG | DON VI | THOI DIEM | PHAI NOP | DA NOP). Dòng ghi sớm nhất = đơn vị hoàn thành đầu tiên. */
 function recordFirstDone_(ss, key, data, when) {
+  try { recordAllDone_(ss, key, data, when); } catch (e) { Logger.log('recordAllDone_: ' + e); }   // sheet HT 100 THEO DON VI: mọi đơn vị
   let sh = ss.getSheetByName(FIRST_DONE_SHEET);
   if (!sh) {
     sh = ss.insertSheet(FIRST_DONE_SHEET);
@@ -457,6 +458,41 @@ function recordFirstDone_(ss, key, data, when) {
     if (den > 0 && dn >= den && !seen[key + '|' + name]) add.push([key, name, when, den, dn]);
   });
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, 1, 5).setValues([add[0]]);   // chỉ đơn vị đầu danh sách khi nhiều đơn vị cùng đạt trong một lần
+}
+
+/* ---------- Giờ đạt 100% đảng phí của MỌI đơn vị (sheet HT 100 THEO DON VI) ---------- */
+const ALL_DONE_SHEET = 'HT 100 THEO DON VI';
+
+/** Mỗi đơn vị trong mỗi tháng có đúng 1 dòng (THANG | DON VI | THOI DIEM | PHAI NOP | DA NOP), ghi khi lần đầu thấy đạt 100%
+ *  (đã nộp ≥ phải nộp > 0). Lần tạo sheet: chép các dòng có giờ thật từ HOAN THANH SOM; đơn vị ĐÃ đạt 100% từ trước (chưa rõ giờ)
+ *  được ghi với THOI DIEM trống để web hiện "—" thay vì giờ sai. Giờ ghi = lúc phát hiện (trễ tối đa vài phút so với thực tế). */
+function recordAllDone_(ss, key, data, when) {
+  let sh = ss.getSheetByName(ALL_DONE_SHEET), fresh = false;
+  if (!sh) {
+    fresh = true;
+    sh = ss.insertSheet(ALL_DONE_SHEET);
+    sh.getRange(1, 1, 1, 5).setValues([['THANG', 'DON VI', 'THOI DIEM', 'PHAI NOP', 'DA NOP']]).setFontWeight('bold').setBackground('#eef3fb');
+    sh.setFrozenRows(1);
+    sh.getRange('A:C').setNumberFormat('@');
+  }
+  const have = {};
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => { have[String(r[0]).trim() + '|' + String(r[1]).trim()] = true; });
+  const add = [];
+  if (fresh) {
+    const f = ss.getSheetByName(FIRST_DONE_SHEET);
+    if (f && f.getLastRow() > 1) f.getRange(2, 1, f.getLastRow() - 1, 5).getValues().forEach(r => {
+      const k = String(r[0]).trim(), n = String(r[1]).trim();
+      if (k && n && !have[k + '|' + n]) { have[k + '|' + n] = true; add.push([k, n, String(r[2]), r[3], r[4]]); }
+    });
+  }
+  data.forEach(r => {
+    const den = (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0);
+    const dn = Number(r[9]) || 0, name = String(r[1]).trim();
+    if (!name || !(den > 0 && dn >= den) || have[key + '|' + name]) return;
+    have[key + '|' + name] = true;
+    add.push([key, name, fresh ? '' : when, den, dn]);
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, 5).setValues(add);
 }
 
 /** Chạy tay 1 lần (Run) để ghi bù các đơn vị đã đạt 100% ở tab tháng hiện tại vào tab HOAN THANH SOM. */

@@ -65,14 +65,32 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
       }).filter(d => d.t > 0);
     return rows.length ? rows : null;
   }
+  /* Giờ đạt 100% đảng phí của từng đơn vị (sheet HT 100 THEO DON VI, do Apps Script ghi). Map: tên chuẩn hóa → mốc ms (0 = đã đạt nhưng chưa rõ giờ) */
+  const doneCache = new Map();
+  const parseWhen = x => { const m = String(x || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).getTime() : 0; };
+  const fmtWhen = t => { const d = new Date(t), z = n => String(n).padStart(2, '0'); return z(d.getHours()) + ':' + z(d.getMinutes()) + ' ngày ' + z(d.getDate()) + '/' + z(d.getMonth() + 1); };
+  async function doneTimes(k) {
+    const c = doneCache.get(k); if (c && Date.now() - c.at < 60000) return c.map;
+    const p = await fetchSheet('HT 100 THEO DON VI', 1), map = new Map();
+    ((p && p.table && p.table.rows) || []).forEach(r => {
+      const c2 = r.c || []; if (cellText(c2[0]) !== k) return;
+      const n = norm(cellText(c2[1])); if (!n) return;
+      const w = c2[2] ? (c2[2].f != null ? c2[2].f : c2[2].v) : '', dm = String(w).match(/^Date\((\d+),(\d+),(\d+),(\d+),(\d+),(\d+)\)/), t = dm ? new Date(+dm[1], +dm[2], +dm[3], +dm[4], +dm[5], +dm[6]).getTime() : parseWhen(w), cur = map.get(n);
+      if (cur == null || (t && (!cur || t < cur))) map.set(n, t);
+    });
+    if (p) doneCache.set(k, { at: Date.now(), map });
+    return map;
+  }
+  const tOf = t => (t > 0 ? t : Infinity);
+  const tCmp = (a, b) => { const x = tOf(a), y = tOf(b); return x === y ? 0 : x < y ? -1 : 1; };
   async function load(k) {
     const pk = prevKey(k);
-    const [cur, prev] = await Promise.all([fetchTab(tabFor(k)).then(parse), fetchTab(tabFor(pk)).then(parse)]);
+    const [cur, prev, done] = await Promise.all([fetchTab(tabFor(k)).then(parse), fetchTab(tabFor(pk)).then(parse), doneTimes(k).catch(() => new Map())]);
     if (!cur) throw new Error('Chưa đọc được số liệu đảng phí ' + monthLabel(k) + '.');
     const before = new Map((prev || []).map(d => [norm(d.name), d]));
-    const rows = cur.map(d => { const b = before.get(norm(d.name)); return Object.assign({}, d, { prev: b ? b.rate : null, diff: b ? d.rate - b.rate : null }); })
-      .sort((a, b) => Math.round(b.rate * 100) - Math.round(a.rate * 100) || b.dn - a.dn || b.nop - a.nop || a.name.localeCompare(b.name, 'vi'));
-    rows.forEach((r, i) => { r.rank = i + 1; r.key = norm(r.name); });   // hạng liên tục: cùng tỷ lệ thì nhiều đảng viên đã nộp hơn, rồi nhiều tiền hơn
+    const rows = cur.map(d => { const b = before.get(norm(d.name)); return Object.assign({}, d, { prev: b ? b.rate : null, diff: b ? d.rate - b.rate : null, t100: done.get(norm(d.name)) }); })
+              .sort((a, b) => Math.round(b.rate * 100) - Math.round(a.rate * 100) || tCmp(a.t100, b.t100) || b.dn - a.dn || b.nop - a.nop || a.name.localeCompare(b.name, 'vi'));
+    rows.forEach((r, i) => { r.rank = i + 1; r.key = norm(r.name); });   // hạng liên tục: cùng tỷ lệ thì đơn vị đạt 100% sớm hơn, rồi nhiều đảng viên đã nộp hơn, rồi nhiều tiền hơn
     return { k, pk, rows, hasPrev: !!prev };
   }
 
@@ -101,6 +119,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-tb .c{text-align:center}.dr-tb .r{text-align:right;white-space:nowrap}',
     '.dr-rk{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:#eef1f6;color:#45566d;font-weight:800;font-size:12px}',
     '.dr-rk.g1{background:linear-gradient(135deg,#ffe07a,#f2b51e);color:#6b4a00}.dr-rk.g2{background:linear-gradient(135deg,#eef2f7,#c4ccd8);color:#3c4a5c}.dr-rk.g3{background:linear-gradient(135deg,#f6c9a4,#d98c55);color:#5a2c08}',
+    '.dr-t100{display:block;margin-top:3px;font-size:11px;font-weight:600;color:#8a5a00}.dr-t100.none{color:#8a96a8;font-weight:500}' +
     '.dr-rate{display:flex;align-items:center;gap:8px;min-width:170px}.dr-rate b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}',
     '.dr-bar{flex:1;height:7px;border-radius:99px;background:#eef1f6;overflow:hidden}.dr-bar i{display:block;height:100%;border-radius:99px}',
     '.dr-d{font-weight:700;font-variant-numeric:tabular-nums}.dr-d.up{color:#0d8a62}.dr-d.dn{color:#c5302a}.dr-d.eq{color:#8290a2}.dr-d small{display:block;font-weight:400;color:#8290a2;font-size:11px}',
@@ -148,7 +167,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
         : '<span class="dr-d ' + (d > 0.005 ? 'up' : d < -0.005 ? 'dn' : 'eq') + '">' + (d > 0.005 ? '▲ +' : d < -0.005 ? '▼ ' : '') + num2(d) + ' điểm<small>kỳ trước ' + pct(r.prev) + '</small></span>';
       return '<tr><td class="c"><span class="dr-rk' + (r.rank <= 3 ? ' g' + r.rank : '') + '">' + r.rank + '</span></td><td>' + esc(r.name) + '<small class="dr-sm-only">' + r.dn.toLocaleString('vi-VN') + ' / ' + r.need.toLocaleString('vi-VN') + ' đảng viên</small></td>' +
         '<td class="r dr-hide-sm">' + r.dn.toLocaleString('vi-VN') + ' / ' + r.need.toLocaleString('vi-VN') + '</td>' +
-        '<td><div class="dr-rate ' + gr.cls + '"><b>' + pct(r.rate) + '</b><span class="dr-bar"><i style="width:' + Math.min(100, r.rate).toFixed(2) + '%"></i></span></div></td><td class="r">' + diff + '</td></tr>';
+        '<td><div class="dr-rate ' + gr.cls + '"><b>' + pct(r.rate) + '</b><span class="dr-bar"><i style="width:' + Math.min(100, r.rate).toFixed(2) + '%"></i></span></div>' + (r.t100 != null ? '<small class="dr-t100' + (r.t100 > 0 ? '' : ' none') + '">' + (r.t100 > 0 ? 'Đạt 100% lúc ' + fmtWhen(r.t100) : 'Đạt 100% (chưa rõ giờ)') + '</small>' : '') + '</td><td class="r">' + diff + '</td></tr>';
     }).join('');
   }
   function fillMonths(k) {
@@ -244,5 +263,13 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const rows = parse(await fetchTab(tabFor(k)));
     return rows ? new Map(rows.map(r => [norm(r.name), Math.round(r.rate * 100) / 100])) : null;
   }
-  root.DuesRanking = { open, refresh, rates, load };
+  root.DuesRanking = { open, refresh, rates, load, doneTimes };
+  /* Bản đồ giờ 100% của tháng đang xem, cho các nơi khác (Top 03 04 thủ tục) dùng làm tiêu chí phụ khi bằng điểm */
+  let preTries = 0;
+  const preload = () => {
+    const dm = root.DuesMonth, k = dm && dm.currentKey ? dm.currentKey() : '';
+    if (!/^\d{4}-\d{2}$/.test(k)) { if (++preTries < 20) setTimeout(preload, 1500); return; }
+    doneTimes(k).then(m => { root.__t100 = { k, map: m, norm }; }).catch(() => {});
+  };
+  setTimeout(preload, 800); root.addEventListener('dues-month-change', () => { preTries = 0; preload(); });
 })(window);
