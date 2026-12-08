@@ -2178,14 +2178,14 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   box.className='t3f';
   box.innerHTML='<i>🥇</i><span><b>HT 100% đầu tiên:</b> '+first.map(x=>'<em class="fu">'+esc(x.unit)+'</em>').join('; ')+''+(at?'<small>'+at+'</small>':'')+'</span>';
  }
- let cache=null,busy=false,fb=[],busyFb=false;
+ let cache=null,busy=false,fb=[],busyFb=false,gen=0;
  const num=c=>{if(!c)return 0;if(typeof c.v==='number')return c.v;const n=parseFloat(String(c.f!=null?c.f:c.v!=null?c.v:'').trim().replace(/\./g,'').replace(',','.'));return Number.isFinite(n)?n:0};
  function loadFb(){
   if(busyFb)return;
-  
-  busyFb=true;
+  busyFb=true;const my=++gen;
   const cb='__t3fb_'+Date.now()+'_'+Math.random().toString(36).slice(2),sc=document.createElement('script');let done=false;
   const fin=p=>{if(done)return;done=true;busyFb=false;clearTimeout(tm);delete window[cb];sc.remove();
+   if(my!==gen)return;
    if(p&&p.table){fb=(p.table.rows||[]).map(r=>r.c||[]).filter(c=>{const u=cell(c[1]).trim();if(!u||/^(tổng|cộng)/i.test(u))return false;const den=num(c[3])+num(c[4])-num(c[5])-num(c[6]);return den>0&&num(c[9])>=den}).map(c=>cell(c[1]).trim());if(cache)show(cache)}};
   const tm=setTimeout(()=>fin(null),20000);window[cb]=fin;sc.onerror=()=>fin(null);
   try{window.DuesMonth.attach(sc,cb,'main')}catch(_){fin(null);return}
@@ -2201,6 +2201,8 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   sc.async=true;document.head.appendChild(sc);
  }
  load();loadFb();setInterval(()=>{if(!document.hidden){load();loadFb()}},120000);
+ /* Danh mục tháng nạp xong sau lần đọc đầu (lúc đó còn đọc tab cũ) -> đọc lại đúng tháng hiện tại */
+ window.addEventListener('dues-month-change',()=>{gen++;busyFb=false;loadFb()});
  /* trang chính luôn theo tháng hiện tại: không đổi khi chọn tháng/lũy kế trong popup */
 })();
 </script>
