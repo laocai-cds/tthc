@@ -55,16 +55,19 @@
     '.tm-top3 .tm-card:before{content:"";display:block;height:3px;background:linear-gradient(90deg,#a81d27,#e0a526)}' +
     '.tm-top3 .tm-card h3{display:flex;align-items:center;justify-content:space-between;margin:0;padding:11px 14px 9px;font-size:var(--tm-fs,13px)!important;color:#1b2a44;letter-spacing:.04em;font-weight:800;text-transform:uppercase;border-bottom:1px solid #eef1f6}' +
     '.tm-top3 .tm-card h3 em{font-style:normal;font-size:.8em;font-weight:700;letter-spacing:.02em;color:#a81d27;background:#fbeaec;border-radius:999px;padding:2px 9px}' +
-    '.tm-top3 .tm-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;padding:14px 14px 0}' +
-    '.tm-top3 .tm-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:center;font:inherit;font-size:var(--tm-fs,13px)!important;color:#182b44;min-width:0}' +
+    '.tm-top3 .tm-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:0;margin:12px 14px 0;padding:14px 8px 0;border-radius:12px 12px 0 0;background:#f1f4f9}' +
+    '.tm-top3 .tm-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;width:100%;padding:0 3px;border:0;background:none;cursor:pointer;text-align:center;font:inherit;font-size:var(--tm-fs,13px)!important;color:#182b44;min-width:0}' +
     '.tm-top3 .tm-row:nth-child(1){order:2}.tm-top3 .tm-row:nth-child(2){order:1}.tm-top3 .tm-row:nth-child(3){order:3}' +
+    '.tm-top3 .tm-row:nth-child(1)::before{content:"🏆";order:0;font-size:18px;line-height:1}' +
     '.tm-top3 .tm-row span.n{order:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-weight:600!important;font-size:.92em!important;color:#0f1f38}' +
-    '.tm-top3 .tm-row b{order:2;font-variant-numeric:tabular-nums;color:#0b7a63;font-size:.92em!important;font-weight:800;margin-bottom:4px}' +
-    '.tm-top3 .tm-rk{order:3;display:flex;align-items:flex-start;justify-content:center;width:100%;padding-top:6px;border-radius:8px 8px 0 0;font-weight:800;font-size:18px;box-sizing:border-box}' +
-    '.tm-top3 .tm-rk.r1{height:62px;background:#fac775;color:#412402}.tm-top3 .tm-rk.r2{height:46px;background:#d3d1c7;color:#2c2c2a}.tm-top3 .tm-rk.r3{height:34px;background:#f5c4b3;color:#4a1b0c}' +
+    '.tm-top3 .tm-row b{order:2;font-variant-numeric:tabular-nums;color:#0b7a63;font-size:.92em!important;font-weight:800;margin-bottom:5px}' +
+    '.tm-top3 .tm-rk{order:3;display:flex;align-items:center;justify-content:center;width:calc(100% + 6px);margin:0 -3px;box-sizing:border-box;font-weight:800}' +
+    '.tm-top3 .tm-rk.r1{height:72px;background:#ef9f27;color:#412402;font-size:26px;border-radius:8px 8px 0 0}' +
+    '.tm-top3 .tm-rk.r2{height:50px;background:#b4b2a9;color:#2c2c2a;font-size:20px;border-radius:8px 0 0 0;border-right:1px solid #fff}' +
+    '.tm-top3 .tm-rk.r3{height:38px;background:#f0997b;color:#4a1b0c;font-size:18px;border-radius:0 8px 0 0;border-left:1px solid #fff}' +
     '.tm-top3 .tm-row:hover .tm-rk{filter:brightness(.95)}' +
     '.tm-top3 .tm-bar{display:none}' +
-    '.tm-top3 .tm-first{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:8px 10px;border-radius:9px;background:#fff8e6;border:1px solid #f0dca4;font-size:var(--tm-fs,13px)!important;line-height:1.3;color:#5b3a00}' +
+    '.tm-top3 .tm-first{display:flex;align-items:center;gap:10px;margin:10px 14px 0;padding:8px 10px;border-radius:9px;background:#fff8e6;border:1px solid #f0dca4;font-size:var(--tm-fs,13px)!important;line-height:1.3;color:#5b3a00}' +
     '.tm-top3 .tm-first .tf-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f4c542;color:#fff;font-size:13px;flex:none}' +
     '.tm-top3 .tm-first .tf-tx{min-width:0;display:flex;flex-direction:column;gap:1px}.tm-top3 .tm-first .tf-lb{font-size:.78em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6a1c}' +
     '.tm-top3 .tm-first em{font-style:normal;font-weight:800;color:#8f0b12;overflow-wrap:anywhere}.tm-top3 .tm-first small{margin-left:auto;flex:none;font-size:.82em;font-weight:700;color:#7a5a0a;background:#fdeebc;border-radius:999px;padding:2px 9px;white-space:nowrap}' +
