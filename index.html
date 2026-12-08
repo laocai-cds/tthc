@@ -2163,7 +2163,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
  const SHEET='1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g',list=document.getElementById('top3DuesList');if(!list)return;
  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const box=document.createElement('div');box.className='t3f none';box.id='top3First100';box.setAttribute('aria-live','polite');box.innerHTML='<i>🥇</i><span><b>HT 100% đầu tiên:</b> chưa có đơn vị</span>';list.after(box);
- const cell=c=>c&&(c.f!=null?c.f:c.v!=null?c.v:'')+'';
+ const cell=c=>c?(c.f!=null?c.f:c.v!=null?c.v:'')+'':''; /* ô trống (null) -> '' để không lỗi .trim() */
  const ts=w=>{const x=/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)/.exec(w);return x?new Date(+x[3],+x[2]-1,+x[1],+x[4],+x[5]).getTime():0};
  const month=()=>{try{return window.DuesMonth.currentKey()}catch(_){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}};
  function show(rows){
