@@ -67,6 +67,7 @@
     '.tm-top3 .tm-rk.r3{height:24px;background:#f0997b;color:#4a1b0c;font-size:14px;border-radius:0 8px 0 0;border-left:1px solid #fff}' +
     '.tm-top3 .tm-row:hover .tm-rk{filter:brightness(.95)}' +
     '.tm-top3 .tm-bar{display:none}' +
+    '.tm-top3 .tm-card{display:flex;flex-direction:column}.tm-top3 .tm-card .tm-list{flex:1 1 auto}' +
     '.tm-top3 .tm-ph{cursor:default;pointer-events:none}.tm-top3 .tm-ph .n,.tm-top3 .tm-ph b{color:#9aa6b6!important;font-weight:600}.tm-top3 .tm-ph .tm-rk{background:#e6eaf1!important;color:#9aa6b6!important;border:1px dashed #c3ccd9;border-bottom:0}.tm-top3 .tm-row.tm-ph:nth-child(1)::before{content:"⏳"}.tm-top3 .tm-card.tm-pend h3 em{background:#e3f4ee;color:#0b7a63}' +
     '.tm-top3 .tm-first{display:flex;align-items:center;gap:10px;margin:10px 14px 0;padding:8px 10px;border-radius:9px;background:#fff8e6;border:1px solid #f0dca4;font-size:var(--tm-fs,13px)!important;line-height:1.3;color:#5b3a00}' +
     '.tm-top3 .tm-first .tf-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f4c542;color:#fff;font-size:13px;flex:none}' +
@@ -149,7 +150,7 @@
   function pendHTML(k, first) {
     const t = '<h3><span>Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</span><em>Đang diễn ra</em></h3>';
     const ph = [1, 2, 3].map(i => '<div class="tm-row tm-ph"><span class="tm-rk r' + i + '" aria-label="Hạng ' + i + '">' + i + '</span><span class="n">Chờ chốt</span><b>—</b></div>').join('');
-    return '<div class="tm-card tm-pend" data-k="' + k + '" data-pend="1">' + t + '<div class="tm-list">' + ph + '</div><p class="tm-note">Xếp hạng sẽ được chốt khi hết tháng.</p>' + firstLine(k, first) + '</div>';
+    return '<div class="tm-card tm-pend" data-k="' + k + '" data-pend="1">' + t + '<div class="tm-list">' + ph + '</div>' + firstLine(k, first) + '</div>';
   }
 
   let started = false, tries = 0;
