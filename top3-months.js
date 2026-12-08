@@ -68,6 +68,10 @@
     '.tm-top3 .tm-rk.r3{height:24px;background:#f0997b;color:#4a1b0c;font-size:14px;border-radius:0 8px 0 0;border-left:1px solid #fff}' +
     '.tm-top3 .tm-row:hover .tm-rk{filter:brightness(.95)}' +
     '.tm-top3 .tm-bar{display:none}' +
+    '.tm-top3 .tm-stage{display:flex;align-items:center;justify-content:center;gap:10px}.tm-top3 .tm-stage .tm-grid{flex:0 1 380px;width:380px;max-width:100%}' +
+    '.tm-top3 .tm-wr{position:relative;flex:none;width:150px;filter:drop-shadow(0 2px 3px rgba(122,82,0,.22))}.tm-top3 .tm-wr img{display:block;width:100%;height:auto}' +
+    '.tm-top3 .tm-wr span{position:absolute;left:0;right:0;text-align:center;font-weight:800;color:#6b4500;text-shadow:0 1px 0 rgba(255,244,191,.75)}.tm-top3 .tm-wr .lbl{top:33%;font-size:9px;letter-spacing:1.2px}.tm-top3 .tm-wr .num{top:41%;font-size:36px;line-height:1.1}' +
+    '@media(max-width:900px){.tm-top3 .tm-wr{display:none}}' +
     '.tm-top3 .tm-card[hidden]{display:none}.tm-top3 .tm-sel{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 8px}' +
     '.tm-top3 .tm-pick{display:inline-flex;align-items:center;gap:8px;font-size:var(--tm-fs,13px)!important;font-weight:700;color:#44566f}' +
     '.tm-top3 .tm-pick select{font:inherit;font-weight:700;color:#a81d27;padding:4px 30px 4px 12px;border-radius:999px;border:1px solid #e2e7f0;background:#fff;cursor:pointer;min-width:170px}' +
@@ -152,6 +156,10 @@
     return '<div class="tm-card" data-k="' + k + '">' + t + '<div class="tm-list">' + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span class="tm-rk r' + (i + 1) + '" aria-label="Hạng ' + (i + 1) + '">' + (i + 1) + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b><span class="tm-bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, x.avg * 100)).toFixed(1) + '%"></i></span></button>').join('') + '</div>' + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
   }
 
+  function wreath(num) {
+    return '<div class="tm-wr" aria-hidden="true"><img src="wreath-medal.png?v=1" alt="" width="338" height="301" decoding="async"><span class="lbl">THÁNG</span><span class="num">' + num + '</span></div>';
+  }
+
   function pendHTML(k, first) {
     const t = '<h3><span>Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</span><em>Đang diễn ra</em></h3>';
     const ph = [1, 2, 3].map(i => '<div class="tm-row tm-ph"><span class="tm-rk r' + i + '" aria-label="Hạng ' + i + '">' + i + '</span><span class="n">Chờ chốt</span><b>—</b></div>').join('');
@@ -169,7 +177,7 @@
       return;
     }
     started = true;
-    body.innerHTML = '<div class="tm-sel" id="tmSel"></div><div class="tm-grid" id="tmGrid"></div>';
+    body.innerHTML = '<div class="tm-sel" id="tmSel"></div><div class="tm-stage"><div id="tmWrL"></div><div class="tm-grid" id="tmGrid"></div><div id="tmWrR"></div></div>';
     const grid = body.querySelector('#tmGrid'), selBox = body.querySelector('#tmSel');
     const pend = /^\d{4}-\d{2}$/.test(cur) && cur >= '2026-10' ? cur : '';
     grid.innerHTML = (pend ? pendHTML(pend, null) : '') + keys.map(k => '<div class="tm-card" data-k="' + k + '"><h3>THÁNG ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</h3><div class="tm-msg">Đang tải…</div></div>').join('');
@@ -178,10 +186,13 @@
     const applySel = () => {
       grid.querySelectorAll('.tm-card').forEach(c => { c.hidden = c.dataset.k !== sel; });
       const sl = selBox.querySelector('select'); if (sl) sl.value = sel;
+      body.querySelectorAll('.tm-wr .num').forEach(n => { n.textContent = +sel.slice(5); });
     };
     selBox.innerHTML = '<label class="tm-pick">Xem tháng khác<select aria-label="Chọn tháng">' + allKeys.map(k => '<option value="' + k + '">Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + (k === pend ? ' (hiện tại)' : '') + '</option>').join('') + '</select></label>';
     selBox.addEventListener('change', e => { if (e.target.tagName !== 'SELECT') return; sel = e.target.value; applySel(); });
     if (allKeys.length < 2) selBox.hidden = true;
+    body.querySelector('#tmWrL').outerHTML = wreath(+allKeys[0].slice(5));
+    body.querySelector('#tmWrR').outerHTML = wreath(+allKeys[0].slice(5));
     applySel();
     let i = 0;
     const worker = async () => {
