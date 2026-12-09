@@ -14,6 +14,7 @@
   const TITLE = 'Bảng xếp hạng thu đảng phí trong kỳ';
   const GROUPS = [
     { id: 'all', label: 'Tất cả', test: () => true },
+    { id: 'h', label: '100%', cls: 'gh', x: 1, test: r => r >= 100 - 1e-9 },
     { id: 'a', label: 'Từ 95%', cls: 'ga', test: r => r >= 95 },
     { id: 'b', label: '80 – dưới 95%', cls: 'gb', test: r => r >= 80 && r < 95 },
     { id: 'c', label: '50 – dưới 80%', cls: 'gc', test: r => r >= 50 && r < 80 },
@@ -27,7 +28,7 @@
   const num2 = n => { const r = Math.round(n * 100) / 100; return r.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   // Cắt (không làm tròn lên) để khớp thẻ Top 03 ở trang chính (pctF)
   const pct = n => { n = Number(n) || 0; const t = n >= 100 - 1e-9 ? 100 : Math.floor(n * 100 + 1e-9) / 100; return t.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; };
-  const groupOf = r => GROUPS.slice(1).find(g => g.test(r));
+  const groupOf = r => GROUPS.slice(1).find(g => !g.x && g.test(r));
   const cellText = c => String(c ? (c.v != null ? c.v : (c.f != null ? c.f : '')) : '').trim();
   const cellNum = c => { if (!c) return 0; if (typeof c.v === 'number') return c.v; const s = String(c.f != null ? c.f : (c.v != null ? c.v : '')).replace(/[^\d-]/g, ''); return s ? parseInt(s, 10) : 0; };
 
@@ -123,7 +124,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-rate{display:flex;align-items:center;gap:8px;min-width:150px}.dr-rate b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}',
     '.dr-bar{flex:1;height:7px;border-radius:99px;background:#eef1f6;overflow:hidden}.dr-bar i{display:block;height:100%;border-radius:99px}',
     '.dr-d{font-weight:700;font-variant-numeric:tabular-nums}.dr-d.up{color:#0d8a62}.dr-d.dn{color:#c5302a}.dr-d.eq{color:#8290a2}.dr-d small{display:block;font-weight:400;color:#8290a2;font-size:11px}',
-    '.dr-panel .ga{--gc:#0d8a62}.dr-panel .gb{--gc:#2f6df0}.dr-panel .gc{--gc:#d99412}.dr-panel .gd{--gc:#e07b2f}.dr-panel .ge{--gc:#e0623f}.dr-panel .gz{--gc:#9aa7b8}',
+    '.dr-panel .gh{--gc:#0a7a3d}.dr-panel .ga{--gc:#0d8a62}.dr-panel .gb{--gc:#2f6df0}.dr-panel .gc{--gc:#d99412}.dr-panel .gd{--gc:#e07b2f}.dr-panel .ge{--gc:#e0623f}.dr-panel .gz{--gc:#9aa7b8}',
     '.dr-bar i,.dr-chip i{background:var(--gc)}',
     '.dr-empty{padding:28px;text-align:center;color:#8290a2}',
     '.dr-foot{padding:9px 18px;border-top:1px solid #eef0f4;font-size:11px;color:#728198;background:#fbfbfd}',
