@@ -221,12 +221,4 @@
   var OPEN = { qtThieuOpen: openThieu, qtDongBoOpen: openDongBo, qtChotOpen: function () { openChot(); } };
   Object.keys(OPEN).forEach(function (id) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.hidden = true; b.style.display = 'none'; b.onclick = OPEN[id]; document.body.appendChild(b); });
 
-  /* Chỉ trên địa chỉ xem trước (preview-*) và khi có ?xemthu=1: nút mở nhanh để duyệt mà không cần đăng nhập */
-  if (/^preview-/.test(location.hostname) && /[?&]xemthu=1/.test(location.search)) {
-    var p = document.createElement('div');
-    p.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:99990;display:flex;gap:6px;padding:8px;border-radius:14px;background:#162f53;box-shadow:0 8px 24px rgba(0,0,0,.35);flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw';
-    p.innerHTML = [['qtThieuOpen', '📋 Thiếu thông tin'], ['qtDongBoOpen', '🔄 Tình trạng đồng bộ'], ['qtChotOpen', '🔒 Chốt số liệu']].map(function (x) { return '<button type="button" data-o="' + x[0] + '" style="border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;cursor:pointer;background:#fff;color:#162f53">' + x[1] + '</button>'; }).join('');
-    p.onclick = function (e) { var b = e.target.closest('[data-o]'); if (b) OPEN[b.dataset.o](); };
-    document.body.appendChild(p);
-  }
 })();
