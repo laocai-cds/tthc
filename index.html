@@ -6910,7 +6910,7 @@ html.is-admin #adminBtn{display:inline-flex!important}
 <div class="admpane" data-grp="nk"><div class="row"><select id="nkUser" title="Chọn tài khoản"><option value="">Tất cả tài khoản</option></select><input id="nkFilter" type="search" placeholder="Lọc theo Gmail hoặc thao tác…" autocomplete="off"><button type="button" class="btn" id="nkReload">Tải lại</button><button type="button" class="btn" id="nkExport" title="Tải nhật ký về máy dạng file .txt">⬇ Xuất .txt</button></div>
 <div id="nkInfo" class="hint">Nhật ký thao tác của tài khoản quản trị trên trang (đăng nhập, mở chức năng, gửi dữ liệu…). Chỉ Toàn quyền xem được.</div>
 <div id="nkWrap"><table><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody id="nkBody"><tr><td colspan="4">Chưa tải.</td></tr></tbody></table></div></div>
-<div class="admpane" data-grp="pq"><table><thead><tr><th>Gmail</th><th>Quyền</th><th></th></tr></thead><tbody id="admBody"><tr><td colspan="3">Đang tải…</td></tr></tbody></table>
+<div class="admpane" data-grp="pq"><details class="mlist" id="admList"><summary id="admListSum">📧 Danh sách Gmail quản trị</summary><div class="mlist-b"><input id="admFind" type="search" placeholder="Tìm Gmail…" autocomplete="off"><table><thead><tr><th>Gmail</th><th>Quyền</th><th></th></tr></thead><tbody id="admBody"><tr><td colspan="3">Đang tải…</td></tr></tbody></table></div></details>
 <div class="row"><input id="admEmail" type="email" placeholder="Thêm Gmail quản trị" autocomplete="off"><button type="button" class="btn" id="admAdd">Thêm</button><button type="button" class="btn" id="admReload">Tải lại</button></div>
 <div id="admNewPerm" class="pgrow"><span>Quyền khi thêm:</span><label class="pg"><input type="checkbox" data-nk="bc" checked>Báo cáo</label><label class="pg"><input type="checkbox" data-nk="dp" checked>Thu đảng phí</label><label class="pg"><input type="checkbox" data-nk="dl">Dữ liệu</label><label class="pg"><input type="checkbox" data-nk="nd" checked>Nội dung & đơn vị</label><label class="pg full"><input type="checkbox" data-nk="all">Toàn quyền</label></div>
 <div id="admMsg"></div></div></div></div><style id="sync03Css">#sync03{margin:14px 0 4px;padding:12px 14px;border:1px solid #d7dee8;border-radius:12px;background:#f6f9ff}#sync03 h4{margin:0 0 6px;font-size:15px}#sync03 p{margin:4px 0;font-size:12.5px;color:#4a5566}#sync03 .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#sync03 a.bm{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;background:#8f0b12;color:#fff;font-weight:700;font-size:14px;text-decoration:none;cursor:grab;box-shadow:0 2px 8px rgba(143,11,18,.35)}#sync03 a.bm:active{cursor:grabbing}#sync03 .st{font-size:12.5px;font-weight:600}#sync03 .st.ok{color:#0f8a3c}#sync03 .st.bad{color:#a50d26}</style>
@@ -7037,7 +7037,7 @@ window.AUTH=(function(){
       const rows=[...(d.boot||[]).map(e=>({e,boot:1})),...(d.admins||[]).map(e=>({e}))],pm=d.perms||{};
       const boxes=(e,p,dis)=>PG.map(x=>'<label class="pg"><input type="checkbox" data-pe="'+esc(e)+'" data-pk="'+x[0]+'"'+(p.indexOf('all')>=0||p.indexOf(x[0])>=0?' checked':'')+(dis?' disabled':'')+'>'+x[1]+'</label>').join('')+'<label class="pg full"><input type="checkbox" data-pe="'+esc(e)+'" data-pk="all"'+(p.indexOf('all')>=0?' checked':'')+(dis?' disabled':'')+'>Toàn quyền</label>';
       box.innerHTML=rows.map(r=>{const p=r.boot?['all']:(pm[r.e]||['all']);return '<tr><td><span class="mailbox">'+esc(r.e)+'</span></td><td>'+(r.boot?'Quản trị gốc (toàn quyền)':'<details class="pdd"><summary>'+(p.indexOf('all')>=0?'Toàn quyền':PG.filter(x=>p.indexOf(x[0])>=0).map(x=>x[1]).join(', ')||'Chưa có quyền')+'</summary><div class="pdd-m">'+boxes(r.e,p,false)+'</div></details>')+'</td><td>'+(r.boot?'':'<button class="btn" type="button" data-del="'+esc(r.e)+'">Xóa</button>')+'</td></tr>'}).join('');
-      window.__admPerms=pm;
+      window.__admPerms=pm;g('admListSum').textContent='📧 Danh sách Gmail quản trị ('+rows.length+' tài khoản)';if(window.__admFilter)window.__admFilter();
       if(d.perms===undefined){box.querySelectorAll('input[data-pe]').forEach(x=>x.disabled=true);g('admMsg').textContent='Máy chủ Apps Script chưa cập nhật phân quyền theo nhóm: các Gmail hiện vẫn có toàn quyền. Hãy triển khai phiên bản mới của dự án "03 thủ tục".'}
       return d}catch(_){msg('Không tải được danh sách (lỗi mạng).');return null}}
   async function admApply(action,email,pl){const m=g('admMsg');m.textContent='Đang cập nhật…';const want=pl?JSON.stringify(pl):'';
@@ -7082,6 +7082,7 @@ window.AUTH=(function(){
       if(c.dataset.pk==='all'&&!c.checked){admLoad();g('admMsg').textContent='Bỏ "Toàn quyền" thì tích lại các nhóm cần cấp.';return}
       if(!pl.length){g('admMsg').textContent='Mỗi tài khoản cần ít nhất một nhóm quyền (hoặc bấm Xóa).';admLoad();return}
       admApply('admin_add',em,pl)});
+    window.__admFilter=()=>{const q=(g('admFind').value||'').trim().toLowerCase();g('admBody').querySelectorAll('tr').forEach(r=>{const m=r.querySelector('.mailbox');r.style.display=(!q||!m||m.textContent.toLowerCase().indexOf(q)>=0)?'':'none'})};g('admFind').addEventListener('input',window.__admFilter);
     g('admBody').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x&&confirm('Xóa quyền quản trị của '+x.dataset.del+'?'))admApply('admin_remove',x.dataset.del)});
     /* chặn thao tác quản trị nếu chưa đăng nhập (kể cả khi bị bỏ ẩn bằng DevTools) */
     document.addEventListener('click',e=>{if(role==='admin')return;
@@ -8507,4 +8508,14 @@ html body #admBody .pdd-m .pg:hover{background:#eef3fb}
 html body #admBody .pdd-m .pg.full{border-top:1px solid #e3e9f2;margin-top:2px;border-radius:0 0 8px 8px}
 </style>
 <script>document.addEventListener('click',function(e){document.querySelectorAll('#admBody details.pdd[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+<style id="admMlist">
+html body #admList{margin:0 0 10px;border:1px solid #c9d4e6;border-radius:12px;background:#fff}
+html body #admList>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;font-weight:700;font-size:14px;color:#172c4a;border-radius:12px;user-select:none}
+html body #admList>summary::-webkit-details-marker{display:none}
+html body #admList>summary::after{content:"";width:8px;height:8px;border-right:2px solid #5d6d83;border-bottom:2px solid #5d6d83;transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+html body #admList[open]>summary{border-bottom:1px solid #e6e9ef;border-radius:12px 12px 0 0}
+html body #admList[open]>summary::after{transform:rotate(-135deg)}
+html body #admList .mlist-b{padding:10px 12px 12px}
+html body #admList #admFind{width:100%;box-sizing:border-box;margin:0 0 10px;padding:8px 12px;border:1px solid #c9d4e6;border-radius:10px;font:inherit;font-size:13px}
+</style>
 </body></html>
