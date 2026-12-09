@@ -153,7 +153,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '<header class="dr-head"><div><h2 id="drTitle">🏆 ' + TITLE + ' <span id="drPeriod"></span></h2><div class="dr-sub" id="drSub">Đang tải dữ liệu…</div></div><span class="sp"></span><button type="button" class="dr-x" id="drClose" aria-label="Đóng">✕</button></header>' +
     '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div></div>' +
     '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="c dr-hide-sm dr-sortable" id="drTimeHead" role="button" tabindex="0" aria-sort="none" title="Bấm để xếp theo thời gian đạt 100% (sớm nhất lên đầu)">Thời gian đạt 100% <i>⇅</i></th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
-    '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo số đảng viên đã nộp, rồi theo số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
+    '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo thời gian đạt 100% (sớm hơn đứng trước), rồi số đảng viên đã nộp, rồi số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
   document.body.appendChild(ov);
 
   const $ = id => document.getElementById(id);
@@ -282,7 +282,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   const preload = () => {
     const dm = root.DuesMonth, k = dm && dm.currentKey ? dm.currentKey() : '';
     if (!/^\d{4}-\d{2}$/.test(k)) { if (++preTries < 20) setTimeout(preload, 1500); return; }
-    doneTimes(k).then(m => { root.__t100 = { k, map: m, norm }; if (typeof root.renderOverview === 'function') root.renderOverview(); }).catch(() => {});
+    doneTimes(k).then(m => { root.__t100 = { k, map: m, norm }; root.dispatchEvent(new Event('t100-ready')); if (typeof root.renderOverview === 'function') root.renderOverview(); }).catch(() => {});
   };
   setTimeout(preload, 800); setInterval(preload, 120000); root.addEventListener('dues-month-change', () => { preTries = 0; preload(); });
 })(window);
