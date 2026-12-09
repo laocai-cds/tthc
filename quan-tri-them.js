@@ -145,7 +145,9 @@
     };
     note.textContent = 'Xanh: đồng bộ trong 6 giờ. Vàng: quá 6 giờ. Đỏ: quá 24 giờ, lỗi hoặc không đọc được.';
     draw();
-    src.forEach(function (s) { s.get().catch(function () { return null; }).then(function (r) { s.res = r; draw(); }); });
+    /* Apps Script thỉnh thoảng trả lỗi thoáng qua: đọc hỏng thì thử lại một lần trước khi báo đỏ */
+    var once = function (s) { return s.get().catch(function () { return null; }); };
+    src.forEach(function (s) { once(s).then(function (r) { return r || once(s); }).then(function (r) { s.res = r; draw(); }); });
   }
 
   /* ---------- 3. Chốt số liệu cuối tháng ---------- */
