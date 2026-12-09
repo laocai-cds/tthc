@@ -171,6 +171,8 @@
     var go = function () {
       var wb = XLSX.utils.book_new(), stamp = s.frozen ? 'Chốt lúc ' + dt(s.at) : 'Xuất lúc ' + dt(s.at);
       var sheet = function (name, head, rows, pctCols) {
+        /* cắt 2 số thập phân như trên web, không làm tròn lên */
+        rows = rows.map(function (r) { return r.map(function (v, i) { return pctCols.indexOf(i) >= 0 && typeof v === 'number' ? Math.floor(v * 10000 + 1e-6) / 10000 : v; }); });
         var ws = XLSX.utils.aoa_to_sheet([[name + ' – ' + mName(s.key)], [stamp], head].concat(rows));
         rows.forEach(function (r, i) { pctCols.forEach(function (c) { var x = ws[XLSX.utils.encode_cell({ r: i + 3, c: c })]; if (x && typeof x.v === 'number') x.z = '0.00%'; }); });
         ws['!cols'] = head.map(function (h, i) { return { wch: i === 1 ? 46 : i === 0 ? 7 : 18 }; });
