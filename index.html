@@ -7036,7 +7036,7 @@ window.AUTH=(function(){
       if(!d||!d.ok){msg('Chưa đọc được danh sách.');return null}
       const rows=[...(d.boot||[]).map(e=>({e,boot:1})),...(d.admins||[]).map(e=>({e}))],pm=d.perms||{};
       const boxes=(e,p,dis)=>PG.map(x=>'<label class="pg"><input type="checkbox" data-pe="'+esc(e)+'" data-pk="'+x[0]+'"'+(p.indexOf('all')>=0||p.indexOf(x[0])>=0?' checked':'')+(dis?' disabled':'')+'>'+x[1]+'</label>').join('')+'<label class="pg full"><input type="checkbox" data-pe="'+esc(e)+'" data-pk="all"'+(p.indexOf('all')>=0?' checked':'')+(dis?' disabled':'')+'>Toàn quyền</label>';
-      box.innerHTML=rows.map(r=>{const p=r.boot?['all']:(pm[r.e]||['all']);return '<tr><td>'+esc(r.e)+'</td><td>'+(r.boot?'Quản trị gốc (toàn quyền)':boxes(r.e,p,false))+'</td><td>'+(r.boot?'':'<button class="btn" type="button" data-del="'+esc(r.e)+'">Xóa</button>')+'</td></tr>'}).join('');
+      box.innerHTML=rows.map(r=>{const p=r.boot?['all']:(pm[r.e]||['all']);return '<tr><td><span class="mailbox">'+esc(r.e)+'</span></td><td>'+(r.boot?'Quản trị gốc (toàn quyền)':'<details class="pdd"><summary>'+(p.indexOf('all')>=0?'Toàn quyền':PG.filter(x=>p.indexOf(x[0])>=0).map(x=>x[1]).join(', ')||'Chưa có quyền')+'</summary><div class="pdd-m">'+boxes(r.e,p,false)+'</div></details>')+'</td><td>'+(r.boot?'':'<button class="btn" type="button" data-del="'+esc(r.e)+'">Xóa</button>')+'</td></tr>'}).join('');
       window.__admPerms=pm;
       if(d.perms===undefined){box.querySelectorAll('input[data-pe]').forEach(x=>x.disabled=true);g('admMsg').textContent='Máy chủ Apps Script chưa cập nhật phân quyền theo nhóm: các Gmail hiện vẫn có toàn quyền. Hãy triển khai phiên bản mới của dự án "03 thủ tục".'}
       return d}catch(_){msg('Không tải được danh sách (lỗi mạng).');return null}}
@@ -8493,4 +8493,18 @@ html body #admTools .admgrp[data-pg="bc"] .admtx small{color:#dbe8ff}
  html body #admTools .admgrp[data-pg="nd"] .admgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(min-width:900px) and (max-height:700px){html body #admTools .admgrp button{min-height:46px;padding:5px 9px!important}html body #admTools .admico{width:32px;height:32px;border-radius:10px}html body #admTools .admico svg{width:18px;height:18px}}
 </style>
+<style id="admPdd">
+html body #admBody .mailbox{display:inline-block;padding:7px 12px;border:1px solid #c9d4e6;border-radius:10px;background:#f7f9fd;font-weight:600;font-size:13px;color:#172c4a;word-break:break-all}
+html body #admBody .pdd{position:relative;display:inline-block;min-width:260px;max-width:100%}
+html body #admBody .pdd summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border:1px solid #c9d4e6;border-radius:10px;background:#fff;font-weight:600;font-size:13px;color:#172c4a}
+html body #admBody .pdd summary::-webkit-details-marker{display:none}
+html body #admBody .pdd summary::after{content:"▾";color:#5d6b82}
+html body #admBody .pdd[open] summary{border-color:#2563c9;box-shadow:0 0 0 3px rgba(37,99,201,.15)}
+html body #admBody .pdd-m{position:absolute;z-index:30;left:0;top:calc(100% + 4px);min-width:100%;display:flex;flex-direction:column;gap:2px;padding:6px;background:#fff;border:1px solid #c9d4e6;border-radius:12px;box-shadow:0 12px 28px rgba(23,44,74,.22)}
+html body #admBody tr:nth-last-child(-n+2):not(:nth-child(-n+3)) .pdd-m{top:auto;bottom:calc(100% + 4px)}
+html body #admBody .pdd-m .pg{display:flex!important;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;white-space:nowrap;cursor:pointer}
+html body #admBody .pdd-m .pg:hover{background:#eef3fb}
+html body #admBody .pdd-m .pg.full{border-top:1px solid #e3e9f2;margin-top:2px;border-radius:0 0 8px 8px}
+</style>
+<script>document.addEventListener('click',function(e){document.querySelectorAll('#admBody details.pdd[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
 </body></html>
