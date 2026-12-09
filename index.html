@@ -8422,4 +8422,26 @@ html body .hero-period .hp-t i::before{content:"";width:6px;height:6px;border-ra
 html body .hero-period .hp-t u{text-decoration:none;color:#7a1a1a;font-size:12.5px;letter-spacing:.7px}
 @media(max-width:600px){html body .hero-period .hp-cal{width:44px}html body .hero-period .hp-cal em{font-size:21px}html body .hero-period .hp-t{font-size:9.5px}html body .hero-period .hp-t u{font-size:11px}}</style>
 <script>(function(){function t(){var e=document.getElementById("heroPeriod");if(!e)return;var d=new Date();var mo=d.getMonth()+1,yr=d.getFullYear(),txt="Kỳ triển khai - tháng "+mo+"/"+yr;e.setAttribute("aria-label",txt);e.innerHTML='<span class="hp-cal" aria-hidden="true"><b>THÁNG</b><em>'+mo+'</em><small>'+yr+'</small></span><span class="hp-t" aria-hidden="true"><i>Kỳ triển khai</i><u>Tháng '+mo+'/'+yr+'</u></span>'}t();setInterval(t,60000)})();</script>
+<style id="admWide">
+/* Quản trị hệ thống: cửa sổ rộng, thấy hết chức năng trong một màn hình */
+html body #admOv{padding:10px!important}
+html body #admBox{max-width:1280px!important;max-height:96vh!important;max-height:96dvh!important;padding:14px 18px!important}
+html body #admClose{float:right}
+html body #admBox .hint{margin:0 0 6px!important}
+html body #admBox .admtabs{margin:4px 0 10px!important}
+html body #admBox .admtabs button{padding:7px 10px!important}
+html body #admTools{margin:0 0 4px!important}
+html body #admTools .admgrp{margin:0 0 10px!important;padding:8px 12px 10px!important}
+html body #admTools .admgrp h4{margin:0 0 6px!important}
+html body #admTools .admgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}
+html body #admTools .admgrp button{padding:8px 12px!important}
+@media(min-width:900px){
+ html body #admTools{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:10px}
+ html body #admTools .admgrp[data-pg="bc"]{order:1}
+ html body #admTools .admgrp[data-pg="nd"]{order:2}
+ html body #admTools .admgrp[data-pg="dp"]{order:3;grid-column:1/-1}
+ html body #admTools .admgrp[data-pg="dl"]{order:4;grid-column:1/-1}
+ html body #admBox .sheet-bar-links{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+}
+</style>
 </body></html>
