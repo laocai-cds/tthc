@@ -7468,6 +7468,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var d=wb.getWorksheet('dl'),N=data.length,F='Times New Roman';
     if(!d){d=wb.addWorksheet('dl',{state:'hidden'});data.forEach(function(r){d.addRow(r)})}
     var tops=[];data.forEach(function(r){if(r[1]===1)tops.push(r[0])});
+    (wb.__allTops||[]).forEach(function(t){if(t&&tops.indexOf(t)<0)tops.push(t)}); /* ô chọn liệt kê đủ mọi đảng bộ cấp 1, kể cả nơi không có đơn vị 0% */
     var CT=18; /* cột R: danh sách đảng bộ cho ô chọn */tops.sort(function(a,b){return a.localeCompare(b,'vi')});
     tops.forEach(function(t,i){d.getCell(i+1,CT).value=t});
     [6,15,42,32,15,15,38].forEach(function(w,i){ws.getColumn(i+1).width=w});
@@ -7550,6 +7551,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var sub='Cập nhật '+(stamp||'')+(q?' · lọc: '+g('pbQ').value.trim():'')+' · Chọn hoặc gõ tên ở ô vàng, bấm ✖ để xem toàn bộ · Tài khoản, xác nhận theo lần đồng bộ này';
     var wb=new ExcelJS.Workbook();
     var tit=(li<0?'ĐƠN VỊ':'CHI BỘ, ĐƠN VỊ CON')+' CÓ TỈ LỆ PHÂN BỔ 0%'+(ky?' – KỲ '+ky:'');
+    wb.__allTops=tops().map(function(t){return t.n});
     zeroSheet(wb,data,tit,sub);zeroSheet(wb,data,tit,sub,true);
     var head=['STT','Mã đơn vị','Tên đơn vị','Trực thuộc','Đảng bộ cấp 1'].concat(money.map(function(j){return dc[j]}),['Tỉ lệ phân bổ','Nguyên nhân']),nc=head.length;
     /* causeFirst: đưa cột Nguyên nhân lên ngay sau Tên đơn vị */
