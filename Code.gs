@@ -433,6 +433,13 @@ function readUnit_(p) {
   return { ok: true, month: key, row: sh.getRange(row, 1, 1, 14).getValues()[0] };
 }
 
+/** Số đảng viên phải nộp dùng để xét "đạt 100%". Khớp với xqAdj ở dues-ranking.js: Xuân Quang không tính Chi bộ thôn Cóc Mằn (1 đảng viên),
+ *  nếu không số phải nộp thô lớn hơn đã nộp 1 người nên đơn vị không bao giờ được ghi giờ đạt 100%. */
+function doneNeed_(name, den, dn) {
+  const n = String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+  return (n === 'dang bo xa xuan quang' && den > dn) ? den - 1 : den;
+}
+
 /* ---------- Ghi nhận đơn vị hoàn thành đảng phí (100% đảng viên phải nộp đã nộp) ---------- */
 const FIRST_DONE_SHEET = 'HOAN THANH SOM';
 
@@ -452,9 +459,9 @@ function recordFirstDone_(ss, key, data, when) {
   const seen = {};
   const add = [];
   data.forEach(r => {
-    const den = (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0);
     const dn = Number(r[9]) || 0;
     const name = String(r[1]).trim();
+    const den = doneNeed_(name, (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0), dn);
     if (den > 0 && dn >= den && !seen[key + '|' + name]) add.push([key, name, when, den, dn]);
   });
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, 1, 5).setValues([add[0]]);   // chỉ đơn vị đầu danh sách khi nhiều đơn vị cùng đạt trong một lần
@@ -486,8 +493,8 @@ function recordAllDone_(ss, key, data, when) {
     });
   }
   data.forEach(r => {
-    const den = (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0);
     const dn = Number(r[9]) || 0, name = String(r[1]).trim();
+    const den = doneNeed_(name, (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0), dn);
     if (!name || !(den > 0 && dn >= den) || have[key + '|' + name]) return;
     have[key + '|' + name] = true;
     add.push([key, name, fresh ? '' : when, den, dn]);
