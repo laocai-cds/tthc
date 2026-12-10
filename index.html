@@ -7565,6 +7565,12 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     /* tab riêng: các đơn vị 0% chưa rõ nguyên nhân; xếp loại "cần phân bổ bằng 0" trước, trong mỗi loại giữ thứ tự mã */
     var KHONG=['Chưa rõ: số cần phân bổ bằng 0','Chưa rõ: có số cần phân bổ nhưng chưa phân bổ'];
     ds('Chưa rõ nguyên nhân',KHONG.reduce(function(m,n){return m.concat(info.filter(function(u){return u.note===n}))},[]),true);
+    /* tab riêng: đơn vị đã nhận một phần (tỉ lệ phân bổ trên 0% và dưới 100%), kèm số tiền còn thiếu */
+    var part=ni<0?[]:rows.filter(function(r){var x=rateOf(r);return(li<0||(+r[li+1]||1)>1)&&(!ky||String(r[0])===ky)&&(!q||fold(r.slice(1).join(' ')).indexOf(q)>=0)&&inTop(r)&&x>0&&x<100-1e-9}).sort(function(a,b){return cmpCode(codeOf(a),codeOf(b))});
+    if(part.length){var ph=['STT','Mã đơn vị','Tên đơn vị','Trực thuộc','Đảng bộ cấp 1'].concat(money.map(function(j){return dc[j]}),['Tỉ lệ phân bổ','Ghi chú']),pn=ph.length;
+      plainSheet(wb,'Chưa nhận đủ',ph,part.map(function(r,i){var chua=i5>=0?toNum(r[i5+1]):0;
+        return[i+1,codeOf(r),r[ni+1],pi>=0?r[pi+1]:'',top(r)||'Chưa xác định'].concat(money.map(function(j){return isNum(r[j+1])?toNum(r[j+1]):0}),[rateOf(r)/100,chua>0?'Đã phân bổ một phần, còn '+chua.toLocaleString('vi-VN')+' đ chưa phân bổ':'Đã phân bổ một phần'])}),
+        ph.map(function(_,k){return k===0?6:k===1?16:k<5?34:k===pn-1?44:17}),function(c){return c===pn-2?'0.00%':c>=5&&c<pn-2?'#,##0':null})}
     var sm=Object.keys(grp).sort(function(a,b){return grp[b].length-grp[a].length||a.localeCompare(b,'vi')}).map(function(t,i){return[i+1,t,grp[t].length,grp[t].filter(function(u){return u.paid}).length].concat(tally(grp[t]))});
     plainSheet(wb,'Tổng hợp theo đảng bộ',['STT','Đảng bộ cấp 1','Số đơn vị 0%','Trong đó: đã thu, chưa phân bổ'].concat(WHY),sm,[6,50,14,20,16,16,16,18,16],function(){return null});
     var buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
