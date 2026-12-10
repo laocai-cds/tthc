@@ -7218,7 +7218,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <button type="button" id="pbOpen" hidden>Theo dõi phân bổ đảng phí</button>
 <div id="pbOv" role="dialog" aria-modal="true" aria-labelledby="pbTtl"><div id="pbBox">
 <div class="pb-head"><div><h3 id="pbTtl">📊 Theo dõi phân bổ đảng phí</h3><p class="pb-sub" id="pbSub">Nguồn: gqtthc.dcs.vn · Quản lý theo dõi phân bổ Đảng phí tổ chức Đảng · không gồm đơn vị hết hiệu lực.</p></div>
-<div class="pb-act"><button type="button" class="btn" id="pbXls" hidden style="display:none!important" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbGx" title="Xuất Excel: đơn vị và tỉ lệ, chia theo nhóm %">⬇ Excel theo nhóm %</button><button type="button" class="btn" id="pbG0" title="Xuất Excel danh sách chi bộ, đơn vị con có tỉ lệ phân bổ 0% (theo kỳ và ô tìm kiếm đang chọn)">⬇ Excel nhóm 0%</button><button type="button" class="btn" id="pbGt" hidden title="Xuất Excel: đơn vị chưa có tài khoản ngân hàng, chưa xác nhận tỉ lệ phân bổ (theo kỳ và ô tìm kiếm)">⬇ Excel TK &amp; xác nhận</button><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
+<div class="pb-act"><button type="button" class="btn" id="pbXls" hidden style="display:none!important" title="Nhập file Excel xuất từ gqtthc: Theo dõi phân bổ Đảng phí tổ chức Đảng">⬆ Nhập Excel</button><input type="file" id="pbFile" accept=".xlsx,.xls" hidden><button type="button" class="btn" id="pbGx" title="Xuất Excel: đơn vị và tỉ lệ, chia theo nhóm %">⬇ Excel theo nhóm %</button><button type="button" class="btn" id="pbG0" title="Xuất Excel danh sách chi bộ, đơn vị con có tỉ lệ phân bổ 0% (theo kỳ và ô tìm kiếm đang chọn)">⬇ Excel nhóm 0%</button><button type="button" class="btn" id="pbTreo" title="Xuất Excel: phân bổ treo (tài khoản phân bổ không hợp lệ) của kỳ đang chọn, kèm đơn vị con">⬇ Excel phân bổ treo</button><button type="button" class="btn" id="pbGt" hidden title="Xuất Excel: đơn vị chưa có tài khoản ngân hàng, chưa xác nhận tỉ lệ phân bổ (theo kỳ và ô tìm kiếm)">⬇ Excel TK &amp; xác nhận</button><button type="button" class="btn" id="pbCsv">⬇ CSV</button><button type="button" class="btn" id="pbReload">↻ Tải lại</button><button type="button" class="btn" id="pbClose">Đóng</button></div></div>
 <div class="pb-bar"><input type="search" id="pbQ" placeholder="Tìm theo tên hoặc mã đơn vị…" autocomplete="off"><input type="search" id="pbTop" style="display:none!important" list="pbTopList" placeholder="🏛 Đảng bộ cấp 1: gõ tên để tìm…" aria-label="Tìm đảng bộ cấp 1" autocomplete="off"><datalist id="pbTopList"></datalist><select id="pbKy" aria-label="Kỳ đảng phí"></select><select id="pbLv" aria-label="Cấp đơn vị" hidden><option value="1">Đơn vị cấp 1</option><option value="2">Chỉ đơn vị con</option><option value="all">Tất cả (theo cây)</option></select></div>
 <div class="pb-grp" id="pbGrp" hidden></div>
 <div class="pb-tbl"><table><thead><tr id="pbHead"></tr></thead><tbody id="pbBody"></tbody><tfoot><tr id="pbFoot"></tr></tfoot></table><div class="pb-msg" id="pbMsg" hidden></div></div>
@@ -7575,6 +7575,31 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     plainSheet(wb,'Tổng hợp theo đảng bộ',['STT','Đảng bộ cấp 1','Số đơn vị 0%','Trong đó: đã thu, chưa phân bổ'].concat(WHY),sm,[6,50,14,20,16,16,16,18,16],function(){return null});
     var buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download='phan-bo-0-phan-tram-'+(ky||'').replace('/','-')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  /* Phân bổ treo: dữ liệu do app ĐP gửi (Apps Script ?action=treo) → Excel: tổng hợp theo đảng bộ cấp 1, chi tiết đơn vị/chi bộ, các lô treo */
+  async function xlsTreo(){
+    var bt=g('pbTreo');bt.disabled=true;
+    try{
+      await needExcelJS();
+      var tk=await AUTH.fresh();if(!tk){setMsg('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.',true);return}
+      var d=await jp(getApi()+'?action=treo&idToken='+encodeURIComponent(tk));
+      if(!d||!d.ok){setMsg(d&&d.error==='forbidden'?'Tài khoản chưa đủ quyền xem.':(d&&d.error==='Sai action'?'Apps Script chưa cập nhật bản có “treo”. Cần triển khai phiên bản mới.':'Máy chủ báo lỗi: '+((d&&d.error)||'không rõ')),true);return}
+      var K=ky||'',U=((d.units&&d.units.rows)||[]).filter(function(r){return!K||String(r[0])===K}),L=((d.lots&&d.lots.rows)||[]).filter(function(r){return!K||String(r[0])===K});
+      if(!U.length&&!L.length){setMsg('Chưa có dữ liệu phân bổ treo kỳ '+K+'. Hãy bấm “Theo dõi phân bổ” trên app ĐP (bản mới) để đồng bộ.',true);return}
+      var q=fold(g('pbQ').value.trim());
+      if(q)U=U.filter(function(r){return fold(r.slice(1).join(' ')).indexOf(q)>=0});
+      var n=function(x){return Number(String(x).replace(/[^\d]/g,''))||0};
+      var agg={};U.forEach(function(r){var t=r[4]||'Chưa xác định',a=agg[t]||(agg[t]=[0,0,0]);a[0]++;a[1]+=n(r[5]);if(!r[2])a[2]++});
+      var wb=new ExcelJS.Workbook(),tot=L.reduce(function(s,r){return s+n(r[3])},0);
+      var sm=Object.keys(agg).sort(function(a,b){return agg[b][1]-agg[a][1]||a.localeCompare(b,'vi')}).map(function(t,i){return[i+1,t,agg[t][0],agg[t][1],agg[t][2]]});
+      plainSheet(wb,'Tổng hợp theo đảng bộ',['STT','Đảng bộ cấp 1','Số đơn vị (mã) bị treo','Số mã hồ sơ bị treo','Số mã chưa rõ tên'],sm,[6,52,16,16,16],function(){return null});
+      plainSheet(wb,'Chi tiết đơn vị',['STT','Mã đơn vị','Tên đơn vị','Đơn vị cấp trên','Đảng bộ cấp 1','Số mã hồ sơ bị treo'],U.slice().sort(function(a,b){return String(a[4]).localeCompare(String(b[4]),'vi')||cmpCode(a[1],b[1])}).map(function(r,i){return[i+1,r[1],r[2],r[3],r[4],n(r[5])]}),[6,22,60,55,40,14],function(){return null});
+      plainSheet(wb,'Các lô phân bổ treo',['STT','Thời điểm','Số giao dịch','Số tiền (đồng)','Lý do','Trạng thái'],L.map(function(r,i){return[i+1,r[1],n(r[2]),n(r[3]),r[4],r[5]]}),[6,22,14,18,34,18],function(c){return c===3?'#,##0':null});
+      var buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      a.download='phan-bo-treo-'+K.replace('/','-')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+      setMsg('Phân bổ treo kỳ '+K+': '+L.length+' lô, '+U.length+' đơn vị, '+tot.toLocaleString('vi-VN')+' đ'+(d.updatedAtText?' · cập nhật '+d.updatedAtText:''));
+    }catch(e){setMsg('Không xuất được: '+String(e&&e.message||e),true)}finally{bt.disabled=false}
+  }
+  g('pbTreo').onclick=xlsTreo;
   g('pbG0').onclick=xlsZero;
   /* thư viện ExcelJS (tải khi cần) để in đậm cấp cha, kẻ bảng, vừa một khổ ngang */
   var exP=null;
