@@ -9,6 +9,8 @@
   var API = 'https://script.google.com/macros/s/AKfycbzM63_09XGNRPq8S6lcItzJRnb8BjwL4f-EBN-FZA_wbIbEUBQ7MBApN7GHwAdYH82kbw/exec';
   var CK = 'hl.cache', DK = 'hl.dev';
   var LABELS = ['', 'Rất không hài lòng', 'Chưa hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
+  var legendHtml = function (cls) { var h = '<div class="' + cls + '">'; for (var i = 1; i <= 5; i++) h += '<span><b>' + new Array(i + 1).join('★') + '</b>' + LABELS[i] + '</span>'; return h + '</div>'; };
+  var lblOf = function (v) { return LABELS[Math.min(5, Math.max(1, Math.round(v)))] || ''; };
   var S = { month: '', by: {}, total: { n: 0, avg: 0 }, totalAll: { n: 0, avg: 0 }, loaded: false };
 
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -106,6 +108,7 @@
     '#hlAll .ha-tool{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #f0e2bd}#hlAll .ha-tool input[type=search]{flex:1 1 200px;min-width:0;padding:8px 10px;border:1px solid #e3d3a3;border-radius:9px;font:inherit;font-size:13px;background:#fff}#hlAll .ha-tool label{font-size:12.5px;color:#6b5320;display:flex;align-items:center;gap:5px}' +
     '#hlAll .ha-wrap{overflow:auto;flex:1;min-height:0}#hlAll table{width:100%;border-collapse:collapse;font-size:13px}#hlAll th{position:sticky;top:0;background:#f6e9c6;color:#6b4a00;text-align:left;padding:8px 10px;font-size:12px;z-index:1}#hlAll td{padding:7px 10px;border-top:1px solid #f0e2bd;color:#182b44}#hlAll td.c,#hlAll th:nth-child(1),#hlAll th:nth-child(3),#hlAll th:nth-child(4){text-align:center}#hlAll tr.no td{color:#8a93a3}#hlAll tr.no em{font-size:12px}#hlAll .st{color:#e0a100;letter-spacing:1px}' +
     '#hlAll .ha-foot{padding:8px 16px;font-size:11.5px;color:#7a6a3c;border-top:1px solid #f0e2bd;background:#fffaf0}' +
+    '.hl-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:11.5px;color:#5b6b82}.hl-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.hl-leg b{color:#e0a100;font-size:12px;letter-spacing:0}#hlAll .ha-leg{margin:0;padding:8px 16px;background:#fff7e0;border-bottom:1px solid #f0e2bd;color:#6b5320}#hlAll .lb{display:block;font-size:11px;color:#6b5320;font-weight:600}' +
     '@media print{#hlFab,#hlOv,#hlAll{display:none!important}}';
   document.head.appendChild(css);
 
@@ -117,7 +120,7 @@
     '<h3 id="hlTtl">⭐ Mức độ hài lòng của đảng viên</h3>' +
     '<p class="hl-lead">Đồng chí vui lòng chọn đơn vị và cho biết mức độ hài lòng khi thực hiện thủ tục (chuyển sinh hoạt, nhận xét, thu nộp đảng phí…).</p>' +
     '<div class="hl-g"><div class="hl-col"><label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
-    '<div class="hl-f" style="margin-bottom:0">Mức độ hài lòng <i>*</i></div><div id="hlStars" role="radiogroup" aria-label="Chấm từ 1 đến 5 sao"></div><div id="hlLbl"></div>' +
+    '<div class="hl-f" style="margin-bottom:0">Mức độ hài lòng <i>*</i></div><div id="hlStars" role="radiogroup" aria-label="Chấm từ 1 đến 5 sao"></div><div id="hlLbl"></div>' + legendHtml('hl-leg') +
     '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="4" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label></div><div class="hl-col">' +
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
     '<div class="hl-2"><label class="hl-f">Số điện thoại <i>*</i><input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
@@ -216,7 +219,7 @@
   var allOv = document.createElement('div'); allOv.id = 'hlAll';
   allOv.innerHTML = '<div class="ha-box" role="dialog" aria-modal="true" aria-label="Mức độ hài lòng của các đơn vị"><div class="ha-head"><span>⭐ Mức độ hài lòng của đảng viên theo đơn vị<small id="haSub"></small></span><button type="button" class="ha-x" id="haX" aria-label="Đóng">×</button></div>' +
     '<div class="ha-tool"><input id="haQ" type="search" placeholder="Tìm đơn vị…" autocomplete="off"><label><input type="checkbox" id="haOnly"> Chỉ đơn vị đã có đánh giá</label><button type="button" class="hl-btn" data-hl-open style="padding:6px 12px;font-size:12px">Đánh giá ngay</button></div>' +
-    '<div class="ha-wrap"><table><thead><tr><th>Hạng</th><th>Đơn vị</th><th>Điểm TB</th><th>Số phiếu</th></tr></thead><tbody id="haBody"></tbody></table></div><div class="ha-foot" id="haFoot"></div></div>';
+    '' + legendHtml('hl-leg ha-leg') + '<div class="ha-wrap"><table><thead><tr><th>Hạng</th><th>Đơn vị</th><th>Điểm TB</th><th>Số phiếu</th></tr></thead><tbody id="haBody"></tbody></table></div><div class="ha-foot" id="haFoot"></div></div>';
   function allRows() {
     var useMonth = S.total.n > 0, by = {};
     Object.keys(S.by).forEach(function (k) { var o = S.by[k]; by[k] = useMonth ? { avg: o.avg, n: o.n } : { avg: o.allAvg || 0, n: o.allN || 0 }; });
@@ -231,7 +234,7 @@
     $('haSub').textContent = (d.useMonth ? 'Tháng ' + mm : 'Lũy kế') + ' · ' + rated + '/' + d.list.length + ' đơn vị đã có đánh giá';
     var rows = d.list.filter(function (o) { return (!q || fold(o.unit).indexOf(q) >= 0) && (!only || o.n > 0); });
     $('haBody').innerHTML = rows.length ? rows.map(function (o) {
-      return '<tr class="' + (o.n ? '' : 'no') + '"><td class="c">' + (o.rank || '—') + '</td><td>' + esc(o.unit) + '</td><td class="c">' + (o.n ? '<b>' + f2(o.avg) + '</b> <span class="st">' + stars(o.avg) + '</span>' : '<em>Chưa có đánh giá</em>') + '</td><td class="c">' + (o.n || '—') + '</td></tr>';
+      return '<tr class="' + (o.n ? '' : 'no') + '"><td class="c">' + (o.rank || '—') + '</td><td>' + esc(o.unit) + '</td><td class="c">' + (o.n ? '<b>' + f2(o.avg) + '</b> <span class="st">' + stars(o.avg) + '</span><small class="lb">' + lblOf(o.avg) + '</small>' : '<em>Chưa có đánh giá</em>') + '</td><td class="c">' + (o.n || '—') + '</td></tr>';
     }).join('') : '<tr><td colspan="4" class="c" style="padding:18px">Không tìm thấy đơn vị phù hợp.</td></tr>';
     $('haFoot').textContent = 'Hiển thị ' + rows.length + ' đơn vị · thang điểm 1–5 · chỉ công bố điểm trung bình và số phiếu, không công bố thông tin người chấm.';
   }
