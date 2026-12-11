@@ -122,7 +122,7 @@
     ov.innerHTML = '<section class="pu-dlg"><button type="button" class="pu-x" aria-label="Đóng" data-at-close>×</button>' +
       '<header class="pu-head"><div class="pu-ttl"><small>Cần đôn đốc</small><h2 id="atTitle">Cảnh báo hồ sơ tồn - Trực tuyến</h2></div><div class="pu-avg"><b id="atNum">0</b><span>đơn vị</span></div></header>' +
       '<div class="at-cfg"><span class="at-find"><input id="atFind" type="text" placeholder="🔍 Tìm đơn vị…" aria-label="Tìm đơn vị" autocomplete="off"><button type="button" id="atFindX" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm" hidden>×</button></span><label>Từ chối từ <input id="atRate" type="number" min="1" max="100"> %</label><label>tối thiểu <input id="atMin" type="number" min="1"> hồ sơ</label>' +
-      '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" id="atReload" title="Tải lại số 03 thủ tục và số hồ sơ tồn mới nhất">⟳ Làm mới</button><button type="button" class="at-zalo" id="atZalo">Chép Zalo</button><span class="at-sync" id="atSync">Đang đọc giờ đồng bộ…</span></div>' +
+      '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" id="atReload" title="Tải lại số 03 thủ tục và số hồ sơ tồn mới nhất">⟳ Làm mới</button><button type="button" class="at-zalo" id="atZalo">Chép Zalo</button><button type="button" class="at-zalo" id="atImg" style="background:#7b2cbf" title="Xuất toàn bộ danh sách thành một file ảnh PNG">🖼 Xuất ảnh</button><span class="at-sync" id="atSync">Đang đọc giờ đồng bộ…</span></div>' +
       '<div class="at-list" id="atList"></div><div class="at-note" id="atNote"></div></section>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-at-close]')) close(); });
@@ -151,6 +151,7 @@
       if (changed) loadAged().then(function () { render(); refreshChip(); }); else { render(); refreshChip(); }
     }
     ov.querySelector('#atZalo').onclick = copyZalo;
+    ov.querySelector('#atImg').onclick = exportImg;
     ov.querySelector('#atReload').onclick = reloadAll;
   }
   /* Làm mới: tải lại số 03 (tháng hiện tại) + số hồ sơ tồn theo ngày nộp rồi vẽ lại */
@@ -174,13 +175,8 @@
       setTimeout(function () { b.textContent = old; b.disabled = false; reloading = false; }, 1800);
     });
   }
-  function render() {
-    var rows = compute(); renderSync();
-    ov.querySelector('#atRate').value = cfg.rate; ov.querySelector('#atMin').value = cfg.min; ov.querySelector('#atDays').value = cfg.days;
-    /* ô tìm: không phân biệt dấu, chỉ lọc danh sách đang hiện (Chép Zalo vẫn lấy đủ) */
-    var q = norm(query), shown = q ? rows.filter(function (x) { return norm(x.unit).indexOf(q) >= 0; }) : rows;
-    ov.querySelector('#atNum').textContent = q ? fmt(shown.length) + '/' + fmt(rows.length) : fmt(rows.length);
-    ov.querySelector('#atList').innerHTML = shown.length ? shown.map(function (x) {
+  function rowsHtml(list) {
+    return list.map(function (x) {
       var tags = '';
       x.late.forEach(function (r) { tags += '<span class="at-tag t-late">Quá hạn ' + fmt(r.n) + ' · ' + esc(r.p) + '</span>'; });
       x.old.forEach(function (r) { tags += '<span class="at-tag t-old">Tồn quá ' + cfg.days + ' ngày: ' + fmt(r.n) + ' · ' + esc(r.p) + '</span>'; });
@@ -189,9 +185,51 @@
       x.pend.forEach(function (r) { tags += '<span class="at-tag t-pend">Chưa xong ' + fmt(r.n) + ' · ' + esc(r.p) + '</span>'; });
       x.fin.forEach(function (r) { tags += '<span class="at-tag t-fin">' + (r.need > 0 ? 'Đã xử lý xong ' + fmt(r.done) + '/' + fmt(r.need) : 'Không còn hồ sơ phải xử lý') + ' · ' + esc(r.p) + '</span>'; });
       return '<div class="at-row"><b>' + esc(x.unit) + '</b>' + tags + '</div>';
-    }).join('') : q ? '<div class="at-row"><b>Không tìm thấy “' + esc(query.trim()) + '” trong danh sách cảnh báo.</b></div>' : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
+    }).join('');
+  }
+  function render() {
+    var rows = compute(); renderSync();
+    ov.querySelector('#atRate').value = cfg.rate; ov.querySelector('#atMin').value = cfg.min; ov.querySelector('#atDays').value = cfg.days;
+    /* ô tìm: không phân biệt dấu, chỉ lọc danh sách đang hiện (Chép Zalo vẫn lấy đủ) */
+    var q = norm(query), shown = q ? rows.filter(function (x) { return norm(x.unit).indexOf(q) >= 0; }) : rows;
+    ov.querySelector('#atNum').textContent = q ? fmt(shown.length) + '/' + fmt(rows.length) : fmt(rows.length);
+    ov.querySelector('#atList').innerHTML = shown.length ? rowsHtml(shown) : q ? '<div class="at-row"><b>Không tìm thấy “' + esc(query.trim()) + '” trong danh sách cảnh báo.</b></div>' : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
     ov.querySelector('#atNote').textContent = aged ? ('Hồ sơ tồn tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.') :
       'Chưa có dữ liệu ngày nộp hồ sơ nên mới cảnh báo theo tỷ lệ từ chối. Cần cập nhật Apps Script Hồ sơ chờ xử lý (action=hoso_ton) để cảnh báo tồn quá ' + cfg.days + ' ngày.';
+  }
+  /* ---------- xuất ảnh toàn bộ danh sách (để đôn đốc, gửi Zalo) ---------- */
+  var H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', h2cP = null;
+  function loadH2C() {
+    if (window.html2canvas) return Promise.resolve(window.html2canvas);
+    return h2cP || (h2cP = new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = H2C; sc.onload = function () { res(window.html2canvas); }; sc.onerror = function () { h2cP = null; rej(new Error('load')); }; document.head.appendChild(sc); }));
+  }
+  function buildImgNode() {
+    var rows = compute(), c = ov.cloneNode(true), d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    c.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); }); c.id = 'alertTonOv';
+    c.className = 'pu-ov open'; c.style.cssText = 'position:absolute;left:-20000px;top:0;inset:auto;width:1500px;height:auto;display:block;padding:0;background:none;opacity:1;pointer-events:none;backdrop-filter:none';
+    var dlg = c.querySelector('.pu-dlg'); dlg.style.cssText = 'width:1500px;max-width:none;max-height:none;height:auto;overflow:visible;transform:none;animation:none;display:block';
+    var x = c.querySelector('.pu-x'); if (x) x.remove();
+    var cfg0 = c.querySelector('.at-cfg'); if (cfg0) cfg0.innerHTML = '<span style="font-weight:800">Ngưỡng cảnh báo: từ chối từ ' + cfg.rate + '% (tối thiểu ' + cfg.min + ' hồ sơ) · tồn quá ' + cfg.days + ' ngày</span><span style="margin-left:auto;font-weight:700">Xuất lúc ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + '</span>';
+    var list = c.querySelector('.at-list'); list.style.cssText = 'overflow:visible;max-height:none;height:auto;flex:none';
+    list.innerHTML = rows.length ? rowsHtml(rows) : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
+    c.querySelector('.pu-avg b').textContent = fmt(rows.length);
+    var note = c.querySelector('.at-note'); if (note) note.textContent = 'Đề nghị các đồng chí rà soát, xử lý dứt điểm.' + (aged ? ' · Hồ sơ tồn tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.' : '');
+    document.body.appendChild(c); return { c: c, dlg: dlg, n: rows.length, d: d };
+  }
+  function exportImg() {
+    var btn = ov.querySelector('#atImg'), old = btn.textContent, pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    btn.disabled = true; btn.textContent = 'Đang tạo ảnh…';
+    var node = null;
+    loadH2C().then(function (h2c) {
+      node = buildImgNode();
+      return new Promise(function (r) { setTimeout(r, 150); }).then(function () { return h2c(node.dlg, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }); });
+    }).then(function (cv) {
+      var a = document.createElement('a'), dd = node.d;
+      a.href = cv.toDataURL('image/png'); a.download = 'canh-bao-ho-so-ton-' + pad(dd.getDate()) + '-' + pad(dd.getMonth() + 1) + '-' + dd.getFullYear() + '.png';
+      document.body.appendChild(a); a.click(); a.remove(); btn.textContent = 'Đã xuất ' + node.n + ' đơn vị ✓';
+    }).catch(function () { btn.textContent = 'Không tạo được ảnh'; }).then(function () {
+      if (node && node.c) node.c.remove(); setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 2200);
+    });
   }
   function open() { build(); render(); ov.classList.add('open'); loadSync().then(renderSync); }
   function close() { if (ov) ov.classList.remove('open'); }
