@@ -28,10 +28,11 @@
   }
 
   /* ---------- Số liệu ---------- */
+  function dist(r) { return r.length >= 8 ? [+r[3] || 0, +r[4] || 0, +r[5] || 0, +r[6] || 0, +r[7] || 0] : null; }
   function ingest(j) {
     S.month = j.month; S.by = {};
-    (j.rows || []).forEach(function (r) { S.by[fold(r[0])] = { unit: r[0], avg: +r[1], n: +r[2] }; });
-    (j.all || []).forEach(function (r) { var k = fold(r[0]), o = S.by[k] || (S.by[k] = { unit: r[0], avg: 0, n: 0 }); o.allAvg = +r[1]; o.allN = +r[2]; });
+    (j.rows || []).forEach(function (r) { S.by[fold(r[0])] = { unit: r[0], avg: +r[1], n: +r[2], d: dist(r) }; });
+    (j.all || []).forEach(function (r) { var k = fold(r[0]), o = S.by[k] || (S.by[k] = { unit: r[0], avg: 0, n: 0 }); o.allAvg = +r[1]; o.allN = +r[2]; o.allD = dist(r); });
     S.total = j.total || { n: 0, avg: 0 }; S.totalAll = j.totalAll || { n: 0, avg: 0 }; S.loaded = true; S.at = j.at || '';
   }
   var loading = false, lastLoad = 0;
@@ -102,13 +103,14 @@
     '#hlTop5 .h5-v{text-align:right;white-space:nowrap}#hlTop5 .h5-v b{display:block;font-size:14px;color:#9a4d00;font-weight:800}#hlTop5 .h5-v small{color:#6b7a90;font-size:11px}#hlTop5 .h5-empty{padding:18px 8px;text-align:center;color:#6b7a90;font-size:13px}#hlTop5 .h5-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px;font-size:11px;color:#7a6a3c}' +
     '#hlTop5:hover{box-shadow:0 6px 22px rgba(154,77,0,.22)}#hlTop5 .h5-all{background:none;border:0;padding:2px 0;font:inherit;font-weight:700;color:#9a4d00;cursor:pointer;text-decoration:underline}' +
     '#hlAll{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px}#hlAll.on{display:flex}' +
-    '#hlAll .ha-box{width:min(860px,100%);max-height:calc(100vh - 28px);background:#fffaf0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:inherit}' +
+    '#hlAll .ha-box{width:min(1080px,100%);max-height:calc(100vh - 28px);background:#fffaf0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:inherit}' +
     '#hlAll .ha-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:linear-gradient(135deg,#7a4a00,#c47b00);color:#fff;font-weight:800;font-size:15px}#hlAll .ha-head small{display:block;margin-top:2px;font-weight:500;font-size:12px;opacity:.9}' +
     '#hlAll .ha-x{background:rgba(255,255,255,.2);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}' +
     '#hlAll .ha-tool{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #f0e2bd}#hlAll .ha-tool input[type=search]{flex:1 1 200px;min-width:0;padding:8px 10px;border:1px solid #e3d3a3;border-radius:9px;font:inherit;font-size:13px;background:#fff}#hlAll .ha-tool label{font-size:12.5px;color:#6b5320;display:flex;align-items:center;gap:5px}' +
     '#hlAll .ha-wrap{overflow:auto;flex:1;min-height:0}#hlAll table{width:100%;border-collapse:collapse;font-size:13px}#hlAll th{position:sticky;top:0;background:#f6e9c6;color:#6b4a00;text-align:left;padding:8px 10px;font-size:12px;z-index:1}#hlAll td{padding:7px 10px;border-top:1px solid #f0e2bd;color:#182b44}#hlAll td.c,#hlAll th:nth-child(1),#hlAll th:nth-child(3),#hlAll th:nth-child(4){text-align:center}#hlAll tr.no td{color:#8a93a3}#hlAll tr.no em{font-size:12px}#hlAll .st{color:#e0a100;letter-spacing:1px}' +
     '#hlAll .ha-foot{padding:8px 16px;font-size:11.5px;color:#7a6a3c;border-top:1px solid #f0e2bd;background:#fffaf0}' +
     '.hl-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:11.5px;color:#5b6b82}.hl-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.hl-leg b{color:#e0a100;font-size:12px;letter-spacing:0}#hlAll .ha-leg{margin:0;padding:8px 16px;background:#fff7e0;border-bottom:1px solid #f0e2bd;color:#6b5320}#hlAll .lb{display:block;font-size:11px;color:#6b5320;font-weight:600}' +
+    '#hlAll th.sc{font-size:12px;text-align:center;white-space:nowrap}#hlAll th.sc small{display:block;font-weight:500;font-size:9.5px;opacity:.8}#hlAll td.sc{color:#8a93a3;min-width:52px}#hlAll td.sc.has{color:#9a4d00;font-weight:800;background:rgba(240,177,0,.1)}' +
     '@media print{#hlFab,#hlOv,#hlAll{display:none!important}}';
   document.head.appendChild(css);
 
@@ -219,11 +221,11 @@
   var allOv = document.createElement('div'); allOv.id = 'hlAll';
   allOv.innerHTML = '<div class="ha-box" role="dialog" aria-modal="true" aria-label="Mức độ hài lòng của các đơn vị"><div class="ha-head"><span>⭐ Mức độ hài lòng của đảng viên theo đơn vị<small id="haSub"></small></span><button type="button" class="ha-x" id="haX" aria-label="Đóng">×</button></div>' +
     '<div class="ha-tool"><input id="haQ" type="search" placeholder="Tìm đơn vị…" autocomplete="off"><label><input type="checkbox" id="haOnly"> Chỉ đơn vị đã có đánh giá</label><button type="button" class="hl-btn" data-hl-open style="padding:6px 12px;font-size:12px">Đánh giá ngay</button></div>' +
-    '' + legendHtml('hl-leg ha-leg') + '<div class="ha-wrap"><table><thead><tr><th>Hạng</th><th>Đơn vị</th><th>Điểm TB</th><th>Số phiếu</th></tr></thead><tbody id="haBody"></tbody></table></div><div class="ha-foot" id="haFoot"></div></div>';
+    '' + legendHtml('hl-leg ha-leg') + '<div class="ha-wrap"><table><thead><tr><th>Hạng</th><th>Đơn vị</th><th>Điểm TB</th><th>Số phiếu</th><th class="sc" title="Số phiếu chấm 5 sao">5★<small>Rất hài lòng</small></th><th class="sc" title="Số phiếu chấm 4 sao">4★<small>Hài lòng</small></th><th class="sc" title="Số phiếu chấm 3 sao">3★<small>Bình thường</small></th><th class="sc" title="Số phiếu chấm 2 sao">2★<small>Chưa hài lòng</small></th><th class="sc" title="Số phiếu chấm 1 sao">1★<small>Rất không hài lòng</small></th></tr></thead><tbody id="haBody"></tbody></table></div><div class="ha-foot" id="haFoot"></div></div>';
   function allRows() {
     var useMonth = S.total.n > 0, by = {};
-    Object.keys(S.by).forEach(function (k) { var o = S.by[k]; by[k] = useMonth ? { avg: o.avg, n: o.n } : { avg: o.allAvg || 0, n: o.allN || 0 }; });
-    var list = units().map(function (u) { var o = by[fold(u)]; return { unit: u, avg: o && o.n > 0 ? o.avg : 0, n: o && o.n > 0 ? o.n : 0 }; });
+    Object.keys(S.by).forEach(function (k) { var o = S.by[k]; by[k] = useMonth ? { avg: o.avg, n: o.n, d: o.d } : { avg: o.allAvg || 0, n: o.allN || 0, d: o.allD }; });
+    var list = units().map(function (u) { var o = by[fold(u)]; return { unit: u, avg: o && o.n > 0 ? o.avg : 0, n: o && o.n > 0 ? o.n : 0, d: o && o.n > 0 ? o.d : null }; });
     list.sort(function (a, b) { return (b.n > 0) - (a.n > 0) || b.avg - a.avg || b.n - a.n || a.unit.localeCompare(b.unit, 'vi'); });
     var r = 0; list.forEach(function (o) { o.rank = o.n > 0 ? ++r : 0; });
     return { list: list, useMonth: useMonth };
@@ -234,8 +236,8 @@
     $('haSub').textContent = (d.useMonth ? 'Tháng ' + mm : 'Lũy kế') + ' · ' + rated + '/' + d.list.length + ' đơn vị đã có đánh giá';
     var rows = d.list.filter(function (o) { return (!q || fold(o.unit).indexOf(q) >= 0) && (!only || o.n > 0); });
     $('haBody').innerHTML = rows.length ? rows.map(function (o) {
-      return '<tr class="' + (o.n ? '' : 'no') + '"><td class="c">' + (o.rank || '—') + '</td><td>' + esc(o.unit) + '</td><td class="c">' + (o.n ? '<b>' + f2(o.avg) + '</b> <span class="st">' + stars(o.avg) + '</span><small class="lb">' + lblOf(o.avg) + '</small>' : '<em>Chưa có đánh giá</em>') + '</td><td class="c">' + (o.n || '—') + '</td></tr>';
-    }).join('') : '<tr><td colspan="4" class="c" style="padding:18px">Không tìm thấy đơn vị phù hợp.</td></tr>';
+      return '<tr class="' + (o.n ? '' : 'no') + '"><td class="c">' + (o.rank || '—') + '</td><td>' + esc(o.unit) + '</td><td class="c">' + (o.n ? '<b>' + f2(o.avg) + '</b> <span class="st">' + stars(o.avg) + '</span><small class="lb">' + lblOf(o.avg) + '</small>' : '<em>Chưa có đánh giá</em>') + '</td><td class="c">' + (o.n || '—') + '</td>' + [4, 3, 2, 1, 0].map(function (i) { var v = o.n && o.d ? o.d[i] : null; return '<td class="c sc' + (v ? ' has' : '') + '">' + (v == null ? '—' : (v || '·')) + '</td>'; }).join('') + '</tr>';
+    }).join('') : '<tr><td colspan="9" class="c" style="padding:18px">Không tìm thấy đơn vị phù hợp.</td></tr>';
     $('haFoot').textContent = 'Hiển thị ' + rows.length + ' đơn vị · thang điểm 1–5 · chỉ công bố điểm trung bình và số phiếu, không công bố thông tin người chấm.';
   }
   function openAll() { document.body.appendChild(allOv); renderAll(); allOv.classList.add('on'); document.documentElement.style.overflow = 'hidden'; }

@@ -82,11 +82,12 @@ function hlGet_(p) {
     vals.forEach(r => {
       const u = String(r[2] || '').trim(), s = Number(r[3]);
       if (!u || !(s >= 1 && s <= 5)) return;
-      const a = all[u] || (all[u] = [0, 0]); a[0] += s; a[1]++;
-      if (hlMonthOf_(r[1]) === m) { const b = mon[u] || (mon[u] = [0, 0]); b[0] += s; b[1]++; }
+      const si = Math.round(s) - 1;
+      const a = all[u] || (all[u] = [0, 0, 0, 0, 0, 0, 0]); a[0] += s; a[1]++; a[2 + si]++;
+      if (hlMonthOf_(r[1]) === m) { const b = mon[u] || (mon[u] = [0, 0, 0, 0, 0, 0, 0]); b[0] += s; b[1]++; b[2 + si]++; }
     });
   }
-  const pack = o => Object.keys(o).map(u => [u, Math.round(o[u][0] / o[u][1] * 100) / 100, o[u][1]]);
+  const pack = o => Object.keys(o).map(u => [u, Math.round(o[u][0] / o[u][1] * 100) / 100, o[u][1], o[u][2], o[u][3], o[u][4], o[u][5], o[u][6]]); // 3..7 = số phiếu 1..5 sao
   const tot = o => { let s = 0, n = 0; Object.keys(o).forEach(u => { s += o[u][0]; n += o[u][1]; }); return { n: n, avg: n ? Math.round(s / n * 100) / 100 : 0 }; };
   const out = { ok: true, month: m, rows: pack(mon), all: pack(all), total: tot(mon), totalAll: tot(all),
     at: Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm') };
