@@ -89,6 +89,9 @@
     '#hlBox .hl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#hlMsg{font-size:13px;color:#5d6b82;flex:1;min-width:140px}#hlMsg.bad{color:#a3231b;font-weight:700}#hlMsg.ok{color:#0d6b4a;font-weight:700}' +
     '#hlBox .hl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
     '#hlFab{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(110deg,#e0a800,#f4c430);color:#4a2f00;box-shadow:0 8px 20px rgba(120,80,0,.3)}#hlFab:hover{filter:brightness(1.06)}' +
+    '#hlFab{background:linear-gradient(110deg,#8f0b12,#c4161c);border:2px solid #ffd54a;font-size:14px;letter-spacing:.2px;animation:hlPulse 1.6s ease-in-out infinite}#hlFab span{display:inline-block;font-weight:800;animation:hlColor 1.1s linear infinite}'+
+    '@keyframes hlColor{0%{color:#ffe066;text-shadow:0 0 8px #ffd54a}25%{color:#fff;text-shadow:0 0 10px #fff}50%{color:#7dffb2;text-shadow:0 0 10px #3be58a}75%{color:#7fd8ff;text-shadow:0 0 10px #38b6ff}100%{color:#ffe066;text-shadow:0 0 8px #ffd54a}}'+
+    '@keyframes hlPulse{0%,100%{transform:scale(1);box-shadow:0 8px 20px rgba(143,11,18,.4),0 0 0 0 rgba(255,213,74,.7)}50%{transform:scale(1.06);box-shadow:0 10px 26px rgba(143,11,18,.5),0 0 0 10px rgba(255,213,74,0)}}@media(prefers-reduced-motion:reduce){#hlFab,#hlFab span{animation:none}}'+
     '@media print{#hlFab,#hlOv{display:none!important}}';
   document.head.appendChild(css);
 
@@ -149,7 +152,7 @@
 
   /* nút nổi + mở bằng đường dẫn */
   var fab = document.createElement('button');
-  fab.id = 'hlFab'; fab.type = 'button'; fab.textContent = '⭐ Đánh giá mức độ hài lòng'; fab.onclick = function () { openForm(); };
+  fab.id = 'hlFab'; fab.type = 'button'; fab.innerHTML = '<span>⭐ Đánh giá mức độ hài lòng</span>'; fab.onclick = function () { openForm(); };
   document.body.appendChild(fab);
 
   /* ---------- Thẻ trên Tổng quan ---------- */
