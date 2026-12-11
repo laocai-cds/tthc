@@ -43,7 +43,7 @@
     window[cb] = function (j) { done(); if (j && j.ok) { ingest(j); try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), j: j })); } catch (e) { } changed(); } };
     sc.onerror = done; sc.src = API + '?action=hl_get&month=' + m + '&callback=' + cb + '&_=' + Date.now(); document.head.appendChild(sc);
   }
-  function changed() { renderCard(); try { window.dispatchEvent(new Event('hl:loaded')); } catch (e) { } }
+  function changed() { renderCard(); try { renderTop5(); } catch (e) { } try { window.dispatchEvent(new Event('hl:loaded')); } catch (e) { } }
 
   window.hlLoad = load;
   window.hlInfo = function (u) { var o = S.by[fold(u)]; return o && o.n ? o : null; };
@@ -92,6 +92,13 @@
     '#hlFab{background:linear-gradient(110deg,#8f0b12,#c4161c);border:2px solid #ffd54a;font-size:14px;letter-spacing:.2px;animation:hlPulse 1.6s ease-in-out infinite}#hlFab span{display:inline-block;font-weight:800;animation:hlColor 1.1s linear infinite}'+
     '@keyframes hlColor{0%{color:#ffe066;text-shadow:0 0 8px #ffd54a}25%{color:#fff;text-shadow:0 0 10px #fff}50%{color:#7dffb2;text-shadow:0 0 10px #3be58a}75%{color:#7fd8ff;text-shadow:0 0 10px #38b6ff}100%{color:#ffe066;text-shadow:0 0 8px #ffd54a}}'+
     '@keyframes hlPulse{0%,100%{transform:scale(1);box-shadow:0 8px 20px rgba(143,11,18,.4),0 0 0 0 rgba(255,213,74,.7)}50%{transform:scale(1.06);box-shadow:0 10px 26px rgba(143,11,18,.5),0 0 0 10px rgba(255,213,74,0)}}@media(prefers-reduced-motion:reduce){#hlFab,#hlFab span{animation:none}}'+
+    '#tmRow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0 0 14px}#tmRow>#tmTop3{margin:0!important}@media(min-width:1180px){#tmRow{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch}}' +
+    '#hlTop5{margin:0;padding:0;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;font-family:inherit}#hlTop5 .h5-head{display:flex;align-items:center;gap:10px;padding:11px 18px;background:linear-gradient(135deg,#7a4a00,#c47b00);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}' +
+    '#hlTop5 .h5-head small{display:block;margin-top:2px;font-weight:500;font-size:.8em;letter-spacing:.02em;text-transform:none;opacity:.85}#hlTop5 .h5-ico{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);display:inline-flex;align-items:center;justify-content:center;flex:none}' +
+    '#hlTop5 .h5-body{flex:1;padding:10px 12px 12px;background:#fffaf0;display:flex;flex-direction:column;gap:7px}#hlTop5 .h5-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:11px;background:#fff;border:1px solid #f0e2bd}' +
+    '#hlTop5 .h5-rk{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#f1ece0;color:#6b5320}#hlTop5 .h5-row:nth-child(1) .h5-rk{background:#f4c542;color:#412402}#hlTop5 .h5-row:nth-child(2) .h5-rk{background:#c7cbd3;color:#2c2c2a}#hlTop5 .h5-row:nth-child(3) .h5-rk{background:#f0997b;color:#4a1b0c}' +
+    '#hlTop5 .h5-n{min-width:0}#hlTop5 .h5-n b{display:block;font-size:13.5px;color:#182b44;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hlTop5 .h5-bar{display:block;height:5px;border-radius:99px;background:#f1e6c8;margin-top:5px;overflow:hidden}#hlTop5 .h5-bar i{display:block;height:100%;background:linear-gradient(90deg,#f0b100,#e07a00)}' +
+    '#hlTop5 .h5-v{text-align:right;white-space:nowrap}#hlTop5 .h5-v b{display:block;font-size:15px;color:#9a4d00;font-weight:800}#hlTop5 .h5-v small{color:#6b7a90;font-size:11px}#hlTop5 .h5-empty{padding:18px 8px;text-align:center;color:#6b7a90;font-size:13px}#hlTop5 .h5-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;font-size:11.5px;color:#7a6a3c}' +
     '@media print{#hlFab,#hlOv{display:none!important}}';
   document.head.appendChild(css);
 
@@ -176,6 +183,27 @@
     var c = e.target.closest('[data-hl-copy]');
     if (c) { var link = location.origin + location.pathname + '?hailong=1', t = c.textContent; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { c.textContent = 'Đã sao chép ✓'; }, function () { window.prompt('Sao chép link phiếu:', link); }); setTimeout(function () { c.textContent = t; }, 1800); }
   });
+  /* ---------- Bảng Top 05 đơn vị có mức hài lòng cao, cạnh bảng "Đơn vị tiêu biểu của tháng" ---------- */
+  var top5 = document.createElement('section'); top5.id = 'hlTop5'; top5.className = 'panel'; top5.setAttribute('aria-label', 'Top 05 đơn vị có mức hài lòng cao');
+  function renderTop5() {
+    var mm = S.month ? (+S.month.slice(5)) + '/' + S.month.slice(0, 4) : '', useMonth = S.total.n > 0;
+    var list = Object.keys(S.by).map(function (k) { var o = S.by[k]; return useMonth ? { unit: o.unit, avg: o.avg, n: o.n } : { unit: o.unit, avg: o.allAvg || 0, n: o.allN || 0 }; })
+      .filter(function (o) { return o.n > 0; }).sort(function (a, b) { return b.avg - a.avg || b.n - a.n || a.unit.localeCompare(b.unit, 'vi'); }).slice(0, 5);
+    top5.innerHTML = '<div class="h5-head"><span class="h5-ico" aria-hidden="true">⭐</span><span>Top 05 đơn vị có mức hài lòng cao<small>' + (S.loaded ? (useMonth ? 'Điểm trung bình đảng viên chấm · tháng ' + mm : 'Điểm trung bình đảng viên chấm · lũy kế') : 'Đang tải số liệu…') + '</small></span></div>' +
+      '<div class="h5-body">' + (list.length ? list.map(function (o, i) {
+        return '<div class="h5-row"><span class="h5-rk">' + (i + 1) + '</span><span class="h5-n"><b title="' + esc(o.unit) + '">' + esc(o.unit) + '</b><span class="h5-bar"><i style="width:' + Math.min(100, o.avg / 5 * 100).toFixed(1) + '%"></i></span></span><span class="h5-v"><b>' + f2(o.avg) + ' ★</b><small>' + o.n + ' phiếu</small></span></div>';
+      }).join('') : '<div class="h5-empty">' + (S.loaded ? 'Chưa có đơn vị nào được đảng viên đánh giá.<br>Mời đảng viên bấm “Đánh giá mức độ hài lòng”.' : 'Đang tải…') + '</div>') +
+      '<div class="h5-foot"><span>Thang điểm 1–5 · cần có phiếu đánh giá</span><button type="button" class="hl-btn" data-hl-open style="padding:6px 12px;font-size:12px">Đánh giá ngay</button></div></div>';
+  }
+  top5.addEventListener('click', function (e) { if (e.target.closest('[data-hl-open]')) openForm(); });
+  function placeTop5() {
+    var tm = $('tmTop3'); if (!tm || !tm.parentNode) return false;
+    var row = $('tmRow');
+    if (!row) { row = document.createElement('div'); row.id = 'tmRow'; tm.parentNode.insertBefore(row, tm); row.appendChild(tm); }
+    if (top5.parentNode !== row) row.appendChild(top5);
+    return true;
+  }
+  var t5 = 0, ti = setInterval(function () { t5++; if (placeTop5()) { clearInterval(ti); renderTop5(); } else if (t5 > 120) clearInterval(ti); }, 500);
   function place() {
     var cards = $('cards'); if (!cards || !cards.parentNode) return false;
     if (card.parentNode !== cards.parentNode) cards.parentNode.insertBefore(card, cards.nextSibling);
