@@ -221,7 +221,7 @@
       '<div><div class="hl-ey">⭐ Mức độ hài lòng của đảng viên</div>' +
       '<div class="hl-big"><b>' + (n.n ? f2(n.avg) : '—') + '</b><span>/ 5</span></div><div class="hl-st">' + (n.n ? stars(n.avg) : '☆☆☆☆☆') + '</div></div>' +
       '<div><div class="hl-sub">' + (S.loaded ? (T.n ? '<b>' + T.n + '</b> phiếu trong tháng ' + mm + ' · <b>' + have.length + '</b>/' + units().length + ' đơn vị có phiếu' + (A.n > T.n ? ' · lũy kế ' + A.n + ' phiếu, điểm ' + f2(A.avg) : '') : (A.n ? 'Tháng ' + mm + ' chưa có phiếu · lũy kế ' + A.n + ' phiếu, điểm ' + f2(A.avg) : 'Chưa có phiếu đánh giá nào. Mời đảng viên đánh giá để có số liệu.')) : 'Đang tải số liệu…') + '</div>' +
-      (top.length ? '<div class="hl-top"><b>Cao nhất:</b>' + top.map(function (o) { return '<span class="hl-chip" title="' + esc(o.unit) + '">' + esc(o.unit.replace(/^Đảng bộ /, '')) + ' <i>' + f2(o.avg) + '★</i> (' + o.n + ')</span>'; }).join('') + '</div>' : '') + '</div>' +
+      (top.length ? '<div class="hl-top"><b>Cao nhất:</b>' + top.map(function (o) { return '<span class="hl-chip" title="' + esc(o.unit) + '">' + esc(o.unit) + ' <i>' + f2(o.avg) + '★</i> (' + o.n + ')</span>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="hl-act"><button type="button" class="hl-btn" data-hl-open>Đánh giá ngay</button><button type="button" class="hl-btn g" data-hl-copy>Sao chép link phiếu</button></div>';
     card.dataset.label = label;
   }
