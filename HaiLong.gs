@@ -49,6 +49,7 @@ function hlSubmit_(p) {
   if (phone.replace(/\D/g, '').length < 9) return { ok: false, error: 'Vui lòng nhập số điện thoại hợp lệ.' };
   const cccd = String(p.i == null ? '' : p.i).replace(/\s/g, ''); // số thẻ đảng viên
   if (!/^\d{12}$/.test(cccd)) return { ok: false, error: 'Số thẻ đảng viên phải đủ 12 chữ số.' };
+  if (hlFakeId_(cccd)) return { ok: false, error: 'Số thẻ đảng viên không hợp lệ.' };
   if (p.h) return { ok: true }; // ô bẫy (honeypot): bỏ qua im lặng
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -98,4 +99,14 @@ function hlGet_(p) {
     at: Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm') };
   try { cache.put(ck, JSON.stringify(out), 120); } catch (_) {}
   return out;
+}
+
+/** Số gõ bừa: cả dãy một chữ số, dãy tăng/giảm liên tiếp, hoặc một khối 2-6 chữ số lặp lại. */
+function hlFakeId_(d) {
+  if (/^(\d)\1+$/.test(d)) return true;
+  let up = true, dn = true;
+  for (let i = 1; i < d.length; i++) { const df = (Number(d[i]) - Number(d[i - 1]) + 10) % 10; if (df !== 1) up = false; if (df !== 9) dn = false; }
+  if (up || dn) return true;
+  for (let L = 2; L <= 6; L++) if (d.length % L === 0 && d.slice(0, L).repeat(d.length / L) === d) return true;
+  return false;
 }

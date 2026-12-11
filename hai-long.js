@@ -10,6 +10,14 @@
   var CK = 'hl.cache', DK = 'hl.dev';
   var LABELS = ['', 'Rất không hài lòng', 'Chưa hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
   var legendHtml = function (cls) { var h = '<div class="' + cls + '">'; for (var i = 1; i <= 5; i++) h += '<span><b>' + new Array(i + 1).join('★') + '</b>' + LABELS[i] + '</span>'; return h + '</div>'; };
+  /* số gõ bừa: cả dãy một chữ số, dãy tăng/giảm liên tiếp, hoặc một khối ngắn lặp lại (123123123123) */
+  var fakeId = function (d) {
+    if (/^(\d)\1+$/.test(d)) return true;
+    var up = true, dn = true; for (var i = 1; i < d.length; i++) { var df = (+d[i] - +d[i - 1] + 10) % 10; if (df !== 1) up = false; if (df !== 9) dn = false; }
+    if (up || dn) return true;
+    for (var L = 2; L <= 6; L++) if (d.length % L === 0 && new Array(d.length / L + 1).join(d.slice(0, L)) === d) return true;
+    return false;
+  };
   var lblOf = function (v) { return LABELS[Math.min(5, Math.max(1, Math.round(v)))] || ''; };
   var S = { month: '', by: {}, total: { n: 0, avg: 0 }, totalAll: { n: 0, avg: 0 }, loaded: false };
 
@@ -160,6 +168,7 @@
     if (ph.replace(/\D/g, '').length < 9) return setMsg(ph ? 'Số điện thoại chưa đúng.' : 'Vui lòng nhập số điện thoại.', 'bad');
     if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return setMsg('Email chưa đúng.', 'bad');
     var cccd = $('hlId').value.replace(/\D/g, '');
+    if (cccd.length === 12 && fakeId(cccd)) return setMsg('Số thẻ đảng viên không hợp lệ, vui lòng nhập đúng số ghi trên thẻ.', 'bad');
     if (cccd.length !== 12) return setMsg(cccd ? 'Số thẻ đảng viên phải đủ 12 chữ số (đang có ' + cccd.length + ').' : 'Vui lòng nhập số thẻ đảng viên (12 chữ số).', 'bad');
     var btn = $('hlSend'); btn.disabled = true; setMsg('Đang gửi…');
     var payload = { type: 'hl', u: hit, s: score, k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, i: cccd, h: $('hlHp').value };
