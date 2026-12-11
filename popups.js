@@ -148,20 +148,20 @@
       if (next) setTimeout(next, 300);
     };
     document.head.appendChild(css); document.body.appendChild(ov);
-    if (link) { var art = ov.querySelector('#xmArt'); art.style.cursor = 'pointer'; art.title = 'Bấm để mở liên kết'; var dn = null; art.addEventListener('pointerdown', function (e) { dn = [e.clientX, e.clientY]; }); art.addEventListener('click', function (e) { if (dn && Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) < 6) { window.open(link, '_blank', 'noopener'); close(); } }); }
+    if (link) { var art = ov.querySelector('#xmArt'); art.style.cursor = 'pointer'; art.title = 'Bấm để mở liên kết'; }
     ov.querySelector('#xmX').onclick = close; ov.querySelector('#xmOk').addEventListener('click', function () { if (!link) close(); else setTimeout(close, 100); });
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     document.addEventListener('keydown', esc);
-    var ox = 0, oy = 0, sx = 0, sy = 0, drag = false;
+    var dn = null, ox = 0, oy = 0, sx = 0, sy = 0, drag = false;
     box.style.cursor = 'grab'; box.style.touchAction = 'none'; box.title = 'Kéo để di chuyển';
-    box.addEventListener('pointerdown', function (e) { if (e.button > 0 || e.target.closest('button,a')) return; drag = true; sx = e.clientX - ox; sy = e.clientY - oy; box.style.cursor = 'grabbing'; try { box.setPointerCapture(e.pointerId); } catch (x) {} });
+    box.addEventListener('pointerdown', function (e) { if (e.button > 0 || e.target.closest('button,a')) return; dn = e.target.closest('#xmArt') ? [e.clientX, e.clientY] : null; drag = true; sx = e.clientX - ox; sy = e.clientY - oy; box.style.cursor = 'grabbing'; try { box.setPointerCapture(e.pointerId); } catch (x) {} });
     box.addEventListener('pointermove', function (e) {
       if (!drag) return;
       var r = box.getBoundingClientRect(), dx = e.clientX - sx - ox, dy = e.clientY - sy - oy, W = window.innerWidth, H = window.innerHeight, m = 40;
       if (r.left + dx > W - m) dx = W - m - r.left; if (r.right + dx < m) dx = m - r.right; if (r.top + dy > H - m) dy = H - m - r.top; if (r.bottom + dy < m) dy = m - r.bottom;
       ox += dx; oy += dy; sx = e.clientX - ox; sy = e.clientY - oy; box.style.translate = ox + 'px ' + oy + 'px';
     });
-    var up = function () { drag = false; box.style.cursor = 'grab'; }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    var up = function (e) { drag = false; box.style.cursor = 'grab'; if (link && dn && e.type === 'pointerup' && Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) < 6) { dn = null; window.open(link, '_blank', 'noopener'); close(); } dn = null; }; box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   }
   function run(list) { /* list: [[loại, cấu hình, ghi nhớ]] lần lượt */
     if (!list.length) { busy = false; return; }
