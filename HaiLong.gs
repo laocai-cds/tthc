@@ -6,9 +6,9 @@
  *   (phiếu gửi bằng POST để họ tên, số điện thoại, email không nằm trên đường dẫn)
  * Sau đó: Triển khai → Quản lý bản triển khai → Phiên bản mới.
  *
- * Dữ liệu lưu ở tab "HAI LONG": Thời gian | Tháng (yyyy-MM) | Đơn vị | Điểm (1-5) | Góp ý | Mã thiết bị | Nguồn | Họ tên | Số điện thoại | Email.
+ * Dữ liệu lưu ở tab "HAI LONG": Thời gian | Tháng (yyyy-MM) | Đơn vị | Điểm (1-5) | Góp ý | Mã thiết bị | Nguồn | Họ tên | Số điện thoại | Email | CCCD (12 số, lưu dạng văn bản).
  * Mỗi thiết bị chỉ có 1 phiếu cho mỗi đơn vị trong mỗi tháng (gửi lại thì phiếu mới thay phiếu cũ).
- * hl_get chỉ trả điểm trung bình và số phiếu theo đơn vị; họ tên, số điện thoại, email CHỈ nằm trong Sheet (không công khai).
+ * hl_get chỉ trả điểm trung bình và số phiếu theo đơn vị; họ tên, số điện thoại, email, CCCD CHỈ nằm trong Sheet (không công khai).
  * Nên giữ Sheet ở chế độ riêng tư, chỉ người có thẩm quyền được xem.
  */
 const HL_TAB = 'HAI LONG';
@@ -18,11 +18,12 @@ function hlSheet_() {
   let sh = ss.getSheetByName(HL_TAB);
   if (!sh) {
     sh = ss.insertSheet(HL_TAB);
-    sh.getRange(1, 1, 1, 10).setValues([['Thời gian', 'Tháng', 'Đơn vị', 'Điểm', 'Góp ý', 'Mã thiết bị', 'Nguồn', 'Họ tên', 'Số điện thoại', 'Email']]).setFontWeight('bold');
+    sh.getRange(1, 1, 1, 11).setValues([['Thời gian', 'Tháng', 'Đơn vị', 'Điểm', 'Góp ý', 'Mã thiết bị', 'Nguồn', 'Họ tên', 'Số điện thoại', 'Email', 'CCCD']]).setFontWeight('bold');
     sh.getRange('B:B').setNumberFormat('@'); // giữ nguyên "2026-12", không để Sheets đổi thành ngày
     sh.getRange('I:I').setNumberFormat('@'); // giữ số 0 đầu của số điện thoại
+    sh.getRange('K:K').setNumberFormat('@'); // giữ số 0 đầu của CCCD
     sh.setFrozenRows(1);
-    sh.setColumnWidths(1, 10, 110); sh.setColumnWidth(3, 280); sh.setColumnWidth(5, 380);
+    sh.setColumnWidths(1, 11, 110); sh.setColumnWidth(3, 280); sh.setColumnWidth(5, 380);
   }
   return sh;
 }
@@ -46,6 +47,8 @@ function hlSubmit_(p) {
   if (name.length < 2) return { ok: false, error: 'Vui lòng nhập họ tên.' };
   if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return { ok: false, error: 'Email không hợp lệ.' };
   if (phone.replace(/\D/g, '').length < 9) return { ok: false, error: 'Vui lòng nhập số điện thoại hợp lệ.' };
+  const cccd = String(p.i == null ? '' : p.i).replace(/\s/g, '');
+  if (!/^\d{12}$/.test(cccd)) return { ok: false, error: 'Số CCCD phải đủ 12 chữ số.' };
   if (p.h) return { ok: true }; // ô bẫy (honeypot): bỏ qua im lặng
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -59,12 +62,14 @@ function hlSubmit_(p) {
         if (hlMonthOf_(r[1]) === m && String(r[2]) === unit && String(r[5]) === key) {
           sh.getRange(start + i, 1, 1, 5).setValues([[new Date(), m, unit, s, c]]);
           sh.getRange(start + i, 8, 1, 3).setValues([[name, phone, mail]]);
+          sh.getRange(start + i, 11).setNumberFormat('@').setValue(cccd);
           CacheService.getScriptCache().remove('hl_' + m);
           return { ok: true, updated: true };
         }
       }
     }
-    sh.appendRow([new Date(), m, unit, s, c, key, 'web', name, phone, mail]);
+    sh.appendRow([new Date(), m, unit, s, c, key, 'web', name, phone, mail, '']);
+    sh.getRange(sh.getLastRow(), 11).setNumberFormat('@').setValue(cccd);
     CacheService.getScriptCache().remove('hl_' + m);
     return { ok: true };
   } finally { lock.releaseLock(); }

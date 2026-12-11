@@ -127,8 +127,9 @@
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
     '<div class="hl-2"><label class="hl-f">Số điện thoại <i>*</i><input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
     '<label class="hl-f">Email<input id="hlMail" type="email" maxlength="80" autocomplete="email" placeholder="ten@email.com"></label></div>' +
+    '<label class="hl-f">Số CCCD <i>*</i> <span id="hlIdCnt" style="font-weight:600;color:#6b7a90;font-size:12px"></span><input id="hlId" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="Nhập đủ 12 chữ số"></label>' +
     '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-    '<p class="hl-note">Thông tin cá nhân chỉ dùng để xác nhận phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
+    '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, CCCD) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
     '</div></div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div>';
   document.body.appendChild(ov);
   var score = 0;
@@ -149,6 +150,7 @@
   ov.addEventListener('mousedown', function (e) { if (e.target === ov) closeForm(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) closeForm(); });
   $('hlStars').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; score = +b.dataset.s; paintStars(); });
+  $('hlId').addEventListener('input', function () { var d = this.value.replace(/\D/g, '').slice(0, 12); this.value = d; var c = $('hlIdCnt'); c.textContent = d ? '(' + d.length + '/12)' : ''; c.style.color = d.length === 12 ? '#16794c' : '#6b7a90'; });
   $('hlSend').onclick = function () {
     var list = units(), u = $('hlUnit').value.trim(), hit = list.filter(function (x) { return fold(x) === fold(u); })[0];
     var name = $('hlName').value.trim(), ph = $('hlPhone').value.trim(), mail = $('hlMail').value.trim();
@@ -157,8 +159,10 @@
     if (name.length < 2) return setMsg('Vui lòng nhập họ và tên.', 'bad');
     if (ph.replace(/\D/g, '').length < 9) return setMsg(ph ? 'Số điện thoại chưa đúng.' : 'Vui lòng nhập số điện thoại.', 'bad');
     if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return setMsg('Email chưa đúng.', 'bad');
+    var cccd = $('hlId').value.replace(/\D/g, '');
+    if (cccd.length !== 12) return setMsg(cccd ? 'Số CCCD phải đủ 12 chữ số (đang có ' + cccd.length + ').' : 'Vui lòng nhập số CCCD (12 chữ số).', 'bad');
     var btn = $('hlSend'); btn.disabled = true; setMsg('Đang gửi…');
-    var payload = { type: 'hl', u: hit, s: score, k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, h: $('hlHp').value };
+    var payload = { type: 'hl', u: hit, s: score, k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, i: cccd, h: $('hlHp').value };
     fetch(API, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ payload: JSON.stringify(payload) }) })
       .then(function () {
         setMsg('Cảm ơn đồng chí! Đã ghi nhận đánh giá.', 'ok');
