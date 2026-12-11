@@ -7594,6 +7594,40 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download='phan-bo-0-phan-tram-'+(ky||'').replace('/','-')+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
   /* Phân bổ treo: dữ liệu do app ĐP gửi (Apps Script ?action=treo) → Excel: tổng hợp theo đảng bộ cấp 1, chi tiết đơn vị/chi bộ, các lô treo */
+  /* Sheet "TRA CỨU" của file phân bổ treo: chọn/gõ đảng bộ cấp 1 → 3 số lớn + danh sách đơn vị bị treo tự lọc (dữ liệu ở sheet ẩn "dl") */
+  function treoLookup(wb,U,n){
+    var N=U.length,F='Times New Roman',ws=wb.addWorksheet('TRA CỨU',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
+    var d=wb.addWorksheet('dl',{state:'hidden'}),tops=[];
+    U.forEach(function(r,i){d.getCell(i+1,1).value=String(r[4]||'');d.getCell(i+1,2).value=r[1];d.getCell(i+1,3).value=r[2]||'';d.getCell(i+1,4).value=r[3]||'';d.getCell(i+1,5).value=n(r[5]);d.getCell(i+1,6).value=r[2]?0:1;
+      if(r[4]&&tops.indexOf(String(r[4]))<0)tops.push(String(r[4]))});
+    tops.sort(function(a,b){return a.localeCompare(b,'vi')});tops.forEach(function(t,i){d.getCell(i+1,8).value=t});
+    [6,22,50,42,36,16].forEach(function(w,i){ws.getColumn(i+1).width=w});
+    var fill=function(c){return{type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c},bgColor:{argb:'FF'+c}}};
+    var thin={style:'thin',color:{argb:'FFBFBFBF'}},box={top:thin,left:thin,bottom:thin,right:thin},red={style:'medium',color:{argb:'FFC00000'}};
+    var put=function(a,v,size,o){o=o||{};var c=ws.getCell(a);c.value=v;c.font={name:F,size:size,bold:!!o.bold,italic:!!o.italic,color:{argb:'FF'+(o.color||'000000')}};
+      c.alignment={horizontal:o.al||'center',vertical:'middle',wrapText:true};if(o.bg)c.fill=fill(o.bg);return c};
+    ws.mergeCells('A1:F1');put('A1','TRA CỨU ĐƠN VỊ BỊ TREO PHÂN BỔ ĐẢNG PHÍ'+(ky?' – KỲ '+ky:''),13,{bold:true,color:'FFFFFF',bg:'9B1C1C'});ws.getRow(1).height=22;
+    ws.mergeCells('B2:D2');put('A2','🔍',13);var inp=put('B2',null,12,{bold:true,color:'C00000',al:'left',bg:'FFF2A8'});
+    inp.border={top:red,bottom:red,left:red,right:red};
+    if(tops.length)inp.dataValidation={type:'list',allowBlank:true,showErrorMessage:false,formulae:['dl!$H$1:$H$'+tops.length]};
+    put('E2','← chọn hoặc gõ tên đảng bộ cấp 1 (để trống = xem tất cả)',10,{italic:true,color:'666666',al:'left'});ws.getRow(2).height=21;
+    var match='((TRIM($B$2)="")+ISNUMBER(SEARCH(TRIM($B$2),dl!$A$1:$A$'+N+'))>0)';
+    [['A','B','SỐ ĐƠN VỊ (MÃ) BỊ TREO',null,'FDE2E2','9B1C1C',N],['C','D','SỐ MÃ HỒ SƠ BỊ TREO','E','FFE8CC','9A4D00',U.reduce(function(m,r){return m+n(r[5])},0)],['E','F','SỐ MÃ CHƯA RÕ TÊN','F','FFF6C2','7A6300',U.filter(function(r){return!r[2]}).length]].forEach(function(k){
+      ws.mergeCells(k[0]+'3:'+k[1]+'3');ws.mergeCells(k[0]+'4:'+k[1]+'4');put(k[0]+'3',k[2],9,{bold:true,color:k[5],bg:k[4]});
+      put(k[0]+'4',{formula:k[3]?'SUMPRODUCT('+match+'*dl!$'+k[3]+'$1:$'+k[3]+'$'+N+')':'SUMPRODUCT(--'+match+')',result:k[6]},16,{bold:true,color:k[5],bg:k[4]}).numFmt='#,##0'});
+    ws.getRow(3).height=15;ws.getRow(4).height=22;
+    ws.mergeCells('A5:F5');put('A5','Dữ liệu đồng bộ từ app ĐP (Theo dõi phân bổ). Các tab sau: Tổng hợp theo đảng bộ · Chi tiết đơn vị · Các lô phân bổ treo.',9,{italic:true,color:'666666'});
+    ['STT','Mã đơn vị','Tên đơn vị','Đơn vị cấp trên','Đảng bộ cấp 1','Số mã hồ sơ bị treo'].forEach(function(h,i){put('ABCDEF'[i]+'6',h,11,{bold:true,bg:'D9C8EA'}).border=box});ws.getRow(6).height=30;
+    U.forEach(function(row,i){var r=7+i,pos='MATCH(ROWS($A$7:A'+r+'),$H$7:$H$'+(6+N)+',0)',at=function(col){return'INDEX(dl!$'+col+'$1:$'+col+'$'+N+','+pos+')'};
+      ws.getCell(r,8).value={formula:'IF(OR(TRIM($B$2)="",ISNUMBER(SEARCH(TRIM($B$2),dl!A'+(i+1)+'))),MAX(H$6:H'+(r-1)+')+1,"")',result:i+1};
+      [['IFERROR(IF('+pos+'>0,ROWS($A$7:A'+r+')),"")',i+1],['IFERROR('+at('B')+'&"","")',row[1]],['IFERROR('+at('C')+'&"","")',row[2]||''],['IFERROR('+at('D')+'&"","")',row[3]||''],['IFERROR('+at('A')+'&"","")',row[4]||''],['IFERROR('+at('E')+',"")',n(row[5])]].forEach(function(f,c){
+        var x=ws.getCell(r,c+1);x.value={formula:f[0],result:f[1]};x.font={name:F,size:11};if(c===5)x.numFmt='#,##0';
+        x.alignment={vertical:'middle',wrapText:true,horizontal:c===0||c===1?'center':c===5?'right':'left'}})});
+    ws.addConditionalFormatting({ref:'A7:F'+(6+N),rules:[{type:'expression',priority:1,formulae:['$A7<>""'],style:{border:box}}]});
+    ws.getColumn(8).hidden=true;
+    ws.views=[{state:'frozen',ySplit:6,showGridLines:false,activeCell:'B2',zoomScale:90,zoomScaleNormal:90}];ws.pageSetup.printTitlesRow='6:6';ws.pageSetup.printArea='A1:F'+(6+N);
+    ['B','C','D'].forEach(function(c){ws.getCell(c+'2').protection={locked:false}});
+    lockSheet(ws);lockSheet(d);return ws}
   async function xlsTreo(){
     var bt=g('pbTreo');bt.disabled=true;
     try{
@@ -7608,6 +7642,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       var n=function(x){return Number(String(x).replace(/[^\d]/g,''))||0};
       var agg={};U.forEach(function(r){var t=r[4]||'Chưa xác định',a=agg[t]||(agg[t]=[0,0,0]);a[0]++;a[1]+=n(r[5]);if(!r[2])a[2]++});
       var wb=new ExcelJS.Workbook(),tot=L.reduce(function(s,r){return s+n(r[3])},0);
+      wb.calcProperties={fullCalcOnLoad:true};if(U.length)treoLookup(wb,U.slice().sort(function(a,b){return String(a[4]).localeCompare(String(b[4]),'vi')||cmpCode(a[1],b[1])}),n);
       var sm=Object.keys(agg).sort(function(a,b){return agg[b][1]-agg[a][1]||a.localeCompare(b,'vi')}).map(function(t,i){return[i+1,t,agg[t][0],agg[t][1],agg[t][2]]});
       plainSheet(wb,'Tổng hợp theo đảng bộ',['STT','Đảng bộ cấp 1','Số đơn vị (mã) bị treo','Số mã hồ sơ bị treo','Số mã chưa rõ tên'],sm,[6,52,16,16,16],function(){return null});
       plainSheet(wb,'Chi tiết đơn vị',['STT','Mã đơn vị','Tên đơn vị','Đơn vị cấp trên','Đảng bộ cấp 1','Số mã hồ sơ bị treo'],U.slice().sort(function(a,b){return String(a[4]).localeCompare(String(b[4]),'vi')||cmpCode(a[1],b[1])}).map(function(r,i){return[i+1,r[1],r[2],r[3],r[4],n(r[5])]}),[6,22,60,55,40,14],function(){return null});
