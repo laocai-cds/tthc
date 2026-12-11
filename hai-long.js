@@ -224,13 +224,13 @@
   window.hlOpenAll = openAll;
   window.addEventListener('hl:loaded', function () { if (allOv.classList.contains('on')) renderAll(); });
 
-  /* ---------- Bảng Top 05 đơn vị có mức hài lòng cao, cạnh bảng "Đơn vị tiêu biểu của tháng" ---------- */
-  var top5 = document.createElement('section'); top5.id = 'hlTop5'; top5.className = 'panel'; top5.setAttribute('aria-label', 'Top 05 đơn vị có mức hài lòng cao');
+  /* ---------- Bảng Top 03 đơn vị có mức hài lòng cao, cạnh bảng "Đơn vị tiêu biểu của tháng" ---------- */
+  var top5 = document.createElement('section'); top5.id = 'hlTop5'; top5.className = 'panel'; top5.setAttribute('aria-label', 'Top 03 đơn vị có mức hài lòng cao');
   function renderTop5() {
     var mm = S.month ? (+S.month.slice(5)) + '/' + S.month.slice(0, 4) : '', useMonth = S.total.n > 0;
     var list = Object.keys(S.by).map(function (k) { var o = S.by[k]; return useMonth ? { unit: o.unit, avg: o.avg, n: o.n } : { unit: o.unit, avg: o.allAvg || 0, n: o.allN || 0 }; })
-      .filter(function (o) { return o.n > 0; }).sort(function (a, b) { return b.avg - a.avg || b.n - a.n || a.unit.localeCompare(b.unit, 'vi'); }).slice(0, 5);
-    top5.innerHTML = '<div class="h5-head"><span class="h5-ico" aria-hidden="true">⭐</span><span>Top 05 đơn vị có mức hài lòng cao<small>' + (S.loaded ? (useMonth ? 'Điểm trung bình đảng viên chấm · tháng ' + mm : 'Điểm trung bình đảng viên chấm · lũy kế') : 'Đang tải số liệu…') + '</small></span></div>' +
+      .filter(function (o) { return o.n > 0; }).sort(function (a, b) { return b.avg - a.avg || b.n - a.n || a.unit.localeCompare(b.unit, 'vi'); }).slice(0, 3);
+    top5.innerHTML = '<div class="h5-head"><span class="h5-ico" aria-hidden="true">⭐</span><span>Top 03 đơn vị có mức hài lòng cao<small>' + (S.loaded ? (useMonth ? 'Điểm trung bình đảng viên chấm · tháng ' + mm : 'Điểm trung bình đảng viên chấm · lũy kế') : 'Đang tải số liệu…') + '</small></span></div>' +
       '<div class="h5-body">' + (list.length ? list.map(function (o, i) {
         return '<div class="h5-row"><span class="h5-rk">' + (i + 1) + '</span><span class="h5-n"><b title="' + esc(o.unit) + '">' + esc(o.unit) + '</b><span class="h5-bar"><i style="width:' + Math.min(100, o.avg / 5 * 100).toFixed(1) + '%"></i></span></span><span class="h5-v"><b>' + f2(o.avg) + ' ★</b><small>' + o.n + ' phiếu</small></span></div>';
       }).join('') : '<div class="h5-empty">' + (S.loaded ? 'Chưa có đơn vị nào được đảng viên đánh giá.<br>Mời đảng viên bấm “Đánh giá mức độ hài lòng”.' : 'Đang tải…') + '</div>') +
