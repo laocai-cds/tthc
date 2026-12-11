@@ -73,6 +73,27 @@
       ov.querySelector('#xmX').onclick = close; ov.querySelector('#xmOk').onclick = close;
       ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
       document.addEventListener('keydown', esc);
+      /* kéo thả popup tới mọi vị trí (chuột và cảm ứng); không kéo khi bấm nút */
+      var bx = ov.firstChild, ox = 0, oy = 0, sx = 0, sy = 0, drag = false;
+      bx.style.cursor = 'grab'; bx.style.touchAction = 'none'; bx.title = 'Kéo để di chuyển';
+      bx.addEventListener('pointerdown', function (e) {
+        if (e.button > 0 || e.target.closest('button')) return;
+        drag = true; sx = e.clientX - ox; sy = e.clientY - oy; bx.style.cursor = 'grabbing';
+        try { bx.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      bx.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var r = bx.getBoundingClientRect(), nx = e.clientX - sx, ny = e.clientY - sy;
+        var dx = nx - ox, dy = ny - oy, W = window.innerWidth, H = window.innerHeight, m = 40;
+        if (r.left + dx > W - m) dx = W - m - r.left;
+        if (r.right + dx < m) dx = m - r.right;
+        if (r.top + dy > H - m) dy = H - m - r.top;
+        if (r.bottom + dy < m) dy = m - r.bottom;
+        ox += dx; oy += dy; sx = e.clientX - ox; sy = e.clientY - oy;
+        bx.style.translate = ox + 'px ' + oy + 'px';
+      });
+      var up = function () { drag = false; bx.style.cursor = 'grab'; };
+      bx.addEventListener('pointerup', up); bx.addEventListener('pointercancel', up);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 600); }); else setTimeout(go, 600);
   } catch (e) {}
