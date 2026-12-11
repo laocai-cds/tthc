@@ -99,7 +99,15 @@
     '#hlTop5 .h5-rk{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#f1ece0;color:#6b5320}#hlTop5 .h5-row:nth-child(1) .h5-rk{background:#f4c542;color:#412402}#hlTop5 .h5-row:nth-child(2) .h5-rk{background:#c7cbd3;color:#2c2c2a}#hlTop5 .h5-row:nth-child(3) .h5-rk{background:#f0997b;color:#4a1b0c}' +
     '#hlTop5 .h5-n{min-width:0}#hlTop5 .h5-n b{display:block;font-size:13px;color:#182b44;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hlTop5 .h5-bar{display:block;height:5px;border-radius:99px;background:#f1e6c8;margin-top:5px;overflow:hidden}#hlTop5 .h5-bar i{display:block;height:100%;background:linear-gradient(90deg,#f0b100,#e07a00)}' +
     '#hlTop5 .h5-v{text-align:right;white-space:nowrap}#hlTop5 .h5-v b{display:block;font-size:14px;color:#9a4d00;font-weight:800}#hlTop5 .h5-v small{color:#6b7a90;font-size:11px}#hlTop5 .h5-empty{padding:18px 8px;text-align:center;color:#6b7a90;font-size:13px}#hlTop5 .h5-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px;font-size:11px;color:#7a6a3c}' +
-    '@media print{#hlFab,#hlOv{display:none!important}}';
+    '#hlTop5:hover{box-shadow:0 6px 22px rgba(154,77,0,.22)}#hlTop5 .h5-all{background:none;border:0;padding:2px 0;font:inherit;font-weight:700;color:#9a4d00;cursor:pointer;text-decoration:underline}' +
+    '#hlAll{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px}#hlAll.on{display:flex}' +
+    '#hlAll .ha-box{width:min(860px,100%);max-height:calc(100vh - 28px);background:#fffaf0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:inherit}' +
+    '#hlAll .ha-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:linear-gradient(135deg,#7a4a00,#c47b00);color:#fff;font-weight:800;font-size:15px}#hlAll .ha-head small{display:block;margin-top:2px;font-weight:500;font-size:12px;opacity:.9}' +
+    '#hlAll .ha-x{background:rgba(255,255,255,.2);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}' +
+    '#hlAll .ha-tool{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #f0e2bd}#hlAll .ha-tool input[type=search]{flex:1 1 200px;min-width:0;padding:8px 10px;border:1px solid #e3d3a3;border-radius:9px;font:inherit;font-size:13px;background:#fff}#hlAll .ha-tool label{font-size:12.5px;color:#6b5320;display:flex;align-items:center;gap:5px}' +
+    '#hlAll .ha-wrap{overflow:auto;flex:1;min-height:0}#hlAll table{width:100%;border-collapse:collapse;font-size:13px}#hlAll th{position:sticky;top:0;background:#f6e9c6;color:#6b4a00;text-align:left;padding:8px 10px;font-size:12px;z-index:1}#hlAll td{padding:7px 10px;border-top:1px solid #f0e2bd;color:#182b44}#hlAll td.c,#hlAll th:nth-child(1),#hlAll th:nth-child(3),#hlAll th:nth-child(4){text-align:center}#hlAll tr.no td{color:#8a93a3}#hlAll tr.no em{font-size:12px}#hlAll .st{color:#e0a100;letter-spacing:1px}' +
+    '#hlAll .ha-foot{padding:8px 16px;font-size:11.5px;color:#7a6a3c;border-top:1px solid #f0e2bd;background:#fffaf0}' +
+    '@media print{#hlFab,#hlOv,#hlAll{display:none!important}}';
   document.head.appendChild(css);
 
   /* ---------- Popup nhập phiếu ---------- */
@@ -183,6 +191,39 @@
     var c = e.target.closest('[data-hl-copy]');
     if (c) { var link = location.origin + location.pathname + '?hailong=1', t = c.textContent; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { c.textContent = 'Đã sao chép ✓'; }, function () { window.prompt('Sao chép link phiếu:', link); }); setTimeout(function () { c.textContent = t; }, 1800); }
   });
+
+  /* ---------- Bảng đủ các đơn vị: điểm hài lòng, số phiếu (bấm vào bảng Top 05 để mở) ---------- */
+  var allOv = document.createElement('div'); allOv.id = 'hlAll';
+  allOv.innerHTML = '<div class="ha-box" role="dialog" aria-modal="true" aria-label="Mức độ hài lòng của các đơn vị"><div class="ha-head"><span>⭐ Mức độ hài lòng của đảng viên theo đơn vị<small id="haSub"></small></span><button type="button" class="ha-x" id="haX" aria-label="Đóng">×</button></div>' +
+    '<div class="ha-tool"><input id="haQ" type="search" placeholder="Tìm đơn vị…" autocomplete="off"><label><input type="checkbox" id="haOnly"> Chỉ đơn vị đã có đánh giá</label><button type="button" class="hl-btn" data-hl-open style="padding:6px 12px;font-size:12px">Đánh giá ngay</button></div>' +
+    '<div class="ha-wrap"><table><thead><tr><th>Hạng</th><th>Đơn vị</th><th>Điểm TB</th><th>Số phiếu</th></tr></thead><tbody id="haBody"></tbody></table></div><div class="ha-foot" id="haFoot"></div></div>';
+  function allRows() {
+    var useMonth = S.total.n > 0, by = {};
+    Object.keys(S.by).forEach(function (k) { var o = S.by[k]; by[k] = useMonth ? { avg: o.avg, n: o.n } : { avg: o.allAvg || 0, n: o.allN || 0 }; });
+    var list = units().map(function (u) { var o = by[fold(u)]; return { unit: u, avg: o && o.n > 0 ? o.avg : 0, n: o && o.n > 0 ? o.n : 0 }; });
+    list.sort(function (a, b) { return (b.n > 0) - (a.n > 0) || b.avg - a.avg || b.n - a.n || a.unit.localeCompare(b.unit, 'vi'); });
+    var r = 0; list.forEach(function (o) { o.rank = o.n > 0 ? ++r : 0; });
+    return { list: list, useMonth: useMonth };
+  }
+  function renderAll() {
+    var d = allRows(), q = fold($('haQ').value), only = $('haOnly').checked, rated = d.list.filter(function (o) { return o.n > 0; }).length;
+    var mm = S.month ? (+S.month.slice(5)) + '/' + S.month.slice(0, 4) : '';
+    $('haSub').textContent = (d.useMonth ? 'Tháng ' + mm : 'Lũy kế') + ' · ' + rated + '/' + d.list.length + ' đơn vị đã có đánh giá';
+    var rows = d.list.filter(function (o) { return (!q || fold(o.unit).indexOf(q) >= 0) && (!only || o.n > 0); });
+    $('haBody').innerHTML = rows.length ? rows.map(function (o) {
+      return '<tr class="' + (o.n ? '' : 'no') + '"><td class="c">' + (o.rank || '—') + '</td><td>' + esc(o.unit) + '</td><td class="c">' + (o.n ? '<b>' + f2(o.avg) + '</b> <span class="st">' + stars(o.avg) + '</span>' : '<em>Chưa có đánh giá</em>') + '</td><td class="c">' + (o.n || '—') + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="c" style="padding:18px">Không tìm thấy đơn vị phù hợp.</td></tr>';
+    $('haFoot').textContent = 'Hiển thị ' + rows.length + ' đơn vị · thang điểm 1–5 · chỉ công bố điểm trung bình và số phiếu, không công bố thông tin người chấm.';
+  }
+  function openAll() { document.body.appendChild(allOv); renderAll(); allOv.classList.add('on'); document.documentElement.style.overflow = 'hidden'; }
+  function closeAll() { allOv.classList.remove('on'); document.documentElement.style.overflow = ''; }
+  allOv.addEventListener('mousedown', function (e) { if (e.target === allOv) closeAll(); });
+  allOv.addEventListener('click', function (e) { if (e.target.closest('#haX')) closeAll(); else if (e.target.closest('[data-hl-open]')) { closeAll(); openForm(); } });
+  allOv.addEventListener('input', renderAll); allOv.addEventListener('change', renderAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && allOv.classList.contains('on')) closeAll(); });
+  window.hlOpenAll = openAll;
+  window.addEventListener('hl:loaded', function () { if (allOv.classList.contains('on')) renderAll(); });
+
   /* ---------- Bảng Top 05 đơn vị có mức hài lòng cao, cạnh bảng "Đơn vị tiêu biểu của tháng" ---------- */
   var top5 = document.createElement('section'); top5.id = 'hlTop5'; top5.className = 'panel'; top5.setAttribute('aria-label', 'Top 05 đơn vị có mức hài lòng cao');
   function renderTop5() {
@@ -193,9 +234,10 @@
       '<div class="h5-body">' + (list.length ? list.map(function (o, i) {
         return '<div class="h5-row"><span class="h5-rk">' + (i + 1) + '</span><span class="h5-n"><b title="' + esc(o.unit) + '">' + esc(o.unit) + '</b><span class="h5-bar"><i style="width:' + Math.min(100, o.avg / 5 * 100).toFixed(1) + '%"></i></span></span><span class="h5-v"><b>' + f2(o.avg) + ' ★</b><small>' + o.n + ' phiếu</small></span></div>';
       }).join('') : '<div class="h5-empty">' + (S.loaded ? 'Chưa có đơn vị nào được đảng viên đánh giá.<br>Mời đảng viên bấm “Đánh giá mức độ hài lòng”.' : 'Đang tải…') + '</div>') +
-      '<div class="h5-foot"><span>Thang điểm 1–5</span><button type="button" class="hl-btn" data-hl-open style="padding:5px 11px;font-size:11.5px">Đánh giá ngay</button></div></div>';
+      '<div class="h5-foot"><button type="button" class="h5-all" data-hl-all>Xem tất cả đơn vị ›</button><button type="button" class="hl-btn" data-hl-open style="padding:5px 11px;font-size:11.5px">Đánh giá ngay</button></div></div>';
   }
-  top5.addEventListener('click', function (e) { if (e.target.closest('[data-hl-open]')) openForm(); });
+  top5.addEventListener('click', function (e) { if (e.target.closest('[data-hl-open]')) openForm(); else openAll(); });
+  top5.style.cursor = 'pointer'; top5.title = 'Bấm để xem mức hài lòng của tất cả đơn vị';
   function placeTop5() {
     var tm = $('tmTop3'); if (!tm || !tm.parentNode) return false;
     var row = $('tmRow');
