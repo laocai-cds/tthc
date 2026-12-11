@@ -105,6 +105,7 @@
     '.xmSt path{transform-box:fill-box;transform-origin:50% 50%;animation:xmTw 1.6s ease-in-out infinite}' +
     '.xmFw{transform-box:fill-box;transform-origin:50% 50%;animation:xmBurst 1.8s ease-out infinite}.xmFl{transform-box:fill-box;transform-origin:50% 50%;animation:xmSway 2.2s ease-in-out infinite alternate}.xmEnv{animation:xmSw2 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}' +
     '.xmW1,.xmW2{animation:xmTw 1.2s ease-in-out infinite}.xmW2{animation-delay:.3s}' +
+    '#xmBox.xmLight{color:#2b1a0e}#xmBox.xmLight #xmP{color:#2b1a0e}#xmBox.xmLight #xmS{color:#7a3d00}#xmBox.xmLight #xmT{background:linear-gradient(180deg,#8a2a00,#b8500a);-webkit-background-clip:text;background-clip:text}#xmBox.xmLight:before{border-color:rgba(120,70,0,.5)}' +
     '.xmFlag{transform-box:fill-box;transform-origin:0 50%;animation:xmFlg 1.6s ease-in-out infinite alternate}.xmGear{animation:xmSpin 14s linear infinite}#xmBox img.xmImg{width:min(300px,80%);max-height:230px;object-fit:contain;display:block;margin:2px auto 8px;border-radius:14px;position:relative;z-index:2;box-shadow:0 8px 22px rgba(0,0,0,.4);animation:xmBob 2.6s ease-in-out infinite}' +
     '@keyframes xmFlg{from{transform:skewY(-3deg) scaleX(.97)}to{transform:skewY(3deg) scaleX(1.03)}}@keyframes xmSpin{to{transform:rotate(360deg)}}' +
     '.xmSn{position:absolute;top:-12px;z-index:1;color:#fff;opacity:.9;pointer-events:none;animation:xmFall linear infinite}' +
@@ -121,6 +122,9 @@
     window[name] = function (r) { end(r && r.ok ? r.data : null); };
     sc.onerror = function () { end(null); }; sc.src = API + '?action=popup_img&k=' + k + '&callback=' + name; document.head.appendChild(sc);
   }
+  /* màu nền popup tùy chọn (#rrggbb): sinh dải màu sáng–tối từ một màu gốc; màu nhạt thì đổi chữ sang tối */
+  function mix(h, t, p) { var n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = function (v) { return Math.round(v + (t - v) * p); }; return '#' + [f(r), f(g), f(b)].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
+  function lum(h) { var n = parseInt(h.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; }
   var busy = false;
   function show(k, c, remember, next) {
     var t = T[k], old = document.getElementById('xmOv'); if (old) old.remove();
@@ -133,6 +137,7 @@
       '<div id="xmS">' + esc0(t.sub()) + '</div><h2 id="xmT">' + esc0(c.title || t.title) + '</h2><p id="xmP">' + esc0(c.text || t.text) + '</p>' +
       (link ? '<a id="xmOk" href="' + esc0(link) + '" target="_blank" rel="noopener">' + esc0(c.btn || 'Xem chi tiết') + '</a>' : '<button type="button" id="xmOk">' + esc0(t.btn) + '</button>') + '</div>';
     var box = ov.firstChild;
+    if (/^#[0-9a-f]{6}$/i.test(c.color || '')) { box.style.background = 'radial-gradient(120% 90% at 50% 0,' + mix(c.color, 255, .18) + ' 0,' + c.color + ' 55%,' + mix(c.color, 0, .35) + ' 100%)'; if (lum(c.color) > .6) box.classList.add('xmLight'); }
     if (t.snow || t.petals) for (var i = 0; i < 22; i++) {
       var s = document.createElement('span'); s.className = 'xmSn'; s.textContent = t.petals ? (i % 2 ? '✿' : '❀') : (i % 3 ? '❄' : '•');
       if (t.petals) s.style.color = '#ffd23f';
