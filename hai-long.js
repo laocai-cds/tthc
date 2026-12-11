@@ -106,7 +106,7 @@
     '<div class="hl-f" style="margin-bottom:0">Mức độ hài lòng <i>*</i></div><div id="hlStars" role="radiogroup" aria-label="Chấm từ 1 đến 5 sao"></div><div id="hlLbl"></div>' +
     '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="4" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label></div><div class="hl-col">' +
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
-    '<div class="hl-2"><label class="hl-f">Số điện thoại<input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
+    '<div class="hl-2"><label class="hl-f">Số điện thoại <i>*</i><input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
     '<label class="hl-f">Email<input id="hlMail" type="email" maxlength="80" autocomplete="email" placeholder="ten@email.com"></label></div>' +
     '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<p class="hl-note">Thông tin cá nhân chỉ dùng để xác nhận phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
@@ -136,7 +136,7 @@
     if (!hit) return setMsg('Vui lòng chọn đúng đơn vị trong danh sách gợi ý.', 'bad');
     if (!score) return setMsg('Vui lòng chấm số sao (1–5).', 'bad');
     if (name.length < 2) return setMsg('Vui lòng nhập họ và tên.', 'bad');
-    if (ph && ph.replace(/\D/g, '').length < 9) return setMsg('Số điện thoại chưa đúng.', 'bad');
+    if (ph.replace(/\D/g, '').length < 9) return setMsg(ph ? 'Số điện thoại chưa đúng.' : 'Vui lòng nhập số điện thoại.', 'bad');
     if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return setMsg('Email chưa đúng.', 'bad');
     var btn = $('hlSend'); btn.disabled = true; setMsg('Đang gửi…');
     var payload = { type: 'hl', u: hit, s: score, k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, h: $('hlHp').value };

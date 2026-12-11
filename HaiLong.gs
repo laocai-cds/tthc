@@ -45,7 +45,7 @@ function hlSubmit_(p) {
   if (!unit || !(s >= 1 && s <= 5) || Math.floor(s) !== s || key.length < 8) return { ok: false, error: 'Dữ liệu không hợp lệ.' };
   if (name.length < 2) return { ok: false, error: 'Vui lòng nhập họ tên.' };
   if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return { ok: false, error: 'Email không hợp lệ.' };
-  if (phone && phone.replace(/\D/g, '').length < 9) return { ok: false, error: 'Số điện thoại không hợp lệ.' };
+  if (phone.replace(/\D/g, '').length < 9) return { ok: false, error: 'Vui lòng nhập số điện thoại hợp lệ.' };
   if (p.h) return { ok: true }; // ô bẫy (honeypot): bỏ qua im lặng
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
