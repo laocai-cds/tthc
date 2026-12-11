@@ -8,8 +8,8 @@
   function flagArt(big, sub) {
     return '<svg viewBox="0 0 220 200" role="img" aria-label="Quốc kỳ Việt Nam"><rect x="38" y="16" width="6" height="150" rx="3" fill="#e8d9a8"/><circle cx="41" cy="14" r="6" fill="#ffd166"/>' +
       '<g class="xmFlag"><path d="M44 24C80 10 110 38 160 22L160 104C110 120 80 92 44 106Z" fill="#da251d" stroke="#fff3c4" stroke-width="2"/><path fill="#ffff00" d="' + star(100, 64, 24) + '"/></g>' +
-      '<text x="110" y="156" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="46" fill="#ffd166" stroke="#b8860b" stroke-width="1.4">' + big + '</text>' +
-      '<text x="110" y="182" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#fff3c4" font-style="italic">' + sub + '</text></svg>';
+      '<text x="110" y="156" text-anchor="middle" font-family="Times New Roman,Times,serif" font-weight="700" font-size="46" fill="#ffd166" stroke="#b8860b" stroke-width="1.4">' + big + '</text>' +
+      '<text x="110" y="182" text-anchor="middle" font-family="Times New Roman,Times,serif" font-size="13" fill="#fff3c4" font-style="italic">' + sub + '</text></svg>';
   }
   var ART = {
     xmas: function () { return '<svg viewBox="0 0 220 230" role="img" aria-label="Ông già Noel"><defs><linearGradient id="xmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e53935"/><stop offset="1" stop-color="#b71c1c"/></linearGradient></defs>' +
@@ -34,7 +34,7 @@
       var b = '', cols = ['#ffd166', '#ff7b9c', '#7bdff2', '#b8f2a0'], pos = [[60, 70], [150, 55], [105, 120]];
       pos.forEach(function (p, k) { var l = ''; for (var a = 0; a < 12; a++) { var r = a * Math.PI / 6; l += '<line x1="' + (p[0] + Math.cos(r) * 8).toFixed(1) + '" y1="' + (p[1] + Math.sin(r) * 8).toFixed(1) + '" x2="' + (p[0] + Math.cos(r) * 30).toFixed(1) + '" y2="' + (p[1] + Math.sin(r) * 30).toFixed(1) + '" />'; }
         b += '<g class="xmFw" style="animation-delay:' + (k * 0.6) + 's;color:' + cols[k] + '" transform-origin="' + p[0] + ' ' + p[1] + '"><g stroke="currentColor" stroke-width="3" stroke-linecap="round">' + l + '</g><circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="currentColor"/></g>'; });
-      return '<svg viewBox="0 0 220 200" role="img" aria-label="Pháo hoa năm mới">' + b + '<text x="110" y="182" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="58" fill="#ffd166" stroke="#b8860b" stroke-width="1.5">' + (YEAR + (new Date().getMonth() > 5 ? 1 : 0)) + '</text></svg>';
+      return '<svg viewBox="0 0 220 200" role="img" aria-label="Pháo hoa năm mới">' + b + '<text x="110" y="182" text-anchor="middle" font-family="Times New Roman,Times,serif" font-weight="700" font-size="58" fill="#ffd166" stroke="#b8860b" stroke-width="1.5">' + (YEAR + (new Date().getMonth() > 5 ? 1 : 0)) + '</text></svg>';
     },
     tet: function () {
       var fl = '', P = [[50, 60], [98, 40], [150, 70], [78, 105], [130, 120], [175, 38], [30, 118]];
@@ -48,7 +48,7 @@
     laodong: function () {
       var teeth = ''; for (var a = 0; a < 12; a++) teeth += '<rect x="-7" y="-52" width="14" height="16" rx="3" transform="rotate(' + (a * 30) + ')"/>';
       return '<svg viewBox="0 0 220 200" role="img" aria-label="Quốc tế Lao động"><g transform="translate(110 88)"><g class="xmGear" fill="#ffd166" stroke="#b8860b" stroke-width="2">' + teeth + '<circle r="44"/></g><circle r="26" fill="#b01218" stroke="#b8860b" stroke-width="2"/><path fill="#ffd23f" d="' + star(0, 1, 20) + '"/></g>' +
-        '<text x="110" y="188" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="40" fill="#ffd166" stroke="#b8860b" stroke-width="1.2">1·5</text></svg>';
+        '<text x="110" y="188" text-anchor="middle" font-family="Times New Roman,Times,serif" font-weight="700" font-size="40" fill="#ffd166" stroke="#b8860b" stroke-width="1.2">1·5</text></svg>';
     },
     notice: function () {
       return '<svg viewBox="0 0 220 170" role="img" aria-label="Thông báo"><g class="xmArm" style="transform-origin:60% 60%"><path d="M40 70v34l86 40V30z" fill="#ffd166" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="18" y="72" width="30" height="30" rx="6" fill="#fff"/><path d="M52 104l10 40h22l-8-36" fill="#fff"/></g><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path class="xmW1" d="M148 66c10 10 10 24 0 34"/><path class="xmW2" d="M166 50c20 18 20 58 0 76"/></g></svg>';
@@ -95,7 +95,7 @@
     '#xmBox:before{content:"";position:absolute;inset:8px;border-radius:16px;border:1.5px dashed rgba(255,225,150,.55);pointer-events:none}' +
     '#xmX{position:absolute;top:10px;right:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;background:#fff;color:#8e1b1b;font:700 22px/36px Arial,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}#xmX:hover{background:#ffe9a8}' +
     '#xmBox svg{width:min(250px,62%);height:auto;display:block;margin:2px auto 6px;position:relative;z-index:2;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));animation:xmBob 2.6s ease-in-out infinite}' +
-    '#xmT{position:relative;z-index:2;margin:4px 0 4px;font:700 clamp(24px,6.4vw,32px)/1.15 "Noto Serif",Georgia,serif;background:linear-gradient(180deg,#fff7d1,#f7c948 55%,#d89a1c);-webkit-background-clip:text;background-clip:text;color:transparent;animation:xmShine 3s ease-in-out infinite}' +
+    '#xmT{position:relative;z-index:2;margin:4px 0 4px;font:700 clamp(24px,6.4vw,32px)/1.15 "Times New Roman",Times,"Noto Serif",serif;background:linear-gradient(180deg,#fff7d1,#f7c948 55%,#d89a1c);-webkit-background-clip:text;background-clip:text;color:transparent;animation:xmShine 3s ease-in-out infinite}' +
     '#xmS{position:relative;z-index:2;margin:0 0 10px;font:600 15px/1.4 "Be Vietnam Pro",system-ui,sans-serif;color:#ffeab0;letter-spacing:.06em;text-transform:uppercase}' +
     '#xmP{position:relative;z-index:2;margin:0 auto 14px;max-width:360px;font:400 14.5px/1.55 "Be Vietnam Pro",system-ui,sans-serif;color:#fff;white-space:pre-line}' +
     '#xmOk{position:relative;z-index:2;border:0;cursor:pointer;padding:10px 26px;border-radius:999px;font:700 14px "Be Vietnam Pro",system-ui,sans-serif;color:#7a1414;background:linear-gradient(180deg,#ffe9a8,#f1b92f);box-shadow:0 4px 12px rgba(0,0,0,.3);text-decoration:none;display:inline-block;animation:xmPulse 1.8s ease-in-out infinite}#xmOk:hover{filter:brightness(1.07)}' +
