@@ -1,7 +1,6 @@
 /**
- * MỨC ĐỘ HÀI LÒNG của đảng viên đối với 103 đơn vị – phiếu khảo sát (khao-sat.html) + số liệu hiển thị trên cổng tthc.
+ * MỨC ĐỘ HÀI LÒNG của đảng viên đối với 103 đơn vị – phiếu đánh giá (popup trong hai-long.js) + số liệu hiển thị trên cổng tthc.
  * Dán vào dự án Apps Script "Input DangPhi" (file riêng HaiLong.gs, dùng chung SPREADSHEET_ID của Code.gs), rồi thêm vào doGet:
- *   else if (p.action === 'hl_submit') out = hlSubmit_(p);
  *   else if (p.action === 'hl_get') out = hlGet_(p);
  * và vào doPost (cạnh các nhánh data.type): data.type === 'hl' ? hlSubmit_(data) : ...
  *   (phiếu gửi bằng POST để họ tên, số điện thoại, email không nằm trên đường dẫn)
