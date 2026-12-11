@@ -33,3 +33,22 @@
  /* Nút luôn được xuống dòng, không tràn */
  .ha-tool,.h5-foot,.announcement-dialog footer,.import-dialog footer{flex-wrap:wrap}
 }
+
+/* Bảng xếp hạng tiến độ tổng (tpOverlay): cột Đơn vị không bị ép về 0 */
+@media(max-width:640px){
+ html body .tp-dlg .tp-t col.c-rk{width:28px!important}
+ html body .tp-dlg .tp-t col.c-tot{width:46px!important}
+ html body .tp-dlg .tp-t col.c-p{width:41px!important}
+ html body .tp-dlg .tp-t col.c-u{width:auto!important}
+ html body .tp-dlg .tp-t col.c-hl,html body .tp-dlg .tp-t col.c-df,html body .tp-dlg .tp-t col.c-st{display:none!important;width:0!important}
+ html body .tp-dlg .tp-t th,html body .tp-dlg .tp-t td{padding-left:1px!important;padding-right:1px!important}
+ html body .tp-dlg .tp-t td.u{padding-left:4px!important;padding-right:2px!important;overflow-wrap:anywhere;word-break:normal!important;line-height:1.25}
+ html body .tp-dlg .tp-t td.u small{white-space:normal!important;overflow:hidden;text-overflow:ellipsis;display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+ html body .tp-dlg .tp-t th::before{font-size:8.5px!important}
+ html body .tp-dlg .tp-t td .tp-ch,html body .tp-dlg .tp-t td .tp-cb,html body .tp-dlg .tp-t td .tp-tot b{font-size:9.5px!important;padding-left:2px!important;padding-right:2px!important;min-width:0!important;letter-spacing:-.2px}
+ html body .tp-dlg .tp-t td .tp-rk{transform:scale(.8);margin:0 -4px}
+ html body .tp-dlg .tp-t th:nth-child(1),html body .tp-dlg .tp-t td:nth-child(1),html body .tp-dlg .tp-t th:nth-child(2),html body .tp-dlg .tp-t td:nth-child(2){position:static!important;left:auto!important;box-shadow:none!important}
+ html body .tp-dlg .tp-t td.u{font-size:11.5px!important}
+ html body .tp-dlg .tp-t td.u small{font-size:9.5px!important}
+ html body .tp-dlg .tp-t tbody td{height:auto!important}
+}
