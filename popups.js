@@ -131,7 +131,7 @@
     var link = c.link && /^https?:\/\//i.test(c.link) ? c.link : '';
     ov.innerHTML = '<div id="xmBox" class="th-' + t.th + '"><button type="button" id="xmX" aria-label="Đóng">×</button><span id="xmArt">' + (imgSrc ? '<img class="xmImg" alt="" src="' + esc0(imgSrc) + '">' : ART[k]()) + '</span>' +
       '<div id="xmS">' + esc0(t.sub()) + '</div><h2 id="xmT">' + esc0(c.title || t.title) + '</h2><p id="xmP">' + esc0(c.text || t.text) + '</p>' +
-      (link ? '<a id="xmOk" href="' + esc0(link) + '" target="_blank" rel="noopener">' + esc0(c.btn || 'Xem chi tiết') + '</a><button type="button" id="xmLk" class="xmDis" style="display:none"></button>' : '<button type="button" id="xmOk">' + esc0(t.btn) + '</button>') + '</div>';
+      (link ? '<a id="xmOk" href="' + esc0(link) + '" target="_blank" rel="noopener">' + esc0(c.btn || 'Xem chi tiết') + '</a>' : '<button type="button" id="xmOk">' + esc0(t.btn) + '</button>') + '</div>';
     var box = ov.firstChild;
     if (t.snow || t.petals) for (var i = 0; i < 22; i++) {
       var s = document.createElement('span'); s.className = 'xmSn'; s.textContent = t.petals ? (i % 2 ? '✿' : '❀') : (i % 3 ? '❄' : '•');
@@ -148,6 +148,7 @@
       if (next) setTimeout(next, 300);
     };
     document.head.appendChild(css); document.body.appendChild(ov);
+    if (link) { var art = ov.querySelector('#xmArt'); art.style.cursor = 'pointer'; art.title = 'Bấm để mở liên kết'; var dn = null; art.addEventListener('pointerdown', function (e) { dn = [e.clientX, e.clientY]; }); art.addEventListener('click', function (e) { if (dn && Math.abs(e.clientX - dn[0]) + Math.abs(e.clientY - dn[1]) < 6) { window.open(link, '_blank', 'noopener'); close(); } }); }
     ov.querySelector('#xmX').onclick = close; ov.querySelector('#xmOk').addEventListener('click', function () { if (!link) close(); else setTimeout(close, 100); });
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     document.addEventListener('keydown', esc);

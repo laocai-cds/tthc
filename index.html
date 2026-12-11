@@ -7225,7 +7225,7 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <label class="pcp-l">Tiêu đề<input type="text" id="pcpTitle" maxlength="60" placeholder="Để trống để dùng tiêu đề mặc định"></label>
 <label class="pcp-l">Nội dung / lời chúc<textarea id="pcpText" rows="4" maxlength="400" placeholder="Để trống để dùng lời chúc mặc định"></textarea></label>
 <div class="pcp-l" id="pcpImgBox">Ảnh popup (thay cho hình minh họa mặc định)<div class="pcp-img"><img id="pcpImgPrev" alt="" hidden><div><input type="file" id="pcpImgFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="btn" id="pcpImgDel">Dùng hình mặc định</button></div></div><input type="url" id="pcpImgUrl" placeholder="hoặc dán link ảnh https://… (ảnh lớn, giữ nguyên chất lượng)"><small id="pcpImgNote">Ảnh tải lên được thu nhỏ còn khoảng 600px để nhẹ và tải nhanh.</small></div>
-<div class="pcp-r" id="pcpLinkRow"><label class="pcp-l">Đường dẫn nút (tuỳ chọn)<input type="url" id="pcpLink" placeholder="https://…"></label><label class="pcp-l">Chữ trên nút<input type="text" id="pcpBtn" maxlength="24" placeholder="Xem chi tiết"></label></div>
+<div class="pcp-r" id="pcpLinkRow"><label class="pcp-l">Link web khi bấm vào popup (tuỳ chọn)<input type="url" id="pcpLink" placeholder="https://…"></label><label class="pcp-l">Chữ trên nút<input type="text" id="pcpBtn" maxlength="24" placeholder="Xem chi tiết"></label></div>
 <div class="pcp-act"><button type="button" class="btn" id="pcpTest">👁 Xem thử</button><button type="button" class="btn primary" id="pcpSave">💾 Lưu</button><span id="pcpMsg"></span></div></div></div>
 <style>#pcpOv{position:fixed;inset:0;z-index:99999;background:rgba(15,25,40,.5);display:none;align-items:center;justify-content:center;padding:14px}#pcpOv.on{display:flex}#pcpBox{background:#fff;border-radius:16px;padding:18px 20px;width:min(520px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}#pcpBox h3{margin:0 0 4px}.pcp-sub{margin:0 0 12px;color:#5d6b82;font-size:13px}.pcp-l{display:block;margin:0 0 10px;font-size:13px;font-weight:600;color:#26354d}.pcp-l input,.pcp-l select,.pcp-l textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #c9d3e0;border-radius:9px;font:inherit;font-weight:400}.pcp-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcp-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pcpMsg{font-size:13px;color:#5d6b82}#pcpMsg.bad{color:#a3231b}#pcpBox .pcp-img{display:flex;gap:12px;align-items:center;margin:6px 0}#pcpImgPrev{width:96px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #cfd8d4;background:#f3f6f5}#pcpBox .pcp-img>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#pcpImgNote{color:#667;font-size:12px}</style>
 <button type="button" id="pbOpen" hidden>Theo dõi phân bổ đảng phí</button>
@@ -7619,10 +7619,10 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
     var pm=function(t,bad){var m=g('pcpMsg');m.textContent=t||'';m.className=bad?'bad':''},typ=function(){return g('pcpType').value};
     var of=function(k){return Object.assign({title:'',text:'',link:'',btn:'',imgUrl:''},DEFS[k],all[k]||{})};
     function showPrev(k){var im=g('pcpImgPrev'),c=of(k),src=pend[k]!==undefined?pend[k]:(c.imgUrl||'');im.hidden=!src;if(src)im.src=src;else if(c.imgv&&pend[k]===undefined){im.hidden=true;g('pcpImgNote').textContent='Đang dùng ảnh đã tải lên trước đó.'}else g('pcpImgNote').textContent='Ảnh tải lên được thu nhỏ còn khoảng 600px để nhẹ và tải nhanh.'}
-    function fill(k){var c=of(k);g('pcpMode').value=c.mode;g('pcpFrom').value=c.from;g('pcpTo').value=c.to;g('pcpFreq').value=c.freq;g('pcpTitle').value=c.title||'';g('pcpText').value=c.text||'';g('pcpLink').value=c.link||'';g('pcpBtn').value=c.btn||'';g('pcpLinkRow').style.display=k==='notice'?'':'none';g('pcpImgUrl').value=c.imgUrl||'';g('pcpImgFile').value='';showPrev(k)}
+    function fill(k){var c=of(k);g('pcpMode').value=c.mode;g('pcpFrom').value=c.from;g('pcpTo').value=c.to;g('pcpFreq').value=c.freq;g('pcpTitle').value=c.title||'';g('pcpText').value=c.text||'';g('pcpLink').value=c.link||'';g('pcpBtn').value=c.btn||'';g('pcpLinkRow').style.display='';g('pcpImgUrl').value=c.imgUrl||'';g('pcpImgFile').value='';showPrev(k)}
     function read(){var c={mode:g('pcpMode').value,from:g('pcpFrom').value,to:g('pcpTo').value,freq:g('pcpFreq').value,title:g('pcpTitle').value.trim().slice(0,60),text:g('pcpText').value.trim().slice(0,400),v:Date.now()};
       c.imgUrl=/^https:\/\//i.test(g('pcpImgUrl').value.trim())?g('pcpImgUrl').value.trim().slice(0,400):'';
-      if(typ()==='notice'){c.link=g('pcpLink').value.trim().slice(0,300);c.btn=g('pcpBtn').value.trim().slice(0,24)}return c}
+      c.link=/^https?:\/\//i.test(g('pcpLink').value.trim())?g('pcpLink').value.trim().slice(0,300):'';c.btn=g('pcpBtn').value.trim().slice(0,24);return c}
     var last='xmas';
     g('pcpType').onchange=function(){all[last]=read();last=typ();fill(last)};
     g('popupCtlOpen').addEventListener('click',async function(){
@@ -8610,5 +8610,5 @@ html body #admList[open]>summary::after{transform:rotate(-135deg)}
 html body #admList .mlist-b{padding:10px 12px 12px}
 html body #admList #admFind{width:100%;box-sizing:border-box;margin:0 0 10px;padding:8px 12px;border:1px solid #c9d4e6;border-radius:10px;font:inherit;font-size:13px}
 </style>
-<script src="popups.js?v=20261211f" defer></script>
+<script src="popups.js?v=20261211g" defer></script>
 </body></html>
