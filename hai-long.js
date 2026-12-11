@@ -88,8 +88,8 @@
     '#hlLbl{min-height:20px;font-weight:800;color:#9a4d00;font-size:14px;margin-bottom:8px}#hlBox .hl-note{font-size:12px;color:#6b7a90;margin:2px 0 10px}' +
     '#hlBox .hl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#hlMsg{font-size:13px;color:#5d6b82;flex:1;min-width:140px}#hlMsg.bad{color:#a3231b;font-weight:700}#hlMsg.ok{color:#0d6b4a;font-weight:700}' +
     '#hlBox .hl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
-    '#hlFab{position:fixed;left:14px;bottom:14px;z-index:9000;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(110deg,#e0a800,#f4c430);color:#4a2f00;box-shadow:0 8px 20px rgba(120,80,0,.3)}#hlFab:hover{filter:brightness(1.06)}' +
-    '@media(min-width:901px){#hlFab{left:412px}}@media print{#hlFab,#hlOv{display:none!important}}';
+    '#hlFab{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(110deg,#e0a800,#f4c430);color:#4a2f00;box-shadow:0 8px 20px rgba(120,80,0,.3)}#hlFab:hover{filter:brightness(1.06)}' +
+    '@media print{#hlFab,#hlOv{display:none!important}}';
   document.head.appendChild(css);
 
   /* ---------- Popup nhập phiếu ---------- */
