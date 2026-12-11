@@ -79,7 +79,7 @@
     '.hl-btn:hover{filter:brightness(1.07)}.hl-btn.g{background:#fff;color:#7a4a00;border:1px solid #e3cf9b;box-shadow:none}.hl-btn[disabled]{opacity:.6;cursor:wait}' +
     '@media(max-width:900px){#hlCard{grid-template-columns:1fr}#hlCard .hl-act{flex-direction:row;flex-wrap:wrap}}' +
     '#hlOv{position:fixed;inset:0;z-index:10090;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,22,42,.6);backdrop-filter:blur(3px);font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;color:#172c4a}#hlOv.on{display:flex}' +
-    '#hlBox{background:#fff;border-radius:18px;width:min(560px,100%);max-height:96vh;overflow:auto;box-shadow:0 30px 80px rgba(5,15,35,.5);padding:18px 22px 20px}' +
+    '#hlBox{background:#fff;border-radius:18px;width:min(1040px,100%);max-height:98vh;overflow:auto;box-shadow:0 30px 80px rgba(5,15,35,.5);padding:20px 28px 22px}#hlBox .hl-g{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}#hlBox .hl-col{min-width:0}#hlBox .hl-lead{font-size:14px}#hlBox .hl-row{border-top:1px solid #e3e9f1;padding-top:12px;margin-top:4px}@media(max-width:820px){#hlBox .hl-g{grid-template-columns:1fr}#hlBox{padding:16px}}' +
     '#hlBox h3{margin:0 0 2px;font-size:19px;color:#8f0b12}#hlBox .hl-lead{margin:0 0 12px;color:#5d6b82;font-size:13px}' +
     '#hlBox label.hl-f{display:block;margin:0 0 10px;font-size:13px;font-weight:700;color:#26354d}#hlBox label.hl-f i{color:#c4161c;font-style:normal}' +
     '#hlBox input,#hlBox textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border:1px solid #c9d3e0;border-radius:10px;font:inherit;font-weight:400;font-size:14px}' +
@@ -102,15 +102,15 @@
     '<div id="hlBox"><button type="button" class="hl-btn g" id="hlClose" style="float:right;padding:6px 12px">Đóng</button>' +
     '<h3 id="hlTtl">⭐ Mức độ hài lòng của đảng viên</h3>' +
     '<p class="hl-lead">Đồng chí vui lòng chọn đơn vị và cho biết mức độ hài lòng khi thực hiện thủ tục (chuyển sinh hoạt, nhận xét, thu nộp đảng phí…).</p>' +
-    '<label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
+    '<div class="hl-g"><div class="hl-col"><label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
     '<div class="hl-f" style="margin-bottom:0">Mức độ hài lòng <i>*</i></div><div id="hlStars" role="radiogroup" aria-label="Chấm từ 1 đến 5 sao"></div><div id="hlLbl"></div>' +
+    '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="4" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label></div><div class="hl-col">' +
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
     '<div class="hl-2"><label class="hl-f">Số điện thoại<input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
     '<label class="hl-f">Email<input id="hlMail" type="email" maxlength="80" autocomplete="email" placeholder="ten@email.com"></label></div>' +
-    '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="3" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label>' +
     '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<p class="hl-note">Thông tin cá nhân chỉ dùng để xác nhận phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
-    '<div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div>';
+    '</div></div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div>';
   document.body.appendChild(ov);
   var score = 0;
   function paintStars() {
