@@ -21,9 +21,17 @@
       '#xmP{position:relative;z-index:2;margin:0 auto 14px;max-width:360px;font:400 14.5px/1.55 "Be Vietnam Pro",system-ui,sans-serif;color:#fff}' +
       '#xmOk{position:relative;z-index:2;border:0;cursor:pointer;padding:10px 26px;border-radius:999px;font:700 14px "Be Vietnam Pro",system-ui,sans-serif;color:#7a1414;background:linear-gradient(180deg,#ffe9a8,#f1b92f);box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
       '#xmOk:hover{filter:brightness(1.07)}' +
+      '#xmBox svg{animation:xmBob 2.6s ease-in-out infinite}' +
+      '.xmArm{transform-box:fill-box;transform-origin:20% 90%;animation:xmWave 1s ease-in-out infinite alternate}' +
+      '.xmPom{transform-box:fill-box;transform-origin:50% 50%;animation:xmPom 1.3s ease-in-out infinite alternate}' +
+      '.xmEye{transform-box:fill-box;transform-origin:50% 50%;animation:xmBlink 4s infinite}' +
+      '.xmSt path{transform-box:fill-box;transform-origin:50% 50%;animation:xmTw 1.6s ease-in-out infinite}' +
+      '#xmBox:after{content:"";position:absolute;left:50%;top:26%;width:280px;height:280px;margin-left:-140px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,120,.38),rgba(255,215,120,0) 68%);animation:xmGlow 2.6s ease-in-out infinite;pointer-events:none;z-index:1}' +
+      '#xmT{animation:xmShine 3s ease-in-out infinite;background-size:100% 200%}' +
+      '#xmOk{animation:xmPulse 1.8s ease-in-out infinite}' +
       '.xmSn{position:absolute;top:-12px;z-index:1;color:#fff;opacity:.9;pointer-events:none;animation:xmFall linear infinite}' +
-      '@keyframes xmFall{to{transform:translateY(560px) rotate(300deg)}}@keyframes xmIn{from{opacity:0}}@keyframes xmPop{from{opacity:0;transform:scale(.82) translateY(18px)}}' +
-      '@media(prefers-reduced-motion:reduce){.xmSn{animation:none;display:none}#xmBox{animation:none}}';
+      '@keyframes xmBob{50%{transform:translateY(-7px) rotate(-1.2deg)}}@keyframes xmWave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}@keyframes xmPom{from{transform:translate(-3px,1px)}to{transform:translate(4px,-2px)}}@keyframes xmBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes xmTw{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}@keyframes xmGlow{50%{opacity:.45;transform:scale(1.12)}}@keyframes xmShine{50%{filter:brightness(1.25)}}@keyframes xmPulse{50%{transform:scale(1.06);box-shadow:0 4px 18px rgba(255,215,120,.7)}}@keyframes xmFall{to{transform:translateY(560px) translateX(24px) rotate(300deg)}}@keyframes xmIn{from{opacity:0}}@keyframes xmPop{from{opacity:0;transform:scale(.82) translateY(18px)}}' +
+      '@media(prefers-reduced-motion:reduce){.xmSn{display:none}#xmBox,#xmBox *,#xmBox:after{animation:none!important}}';
     var svg = '<svg viewBox="0 0 220 230" role="img" aria-label="Ông già Noel"><defs><linearGradient id="xmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e53935"/><stop offset="1" stop-color="#b71c1c"/></linearGradient></defs>' +
       '<ellipse cx="110" cy="222" rx="62" ry="6" fill="#000" opacity=".25"/>' +
       '<rect x="72" y="186" width="30" height="34" rx="8" fill="#3b2a24"/><rect x="118" y="186" width="30" height="34" rx="8" fill="#3b2a24"/>' +
@@ -31,16 +39,17 @@
       '<rect x="56" y="150" width="108" height="16" fill="#222"/><rect x="98" y="147" width="24" height="22" rx="3" fill="#f7c948"/><rect x="104" y="153" width="12" height="10" rx="2" fill="#b71c1c"/>' +
       '<rect x="56" y="196" width="108" height="14" rx="7" fill="#fff"/><rect x="104" y="80" width="12" height="70" fill="#fff" opacity=".0"/>' +
       '<rect x="100" y="80" width="20" height="68" fill="#fff" opacity=".0"/>' +
-      '<path d="M164 100c18-6 28-22 30-40" stroke="#c62828" stroke-width="22" stroke-linecap="round" fill="none"/><circle cx="196" cy="54" r="12" fill="#2e7d32"/>' +
+      '<g class="xmArm"><path d="M164 100c18-6 28-22 30-40" stroke="#c62828" stroke-width="22" stroke-linecap="round" fill="none"/><circle cx="196" cy="54" r="12" fill="#2e7d32"/></g>' +
       '<path d="M56 100c-10 10-14 26-8 40" stroke="#c62828" stroke-width="22" stroke-linecap="round" fill="none"/><circle cx="46" cy="146" r="12" fill="#2e7d32"/>' +
       '<circle cx="110" cy="66" r="38" fill="#f6d4b4"/>' +
       '<path d="M66 70c0 40 20 62 44 62s44-22 44-62c-10 12-26 16-44 16S76 82 66 70z" fill="#fff"/>' +
       '<path d="M84 86c8-6 18-8 26-8s18 2 26 8c-4 10-14 14-26 14s-22-4-26-14z" fill="#fff"/>' +
       '<circle cx="110" cy="74" r="7" fill="#e57368"/>' +
-      '<path d="M90 62q5-6 10 0M120 62q5-6 10 0" stroke="#3b2a24" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<g class="xmEye"><path d="M90 62q5-6 10 0M120 62q5-6 10 0" stroke="#3b2a24" stroke-width="3" fill="none" stroke-linecap="round"/></g>' +
       '<path d="M98 94q12 12 24 0" stroke="#b71c1c" stroke-width="4" fill="none" stroke-linecap="round"/>' +
       '<path d="M68 52c0-34 22-50 52-48 20 2 32 12 34 32-24-8-56-8-86 16z" fill="url(#xmg)"/>' +
-      '<rect x="64" y="38" width="92" height="16" rx="8" fill="#fff"/><circle cx="160" cy="14" r="11" fill="#fff"/></svg>';
+      '<rect x="64" y="38" width="92" height="16" rx="8" fill="#fff"/><circle class="xmPom" cx="160" cy="14" r="11" fill="#fff"/>' +
+      '<g class="xmSt"><path d="M24 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe9a8"/><path d="M192 120l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#ffe9a8" style="animation-delay:-.7s"/><path d="M30 150l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" style="animation-delay:-1.3s"/></g></svg>';
     var ov = document.createElement('div');
     ov.id = 'xmOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'xmT');
     ov.innerHTML = '<div id="xmBox"><button type="button" id="xmX" aria-label="Đóng">×</button>' + svg +
