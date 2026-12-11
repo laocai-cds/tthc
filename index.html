@@ -775,8 +775,8 @@ function rptUnitInfo(m,maps,unit){const its=maps.map(mp=>mp.get(unit)).filter(Bo
  its.forEach(it=>String(it.u.owner||'').split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const k=x.toLowerCase();if(!seen.has(k)){seen.add(k);ow.push(x)}}));
  return{owner:ow.length?(ow.length>3?ow.slice(0,3).join('; ')+' …':ow.join('; ')):'—',guided:its.filter(it=>it.u.guided==='Có').length+'/'+m.procs.length}}
 function rptUnitTable(m){const maps=m.procs.map(x=>new Map(x.rows.map(r=>[r.u.unit,r])));
- const rows=m.ranking.map((r,i)=>{const f=rptUnitInfo(m,maps,r.unit);return[i+1,r.unit,f.owner,rptPct(r.average),...m.procs.map((x,k)=>{const v=r.values[k],it=maps[k].get(r.unit);return v===null||v===undefined?'—':rptPct(v)+(it?'\n'+rptSub(x,it.u):'')}),f.guided,rptUnitStatus(r.average)]});
- const n=m.procs.length;return{head:['Hạng','Đơn vị','Cán bộ phụ trách','Tiến độ bình quân',...m.procs.map(x=>x.p.short),'Đã hướng dẫn','Trạng thái'],rows,w:[650,2200,1900,950,...m.procs.map(()=>1800),950,1250],c:[0,3,...m.procs.map((_,k)=>4+k),4+n,5+n]}}
+ const rows=m.ranking.map((r,i)=>{const f=rptUnitInfo(m,maps,r.unit);return[i+1,r.unit,f.owner,rptPct(r.average),...m.procs.map((x,k)=>{const v=r.values[k],it=maps[k].get(r.unit);return v===null||v===undefined?'—':rptPct(v)+(it?'\n'+rptSub(x,it.u):'')}),f.guided,window.hlText?window.hlText(r.unit):'—',rptUnitStatus(r.average)]});
+ const n=m.procs.length;return{head:['Hạng','Đơn vị','Cán bộ phụ trách','Tiến độ bình quân',...m.procs.map(x=>x.p.short),'Đã hướng dẫn','Hài lòng (điểm TB/5)','Trạng thái'],rows,w:[650,2200,1900,950,...m.procs.map(()=>1800),950,1200,1250],c:[0,3,...m.procs.map((_,k)=>4+k),4+n,5+n,6+n]}}
 function rptRankMix(m){const R=m.ranking,f=(r,i)=>[i+1,r.unit,rptPct(r.average),...r.values.map(v=>v===null?'—':rptPct(v))];
  if(R.length<=20)return R.map(f);const n=m.procs.length+3;return[...R.slice(0,10).map(f),['…','… (các đơn vị ở giữa xem Phụ lục 01)',...Array(n-2).fill('…')],...R.slice(-10).map((r,i)=>f(r,R.length-10+i))]}
 function rptBands(D){const nm=(a,pc)=>a.length?a.map(x=>rptShortName(x.name)+(pc?' ('+rptPctD(x.r)+')':'')).join('; ')+'.':'—';
@@ -954,8 +954,8 @@ function exportReportXlsx(m,w){
   m.procs.map((x,i)=>[N(i+1),B(x.p.short),N(x.t.count),{v:x.t.average,s:9},N(x.t.doneUnits),N(x.t.active),N(x.notStarted),T(rptProcText(x))]),[6,30,10,14,12,14,14,70],
   [[{v:'Tiến độ bình quân chung',s:7},'' ,'',{v:m.avg,s:9}],[{v:'TK quản trị đã kích hoạt',s:7},'','',{v:rptRatio(m.admin.activated,m.admin.accounts),s:9},{v:fmt(m.admin.activated)+' / '+fmt(m.admin.accounts),s:4}],[],...rptNarrative(m).map(t=>[{v:t,s:8}])]));
  {const maps=m.procs.map(x=>new Map(x.rows.map(r=>[r.u.unit,r])));
-  sheets.push(sheet('PL01 Theo đơn vị',`Phụ lục 01. Tổng hợp tiến độ theo đơn vị (${m.ranking.length} đơn vị)`,['Hạng','Đơn vị','Cán bộ phụ trách','Tiến độ bình quân',...m.procs.flatMap(x=>[x.p.short+' (%)',x.p.short+' – số liệu']),'Đã hướng dẫn (số thủ tục)','Trạng thái'],
-   m.ranking.map((r,k)=>{const f=rptUnitInfo(m,maps,r.unit);return[N(k+1),T(r.unit),T(f.owner),{v:r.average,s:9},...m.procs.flatMap((x,q)=>{const v=r.values[q],it=maps[q].get(r.unit);return v===null||v===undefined?[T('—'),T('')]:[P(v),T(it?rptSub(x,it.u):'')]}),T(f.guided),T(rptUnitStatus(r.average))]}),[7,40,26,13,...m.procs.flatMap(()=>[12,34]),14,16]))}
+  sheets.push(sheet('PL01 Theo đơn vị',`Phụ lục 01. Tổng hợp tiến độ theo đơn vị (${m.ranking.length} đơn vị)`,['Hạng','Đơn vị','Cán bộ phụ trách','Tiến độ bình quân',...m.procs.flatMap(x=>[x.p.short+' (%)',x.p.short+' – số liệu']),'Đã hướng dẫn (số thủ tục)','Hài lòng (điểm TB / số phiếu)','Trạng thái'],
+   m.ranking.map((r,k)=>{const f=rptUnitInfo(m,maps,r.unit);return[N(k+1),T(r.unit),T(f.owner),{v:r.average,s:9},...m.procs.flatMap((x,q)=>{const v=r.values[q],it=maps[q].get(r.unit);return v===null||v===undefined?[T('—'),T('')]:[P(v),T(it?rptSub(x,it.u):'')]}),T(f.guided),T(window.hlText?window.hlText(r.unit):'—'),T(rptUnitStatus(r.average))]}),[7,40,26,13,...m.procs.flatMap(()=>[12,34]),14,22,16]))}
  m.procs.forEach((x,i)=>{const fee=x.p.kind==='fee',own=u=>String(u.owner||'').replace(/\n+/g,', ');
   sheets.push(fee?sheet(`CT${i+1} ${['SH chính thức','SH tạm thời','Nhận xét cư trú','Đảng phí'][i]||x.p.short}`,`Chi tiết ${i+1}. ${x.p.short} — tiến độ bình quân ${rptPct(x.t.average)}`,['TT','STT gốc','Đơn vị','Cán bộ phụ trách','Đã hướng dẫn','TK DVC đã tạo','TK DVC phải tạo','TK ngân hàng đã tạo','TK ngân hàng phải tạo','Hoàn thành thu trong kỳ','Tiến độ bình quân','Trạng thái','Lưu ý'],
     x.rows.map(({u,v,st},k)=>[N(k+1),N(u.id),T(u.unit),T(own(u)),T(u.guided),N(u.dvccreated),N(u.dvctotal),N(u.bankcreated),N(u.banktotal),P(collectedRatio(u.collected)),P(v),T(st),T(u.note||'')]),[6,8,38,26,11,11,11,12,12,12,10,15,40])
@@ -1037,7 +1037,7 @@ function procStyledXlsx(p,units){
 function tpStyledXlsx(view,procs,avgAll){
  const X=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
  const C=n=>{let s='';n++;while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s};
- const NC=3+procs.length+2, L=C(NC-1);
+ const NC=3+procs.length+3, L=C(NC-1);
  const lvl=v=>v==null?-1:v>=.999?0:v>=.5?1:v>=.2?2:v>0?3:4;
  const now=new Date(),fmtD=d=>new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}).format(d);
  const sync=(typeof sheetsLastSyncedAt!=='undefined'&&sheetsLastSyncedAt)?'đồng bộ lúc '+fmtD(sheetsLastSyncedAt):'số liệu tại thời điểm xuất';
@@ -1055,22 +1055,22 @@ function tpStyledXlsx(view,procs,avgAll){
  kp.forEach((k,i)=>{const [a,b]=spans[i];for(let c=a;c<=b;c++){r3.push(cell(c,c===a?k[0]:'',3));r4.push(cell(c,c===a?k[1].v:'',k[1].pct?5:4))}if(b>a){merges.push(`${C(a)}3:${C(b)}3`,`${C(a)}4:${C(b)}4`)}});
  put(r3,20);put(r4,32);put([],8);
  /* 3. Tiêu đề cột */
- const head=['Hạng','Đơn vị','Tiến độ tổng',...procs.map(p=>p.short),'So với bình quân (điểm %)','Trạng thái'];
+ const head=['Hạng','Đơn vị','Tiến độ tổng',...procs.map(p=>p.short),'So với bình quân (điểm %)','Trạng thái','Hài lòng (điểm TB / số phiếu)'];
  const hr=put(head.map((h,i)=>cell(i,h,6)),44);
  /* 4. Dữ liệu */
  view.forEach(x=>{const lv=lvl(x.average),d=Math.round((x.average-avgAll)*1000)/10,st=x.average>=.999?['Hoàn thành',27]:x.average>0?['Đang triển khai',28]:['Chưa triển khai',29];
-  put([cell(0,x.rank,x.rank===1?8:x.rank===2?9:x.rank===3?10:7),cell(1,x.unit,11),cell(2,x.average,12+lv),...x.values.map((v,i)=>v==null?cell(3+i,'—',22):cell(3+i,v,17+lvl(v))),cell(3+procs.length,d,d>0?24:d<0?25:26),cell(4+procs.length,st[0],st[1])],22)});
+  put([cell(0,x.rank,x.rank===1?8:x.rank===2?9:x.rank===3?10:7),cell(1,x.unit,11),cell(2,x.average,12+lv),...x.values.map((v,i)=>v==null?cell(3+i,'—',22):cell(3+i,v,17+lvl(v))),cell(3+procs.length,d,d>0?24:d<0?25:26),cell(4+procs.length,st[0],st[1]),cell(5+procs.length,window.hlText?window.hlText(x.unit):'—',11)],22)});
  const last=r;
  /* 5. Dòng bình quân */
  const avgOf=f=>{const xs=view.map(f).filter(v=>v!=null);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
- put([cell(0,'',30),cell(1,`Bình quân ${n} đơn vị`,30),cell(2,avg,31),...procs.map((_,i)=>{const v=avgOf(x=>x.values[i]);return v==null?cell(3+i,'—',30):cell(3+i,v,31)}),cell(3+procs.length,'',30),cell(4+procs.length,'',30)],26);
+ put([cell(0,'',30),cell(1,`Bình quân ${n} đơn vị`,30),cell(2,avg,31),...procs.map((_,i)=>{const v=avgOf(x=>x.values[i]);return v==null?cell(3+i,'—',30):cell(3+i,v,31)}),cell(3+procs.length,'',30),cell(4+procs.length,'',30),cell(5+procs.length,window.hlAvgText?window.hlAvgText(view.map(x=>x.unit)):'',30)],26);
  put([],10);
  /* 6. Chú giải */
  const lg=['Hoàn thành (≥ 99,9%)','Từ 50% đến dưới 99,9%','Từ 20% đến dưới 50%','Dưới 20%','Chưa triển khai (0%)'];
  const lr=put([cell(0,'Mức tiến độ:',32),cell(1,'',32),...lg.map((t,i)=>cell(2+i,t,33+i))],30);merges.push(`A${lr}:B${lr}`);
  const nr=put([cell(0,'Ghi chú: Tiến độ tổng của mỗi đơn vị là bình quân tiến độ các thủ tục có dữ liệu tại đơn vị đó. Cột "So với bình quân" là chênh lệch (điểm %) so với tiến độ bình quân chung; ▲ cao hơn, ▼ thấp hơn.',38),...Array.from({length:NC-1},(_,i)=>cell(i+1,'',38))],34);merges.push(`A${nr}:${L}${nr}`);
  /* XML */
- const cols=[7,46,13,...procs.map(()=>15),14,17];
+ const cols=[7,46,13,...procs.map(()=>15),14,17,26];
  const sd=rows.map(({r,cells})=>`<row r="${r}"${heights[r]?` ht="${heights[r]}" customHeight="1"`:''}>`+cells.map(c=>{const ref=C(c.ci)+r;return typeof c.v==='number'&&isFinite(c.v)?`<c r="${ref}" s="${c.s}"><v>${c.v}</v></c>`:c.v===''?`<c r="${ref}" s="${c.s}"/>`:`<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${X(c.v)}</t></is></c>`}).join('')+'</row>').join('');
  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF8F0B12"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="100"><pane ySplit="${hr}" topLeftCell="A${hr+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A${hr}:${L}${last}"/><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8Bảng tiến độ tổng hợp&amp;R&amp;8Trang &amp;P/&amp;N</oddFooter></headerFooter></worksheet>`;
  const F=(o)=>`<font>${o.b?'<b/>':''}${o.i?'<i/>':''}<sz val="${o.sz||11}"/><color rgb="FF${o.c||'1B2533'}"/><name val="Times New Roman"/></font>`;
@@ -4250,13 +4250,13 @@ html body .dd-tools{padding:0 10px 8px!important}
   $('tpDistNote').textContent=st.lv?'Đang lọc – bấm lại để bỏ lọc':'Bấm vào nhóm để lọc';
  }
  function head(){
-  const cols=[['rank','Hạng',''],['unit','Đơn vị','l'],['avg','Tiến độ tổng',''],...P().map((p,i)=>['p'+i,p.kind==='fee'?p.short+mLab():((st.m03||st.nodata)?p.short+mLab():p.short),'']),['diff','So với BQ',''],['status','Trạng thái','']];
-  $('tpCols').innerHTML='<col class="c-rk"><col class="c-u"><col class="c-tot">'+P().map(()=>'<col class="c-p">').join('')+'<col class="c-df"><col class="c-st">';
+  const cols=[['rank','Hạng',''],['unit','Đơn vị','l'],['avg','Tiến độ tổng',''],...P().map((p,i)=>['p'+i,p.kind==='fee'?p.short+mLab():((st.m03||st.nodata)?p.short+mLab():p.short),'']),['hl','Hài lòng',''],['diff','So với BQ',''],['status','Trạng thái','']];
+  $('tpCols').innerHTML='<col class="c-rk"><col class="c-u"><col class="c-tot">'+P().map(()=>'<col class="c-p">').join('')+'<col class="c-hl"><col class="c-df"><col class="c-st">';
   $('tpHead').innerHTML='<tr>'+cols.map(c=>`<th data-k="${c[0]}" class="${c[2]} ${st.sort===c[0]?(st.dir>0?'s-asc':'s-desc'):''}" scope="col">${esc(c[1])}</th>`).join('')+'</tr>';
   $('tpSort').innerHTML=cols.filter(c=>c[0]!=='status').map(c=>`<option value="${c[0]}">Xếp theo: ${esc(c[1])}</option>`).join('');
   $('tpSort').value=st.sort;
  }
- function val(r,k){if(k==='rank')return r.rank;if(k==='unit')return r.unit;if(k==='avg'||k==='diff')return r.average;if(k[0]==='p'){const v=r.values[+k.slice(1)];return v==null?-1:v}return r.average}
+ function val(r,k){if(k==='hl')return window.hlScore?window.hlScore(r.unit):-1;if(k==='rank')return r.rank;if(k==='unit')return r.unit;if(k==='avg'||k==='diff')return r.average;if(k[0]==='p'){const v=r.values[+k.slice(1)];return v==null?-1:v}return r.average}
  function render(){
   const q=normalizeRankingSearch(st.q);
   view=rows.filter(r=>(!q||normalizeRankingSearch(r.unit).includes(q))&&(!st.lv||lvOf(r.average).k===st.lv)&&(st.type==='all'||r.type===st.type));
@@ -4264,9 +4264,9 @@ html body .dd-tools{padding:0 10px 8px!important}
   head();
   const chip=(v,i,r)=>{const p=P()[i],u=p&&p.units.find(x=>x.unit===r.unit),mi=r.mi&&r.mi[i];if(v==null||!u)return'<td><span class="tp-ch">—</span></td>';const sub=p.kind==='fee'?`<span>DVC ${fmt(u.dvccreated)}/${fmt(u.dvctotal)}</span> <span>· NH ${fmt(u.bankcreated)}/${fmt(u.banktotal)}</span>`:`<span>${fmt(mi?mi.e:u.received)} tiếp nhận</span> <span>· ${fmt(mi?mi.x:u.done)} xong</span>`;return`<td><button type="button" class="tp-cb" data-edit="${p.id}:${u.id}" title="Bấm để cập nhật"><span class="tp-ch ${lvOf(v).k}">${pct(v)}</span><small>${sub}</small></button></td>`};
   $('tpBody').innerHTML=view.map(r=>{const l=lvOf(r.average),d=(r.average-avgAll)*100,stt=r.average>=.999?['ok','Hoàn thành']:r.average>0?['run','Đang triển khai']:['no','Chưa triển khai'];
-   return `<tr tabindex="0" data-u="${esc(r.unit)}"><td><span class="tp-rk ${r.rank<=3?'r'+r.rank:''}">${String(r.rank).padStart(2,'0')}</span></td><td class="u">${esc(r.unit)}<small title="${r.done} thủ tục hoàn thành · ${r.run} đang triển khai">${esc(ownerOf.get(r.unit)||'Chưa có cán bộ phụ trách')}</small></td><td><span class="tp-tot" style="--c:${l.c}"><b>${pct(r.average)}</b><span class="tr"><i style="width:${Math.min(100,r.average*100).toFixed(1)}%"></i></span></span></td>${r.values.map((v,i)=>chip(v,i,r)).join('')}<td><span class="tp-diff ${d>=0?'up':'dn'}" title="Chênh lệch so với tiến độ bình quân chung (điểm %)">${d>=0?'▲ +':'▼ '}${d.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}%</span></td><td><span class="tp-st ${stt[0]}">${stt[1]}</span></td></tr>`}).join('')||`<tr><td colspan="${5+P().length}" class="tp-empty">Không có đơn vị phù hợp</td></tr>`;
+   return `<tr tabindex="0" data-u="${esc(r.unit)}"><td><span class="tp-rk ${r.rank<=3?'r'+r.rank:''}">${String(r.rank).padStart(2,'0')}</span></td><td class="u">${esc(r.unit)}<small title="${r.done} thủ tục hoàn thành · ${r.run} đang triển khai">${esc(ownerOf.get(r.unit)||'Chưa có cán bộ phụ trách')}</small></td><td><span class="tp-tot" style="--c:${l.c}"><b>${pct(r.average)}</b><span class="tr"><i style="width:${Math.min(100,r.average*100).toFixed(1)}%"></i></span></span></td>${r.values.map((v,i)=>chip(v,i,r)).join('')}${window.hlCell?window.hlCell(r.unit):'<td></td>'}<td><span class="tp-diff ${d>=0?'up':'dn'}" title="Chênh lệch so với tiến độ bình quân chung (điểm %)">${d>=0?'▲ +':'▼ '}${d.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}%</span></td><td><span class="tp-st ${stt[0]}">${stt[1]}</span></td></tr>`}).join('')||`<tr><td colspan="${6+P().length}" class="tp-empty">Không có đơn vị phù hợp</td></tr>`;
   if(view.length){const avgOf=f=>{const xs=view.map(f).filter(v=>v!=null);return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null};
-   $('tpFoot').innerHTML=`<tr><td></td><td class="u">Bình quân ${fmt(view.length)} đơn vị đang hiển thị</td><td>${pct(avgOf(r=>r.average))}</td>${P().map((_,i)=>`<td>${(v=>v==null?'—':pct(v))(avgOf(r=>r.values[i]))}</td>`).join('')}<td></td><td></td></tr>`}else $('tpFoot').innerHTML='';
+   $('tpFoot').innerHTML=`<tr><td></td><td class="u">Bình quân ${fmt(view.length)} đơn vị đang hiển thị</td><td>${pct(avgOf(r=>r.average))}</td>${P().map((_,i)=>`<td>${(v=>v==null?'—':pct(v))(avgOf(r=>r.values[i]))}</td>`).join('')}<td class="hl-c">${window.hlAvgText?window.hlAvgText(view.map(r=>r.unit)):''}</td><td></td><td></td></tr>`}else $('tpFoot').innerHTML='';
   $('tpCount').textContent=view.length===rows.length?`${fmt(rows.length)} đơn vị`:`${fmt(view.length)} / ${fmt(rows.length)} đơn vị`;
   const s=typeof sheetsLastSyncedAt!=='undefined'&&sheetsLastSyncedAt?new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}).format(sheetsLastSyncedAt):'';
   $('tpScale').innerHTML='<b>Thang màu tiến độ:</b>'+['l2','l3','l4','l5','l1'].map(k=>LV.find(l=>l.k===k)).map(l=>`<span><i style="background:${l.c}"></i>${l.n}</span>`).join('');
@@ -4287,13 +4287,13 @@ html body .dd-tools{padding:0 10px 8px!important}
   /* nút Làm mới của popup Cảnh báo hồ sơ tồn: tải lại số 03 tháng hiện tại, true nếu có số mới */
   window.__reload03=async()=>{const k2=curKey(),m2=await load03(k2);if(!m2)return false;window.__m03cur=m2;window.__m03key=k2;try{render()}catch(e){try{renderOverview()}catch(e2){}}return true}})();
  async function ensure03(){if(st.m03||st.month)return;const m=await load03(curKey());if(!st.month){st.m03=m;st.nodata=false;refresh()}}
- function open(){lastFocus=document.activeElement;monthOpts();refresh();ensure03();loadSync();ov.classList.add('open');ov.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';setTimeout(()=>$('tpQ').focus(),40)}
+ function open(){lastFocus=document.activeElement;try{window.hlLoad&&window.hlLoad()}catch(e){}monthOpts();refresh();ensure03();loadSync();ov.classList.add('open');ov.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';setTimeout(()=>$('tpQ').focus(),40)}
  function close(){ov.classList.remove('open');ov.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';try{lastFocus&&lastFocus.focus({preventScroll:true})}catch(e){}}
- const isOpen=()=>ov.classList.contains('open');
+ const isOpen=()=>ov.classList.contains('open');window.addEventListener('hl:loaded',()=>{try{if(isOpen())render()}catch(e){}});
  function exportRows(kind){
-  const headers=['Hạng','Đơn vị','Tiến độ tổng (%)',...P().map(p=>p.short+' (%)'),'So với bình quân (điểm %)','Trạng thái'];
+  const headers=['Hạng','Đơn vị','Tiến độ tổng (%)',...P().map(p=>p.short+' (%)'),'Hài lòng (điểm TB/5)','Số phiếu hài lòng','So với bình quân (điểm %)','Trạng thái'];
   const r2=v=>v==null?'':Math.round(v*1000)/10;
-  const body=view.map(r=>[r.rank,r.unit,r2(r.average),...r.values.map(r2),Math.round((r.average-avgAll)*1000)/10,r.average>=.999?'Hoàn thành':r.average>0?'Đang triển khai':'Chưa triển khai']);
+  const body=view.map(r=>[r.rank,r.unit,r2(r.average),...r.values.map(r2),window.hlScore&&window.hlScore(r.unit)>=0?window.hlScore(r.unit):'',window.hlNum?window.hlNum(r.unit):'',Math.round((r.average-avgAll)*1000)/10,r.average>=.999?'Hoàn thành':r.average>0?'Đang triển khai':'Chưa triển khai']);
   const stamp=new Date().toISOString().slice(0,10);
   if(kind==='xlsx'){try{const blob=tpStyledXlsx(view,P(),avgAll);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bang-tien-do-tong-'+stamp+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Đã xuất '+view.length+' đơn vị ra Excel')}catch(e){console.error(e);alert('Không xuất được Excel: '+(e&&e.message||e))}return}
   const csv='﻿'+[headers,...body].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
@@ -8657,4 +8657,5 @@ html body #admList .mlist-b{padding:10px 12px 12px}
 html body #admList #admFind{width:100%;box-sizing:border-box;margin:0 0 10px;padding:8px 12px;border:1px solid #c9d4e6;border-radius:10px;font:inherit;font-size:13px}
 </style>
 <script src="popups.js?v=20261211i" defer></script>
+<script src="hai-long.js?v=20261211a" defer></script>
 </body></html>

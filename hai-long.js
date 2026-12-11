@@ -1,0 +1,189 @@
+/* Mức độ hài lòng của đảng viên đối với các đơn vị.
+ * - Popup "Đánh giá mức độ hài lòng": đảng viên chọn đơn vị, chấm 1–5 sao, nhập họ tên, số điện thoại, email, góp ý, rồi gửi.
+ * - Thẻ "Mức độ hài lòng" trên Tổng quan (điểm trung bình chung, số phiếu, nhóm cao nhất).
+ * - Cung cấp cho các bảng khác: hlInfo / hlScore / hlText / hlCell / hlAvgText (cột "Hài lòng" trong bảng xếp hạng, Excel, báo cáo).
+ * Phiếu gửi bằng POST tới Apps Script (type 'hl'); số liệu đọc bằng JSONP action hl_get (chỉ điểm trung bình + số phiếu,
+ * KHÔNG trả họ tên, số điện thoại, email). Mở thẳng popup bằng ?hailong=1 hoặc ?hailong=<tên đơn vị>. */
+(function () {
+  'use strict';
+  var API = 'https://script.google.com/macros/s/AKfycbzM63_09XGNRPq8S6lcItzJRnb8BjwL4f-EBN-FZA_wbIbEUBQ7MBApN7GHwAdYH82kbw/exec';
+  var CK = 'hl.cache', DK = 'hl.dev';
+  var LABELS = ['', 'Rất không hài lòng', 'Chưa hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
+  var S = { month: '', by: {}, total: { n: 0, avg: 0 }, totalAll: { n: 0, avg: 0 }, loaded: false };
+
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fold = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  var f2 = function (v) { return Number(v).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var curMonth = function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); };
+  var $ = function (id) { return document.getElementById(id); };
+  function dev() {
+    try { var k = localStorage.getItem(DK); if (!k) { k = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem(DK, k); } return k; }
+    catch (e) { return 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); }
+  }
+  function units() {
+    try { var seen = {}, out = []; data.procedures.forEach(function (p) { p.units.forEach(function (u) { var n = String(u.unit || '').trim(); if (n && !seen[n]) { seen[n] = 1; out.push(n); } }); }); return out; }
+    catch (e) { return []; }
+  }
+
+  /* ---------- Số liệu ---------- */
+  function ingest(j) {
+    S.month = j.month; S.by = {};
+    (j.rows || []).forEach(function (r) { S.by[fold(r[0])] = { unit: r[0], avg: +r[1], n: +r[2] }; });
+    (j.all || []).forEach(function (r) { var k = fold(r[0]), o = S.by[k] || (S.by[k] = { unit: r[0], avg: 0, n: 0 }); o.allAvg = +r[1]; o.allN = +r[2]; });
+    S.total = j.total || { n: 0, avg: 0 }; S.totalAll = j.totalAll || { n: 0, avg: 0 }; S.loaded = true; S.at = j.at || '';
+  }
+  var loading = false, lastLoad = 0;
+  function load(force) {
+    if (loading || (!force && Date.now() - lastLoad < 60000)) return;
+    var m = curMonth();
+    try { var c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.j && c.j.month === m && Date.now() - c.t < 180000 && !force) { ingest(c.j); lastLoad = Date.now(); changed(); return; } } catch (e) { }
+    loading = true; lastLoad = Date.now();
+    var cb = '__hl' + Date.now(), sc = document.createElement('script'), to = setTimeout(done, 15000);
+    function done() { clearTimeout(to); loading = false; try { delete window[cb]; } catch (e) { window[cb] = undefined; } sc.remove(); }
+    window[cb] = function (j) { done(); if (j && j.ok) { ingest(j); try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), j: j })); } catch (e) { } changed(); } };
+    sc.onerror = done; sc.src = API + '?action=hl_get&month=' + m + '&callback=' + cb + '&_=' + Date.now(); document.head.appendChild(sc);
+  }
+  function changed() { renderCard(); try { window.dispatchEvent(new Event('hl:loaded')); } catch (e) { } }
+
+  window.hlLoad = load;
+  window.hlInfo = function (u) { var o = S.by[fold(u)]; return o && o.n ? o : null; };
+  window.hlScore = function (u) { var o = window.hlInfo(u); return o ? o.avg : -1; };
+  window.hlText = function (u) { var o = window.hlInfo(u); return o ? f2(o.avg) + ' ★ (' + o.n + ' phiếu)' : '—'; };
+  window.hlNum = function (u) { var o = window.hlInfo(u); return o ? o.n : 0; };
+  window.hlAvgText = function (list) {
+    var s = 0, n = 0; (list || []).forEach(function (u) { var o = window.hlInfo(u); if (o) { s += o.avg * o.n; n += o.n; } });
+    return n ? f2(s / n) + ' ★ (' + n + ')' : '—';
+  };
+  window.hlCell = function (u) {
+    var o = window.hlInfo(u);
+    if (!o) return '<td class="hl-c"><span class="hl-none">—</span></td>';
+    var lv = o.avg >= 4 ? 'g' : o.avg >= 3 ? 'y' : 'r';
+    return '<td class="hl-c"><span class="hl-b ' + lv + '"><b>' + f2(o.avg) + '</b> ★</span><small>' + o.n + ' phiếu</small></td>';
+  };
+
+  /* ---------- Giao diện ---------- */
+  var css = document.createElement('style');
+  css.textContent =
+    '.hl-c{text-align:center;white-space:nowrap}.hl-c small{display:block;color:#6b7a90;font-size:11px;margin-top:2px}.hl-none{color:#9aa7b8}' +
+    '.hl-b{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:13px}.hl-b b{font-weight:800}' +
+    '.hl-b.g{background:#dff5ea;color:#0d6b4a}.hl-b.y{background:#fff1c9;color:#8a6200}.hl-b.r{background:#fde0e0;color:#a3231b}' +
+    '.tp-t col.c-hl{width:104px}' +
+    '#hlCard{margin:0 0 16px;border-radius:18px;background:linear-gradient(120deg,#fff8e6,#fff 55%,#fff3f0);border:1px solid #f0dfb8;box-shadow:0 8px 26px rgba(120,80,0,.08);padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:8px 22px;align-items:center;font-family:inherit}' +
+    '#hlCard[hidden]{display:none}#hlCard .hl-ey{font-size:12px;font-weight:800;letter-spacing:.06em;color:#9a4d00;text-transform:uppercase}' +
+    '#hlCard .hl-big{display:flex;align-items:baseline;gap:6px}#hlCard .hl-big b{font-size:40px;line-height:1;color:#7a4a00;font-weight:800}#hlCard .hl-big span{color:#9a7a3a;font-weight:700}' +
+    '#hlCard .hl-st{color:#e0a800;font-size:20px;letter-spacing:2px;line-height:1.1}#hlCard .hl-sub{color:#5d6b82;font-size:13px;margin-top:3px}' +
+    '#hlCard .hl-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}#hlCard .hl-top>b{font-size:12px;color:#5d6b82;margin-right:2px}' +
+    '#hlCard .hl-chip{background:#fff;border:1px solid #ecd9a8;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#4a3410;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#hlCard .hl-chip i{font-style:normal;font-weight:800;color:#b36b00}#hlCard .hl-act{display:flex;flex-direction:column;gap:7px}' +
+    '.hl-btn{border:0;border-radius:11px;padding:9px 16px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;background:linear-gradient(110deg,#c4161c,#e5483f);color:#fff;box-shadow:0 6px 14px rgba(196,22,28,.25)}' +
+    '.hl-btn:hover{filter:brightness(1.07)}.hl-btn.g{background:#fff;color:#7a4a00;border:1px solid #e3cf9b;box-shadow:none}.hl-btn[disabled]{opacity:.6;cursor:wait}' +
+    '@media(max-width:900px){#hlCard{grid-template-columns:1fr}#hlCard .hl-act{flex-direction:row;flex-wrap:wrap}}' +
+    '#hlOv{position:fixed;inset:0;z-index:10090;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(10,22,42,.6);backdrop-filter:blur(3px);font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;color:#172c4a}#hlOv.on{display:flex}' +
+    '#hlBox{background:#fff;border-radius:18px;width:min(560px,100%);max-height:96vh;overflow:auto;box-shadow:0 30px 80px rgba(5,15,35,.5);padding:18px 22px 20px}' +
+    '#hlBox h3{margin:0 0 2px;font-size:19px;color:#8f0b12}#hlBox .hl-lead{margin:0 0 12px;color:#5d6b82;font-size:13px}' +
+    '#hlBox label.hl-f{display:block;margin:0 0 10px;font-size:13px;font-weight:700;color:#26354d}#hlBox label.hl-f i{color:#c4161c;font-style:normal}' +
+    '#hlBox input,#hlBox textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border:1px solid #c9d3e0;border-radius:10px;font:inherit;font-weight:400;font-size:14px}' +
+    '#hlBox input:focus,#hlBox textarea:focus{outline:2px solid #e3a84a;border-color:#e3a84a}#hlBox .hl-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}' +
+    '#hlStars{display:flex;gap:6px;margin:6px 0 2px}#hlStars button{border:0;background:none;font-size:38px;line-height:1;color:#d5dbe5;cursor:pointer;padding:0 2px;transition:transform .12s}#hlStars button.on{color:#f0b100}#hlStars button:hover{transform:scale(1.12)}' +
+    '#hlLbl{min-height:20px;font-weight:800;color:#9a4d00;font-size:14px;margin-bottom:8px}#hlBox .hl-note{font-size:12px;color:#6b7a90;margin:2px 0 10px}' +
+    '#hlBox .hl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#hlMsg{font-size:13px;color:#5d6b82;flex:1;min-width:140px}#hlMsg.bad{color:#a3231b;font-weight:700}#hlMsg.ok{color:#0d6b4a;font-weight:700}' +
+    '#hlBox .hl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
+    '#hlFab{position:fixed;left:14px;bottom:14px;z-index:9000;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(110deg,#e0a800,#f4c430);color:#4a2f00;box-shadow:0 8px 20px rgba(120,80,0,.3)}#hlFab:hover{filter:brightness(1.06)}' +
+    '@media(min-width:901px){#hlFab{left:412px}}@media print{#hlFab,#hlOv{display:none!important}}';
+  document.head.appendChild(css);
+
+  /* ---------- Popup nhập phiếu ---------- */
+  var ov = document.createElement('div');
+  ov.id = 'hlOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'hlTtl');
+  ov.innerHTML =
+    '<div id="hlBox"><button type="button" class="hl-btn g" id="hlClose" style="float:right;padding:6px 12px">Đóng</button>' +
+    '<h3 id="hlTtl">⭐ Mức độ hài lòng của đảng viên</h3>' +
+    '<p class="hl-lead">Đồng chí vui lòng chọn đơn vị và cho biết mức độ hài lòng khi thực hiện thủ tục (chuyển sinh hoạt, nhận xét, thu nộp đảng phí…).</p>' +
+    '<label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
+    '<div class="hl-f" style="margin-bottom:0">Mức độ hài lòng <i>*</i></div><div id="hlStars" role="radiogroup" aria-label="Chấm từ 1 đến 5 sao"></div><div id="hlLbl"></div>' +
+    '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
+    '<div class="hl-2"><label class="hl-f">Số điện thoại<input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
+    '<label class="hl-f">Email<input id="hlMail" type="email" maxlength="80" autocomplete="email" placeholder="ten@email.com"></label></div>' +
+    '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="3" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label>' +
+    '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="hl-note">Thông tin cá nhân chỉ dùng để xác nhận phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
+    '<div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div>';
+  document.body.appendChild(ov);
+  var score = 0;
+  function paintStars() {
+    var h = ''; for (var i = 1; i <= 5; i++) h += '<button type="button" role="radio" aria-checked="' + (i === score) + '" data-s="' + i + '" class="' + (i <= score ? 'on' : '') + '" title="' + LABELS[i] + '">★</button>';
+    $('hlStars').innerHTML = h; $('hlLbl').textContent = score ? score + '/5 · ' + LABELS[score] : '';
+  }
+  function setMsg(t, k) { var m = $('hlMsg'); m.textContent = t || ''; m.className = k || ''; }
+  function openForm(unit) {
+    var dl = $('hlUnits'); if (!dl.children.length) dl.innerHTML = units().map(function (u) { return '<option value="' + esc(u) + '">'; }).join('');
+    if (unit && typeof unit === 'string') $('hlUnit').value = unit;
+    score = 0; paintStars(); setMsg(''); $('hlSend').disabled = false;
+    ov.classList.add('on'); document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { $(unit ? 'hlName' : 'hlUnit').focus(); } catch (e) { } }, 50);
+  }
+  function closeForm() { ov.classList.remove('on'); document.documentElement.style.overflow = ''; }
+  window.hlOpen = openForm;
+  $('hlClose').onclick = closeForm;
+  ov.addEventListener('mousedown', function (e) { if (e.target === ov) closeForm(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) closeForm(); });
+  $('hlStars').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; score = +b.dataset.s; paintStars(); });
+  $('hlSend').onclick = function () {
+    var list = units(), u = $('hlUnit').value.trim(), hit = list.filter(function (x) { return fold(x) === fold(u); })[0];
+    var name = $('hlName').value.trim(), ph = $('hlPhone').value.trim(), mail = $('hlMail').value.trim();
+    if (!hit) return setMsg('Vui lòng chọn đúng đơn vị trong danh sách gợi ý.', 'bad');
+    if (!score) return setMsg('Vui lòng chấm số sao (1–5).', 'bad');
+    if (name.length < 2) return setMsg('Vui lòng nhập họ và tên.', 'bad');
+    if (ph && ph.replace(/\D/g, '').length < 9) return setMsg('Số điện thoại chưa đúng.', 'bad');
+    if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return setMsg('Email chưa đúng.', 'bad');
+    var btn = $('hlSend'); btn.disabled = true; setMsg('Đang gửi…');
+    var payload = { type: 'hl', u: hit, s: score, k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, h: $('hlHp').value };
+    fetch(API, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ payload: JSON.stringify(payload) }) })
+      .then(function () {
+        setMsg('Cảm ơn đồng chí! Đã ghi nhận đánh giá.', 'ok');
+        try { localStorage.removeItem(CK); } catch (e) { }
+        setTimeout(function () { lastLoad = 0; load(true); }, 2500);
+        setTimeout(closeForm, 1800);
+      })
+      .catch(function () { btn.disabled = false; setMsg('Chưa gửi được, kiểm tra mạng rồi thử lại.', 'bad'); });
+  };
+
+  /* nút nổi + mở bằng đường dẫn */
+  var fab = document.createElement('button');
+  fab.id = 'hlFab'; fab.type = 'button'; fab.textContent = '⭐ Đánh giá mức độ hài lòng'; fab.onclick = function () { openForm(); };
+  document.body.appendChild(fab);
+
+  /* ---------- Thẻ trên Tổng quan ---------- */
+  var card = document.createElement('section'); card.id = 'hlCard'; card.hidden = true; card.setAttribute('aria-label', 'Mức độ hài lòng của đảng viên');
+  function stars(v) { var r = Math.round(v), s = ''; for (var i = 1; i <= 5; i++) s += i <= r ? '★' : '☆'; return s; }
+  function renderCard() {
+    var T = S.total, A = S.totalAll, mm = S.month ? (+S.month.slice(5)) + '/' + S.month.slice(0, 4) : '';
+    var have = Object.keys(S.by).filter(function (k) { return S.by[k].n > 0; }).map(function (k) { return S.by[k]; });
+    var top = have.slice().sort(function (a, b) { return b.avg - a.avg || b.n - a.n; }).slice(0, 3);
+    var n = T.n ? T : A, label = T.n ? 'tháng ' + mm : 'lũy kế';
+    card.innerHTML =
+      '<div><div class="hl-ey">⭐ Mức độ hài lòng của đảng viên</div>' +
+      '<div class="hl-big"><b>' + (n.n ? f2(n.avg) : '—') + '</b><span>/ 5</span></div><div class="hl-st">' + (n.n ? stars(n.avg) : '☆☆☆☆☆') + '</div></div>' +
+      '<div><div class="hl-sub">' + (S.loaded ? (T.n ? '<b>' + T.n + '</b> phiếu trong tháng ' + mm + ' · <b>' + have.length + '</b>/' + units().length + ' đơn vị có phiếu' + (A.n > T.n ? ' · lũy kế ' + A.n + ' phiếu, điểm ' + f2(A.avg) : '') : (A.n ? 'Tháng ' + mm + ' chưa có phiếu · lũy kế ' + A.n + ' phiếu, điểm ' + f2(A.avg) : 'Chưa có phiếu đánh giá nào. Mời đảng viên đánh giá để có số liệu.')) : 'Đang tải số liệu…') + '</div>' +
+      (top.length ? '<div class="hl-top"><b>Cao nhất:</b>' + top.map(function (o) { return '<span class="hl-chip" title="' + esc(o.unit) + '">' + esc(o.unit.replace(/^Đảng bộ /, '')) + ' <i>' + f2(o.avg) + '★</i> (' + o.n + ')</span>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="hl-act"><button type="button" class="hl-btn" data-hl-open>Đánh giá ngay</button><button type="button" class="hl-btn g" data-hl-copy>Sao chép link phiếu</button></div>';
+    card.dataset.label = label;
+  }
+  card.addEventListener('click', function (e) {
+    if (e.target.closest('[data-hl-open]')) openForm();
+    var c = e.target.closest('[data-hl-copy]');
+    if (c) { var link = location.origin + location.pathname + '?hailong=1', t = c.textContent; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { c.textContent = 'Đã sao chép ✓'; }, function () { window.prompt('Sao chép link phiếu:', link); }); setTimeout(function () { c.textContent = t; }, 1800); }
+  });
+  function place() {
+    var cards = $('cards'); if (!cards || !cards.parentNode) return false;
+    if (card.parentNode !== cards.parentNode) cards.parentNode.insertBefore(card, cards.nextSibling);
+    var ovw = $('overallRanking'); card.hidden = !!(ovw && ovw.hidden); return true;
+  }
+  var tries = 0, t = setInterval(function () {
+    tries++;
+    if (place() && typeof data !== 'undefined' && data && data.procedures) { clearInterval(t); renderCard(); load(); var ovw = $('overallRanking'); if (ovw) new MutationObserver(place).observe(ovw, { attributes: true, attributeFilter: ['hidden'] }); autoOpen(); }
+    else if (tries > 120) clearInterval(t);
+  }, 500);
+  function autoOpen() {
+    try { var q = new URLSearchParams(location.search).get('hailong'); if (q === null) return; var hit = units().filter(function (x) { return fold(x) === fold(q); })[0]; openForm(hit || ''); } catch (e) { }
+  }
+})();
