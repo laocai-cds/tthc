@@ -88,10 +88,10 @@
     '#hlLbl{min-height:20px;font-weight:800;color:#9a4d00;font-size:14px;margin-bottom:8px}#hlBox .hl-note{font-size:12px;color:#6b7a90;margin:2px 0 10px}' +
     '#hlBox .hl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#hlMsg{font-size:13px;color:#5d6b82;flex:1;min-width:140px}#hlMsg.bad{color:#a3231b;font-weight:700}#hlMsg.ok{color:#0d6b4a;font-weight:700}' +
     '#hlBox .hl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
-    '#hlFab{position:fixed;right:12px;bottom:12px;z-index:9000;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(110deg,#e0a800,#f4c430);color:#4a2f00;box-shadow:0 8px 20px rgba(120,80,0,.3)}#hlFab:hover{filter:brightness(1.06)}' +
-    '#hlFab{background:linear-gradient(110deg,#8f0b12,#c4161c);border:2px solid #ffd54a;font-size:14px;letter-spacing:.2px;animation:hlPulse 1.6s ease-in-out infinite}#hlFab span{display:inline-block;font-weight:800;animation:hlColor 1.1s linear infinite}'+
+    '#hlFab{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 52px);margin:8px 26px 0;box-sizing:border-box;border:0;border-radius:14px;padding:9px 15px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(110deg,#e0a800,#f4c430);color:#4a2f00;box-shadow:0 8px 20px rgba(120,80,0,.3)}#hlFab:hover{filter:brightness(1.06)}' +
+    '#hlFab{background:linear-gradient(110deg,#8f0b12,#c4161c);border:2px solid #ffd54a;font-size:14px;letter-spacing:.2px;animation:hlFlash 1.1s steps(1,end) infinite}#hlFab span{display:inline-block;font-weight:800;animation:hlColor 1.1s linear infinite}'+
     '@keyframes hlColor{0%{color:#ffe066;text-shadow:0 0 8px #ffd54a}25%{color:#fff;text-shadow:0 0 10px #fff}50%{color:#7dffb2;text-shadow:0 0 10px #3be58a}75%{color:#7fd8ff;text-shadow:0 0 10px #38b6ff}100%{color:#ffe066;text-shadow:0 0 8px #ffd54a}}'+
-    '@keyframes hlPulse{0%,100%{transform:scale(1);box-shadow:0 8px 20px rgba(143,11,18,.4),0 0 0 0 rgba(255,213,74,.7)}50%{transform:scale(1.06);box-shadow:0 10px 26px rgba(143,11,18,.5),0 0 0 10px rgba(255,213,74,0)}}@media(prefers-reduced-motion:reduce){#hlFab,#hlFab span{animation:none}}'+
+    '@keyframes hlFlash{0%{background:linear-gradient(110deg,#8f0b12,#c4161c);box-shadow:0 0 0 0 rgba(255,213,74,.9)}50%{background:linear-gradient(110deg,#c4161c,#f0392b);box-shadow:0 0 18px 4px rgba(255,213,74,.85)}}@media(max-width:760px){#hlFab{width:calc(100% - 28px);margin:8px 14px 0;font-size:13px}}@media(prefers-reduced-motion:reduce){#hlFab,#hlFab span{animation:none}}'+
     '#tmRow{container-type:inline-size;margin:0 0 14px}#tmRow>.tmr{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}#tmRow #tmTop3{margin:0!important}@container (min-width:1120px){#tmRow>.tmr{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}' +
     '#hlTop5{margin:0;padding:0;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;font-family:inherit}#hlTop5 .h5-head{display:flex;align-items:center;gap:10px;padding:9px 14px;background:linear-gradient(135deg,#7a4a00,#c47b00);color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}' +
     '#hlTop5 .h5-head small{display:block;margin-top:2px;font-weight:500;font-size:.8em;letter-spacing:.02em;text-transform:none;opacity:.85}#hlTop5 .h5-ico{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);display:inline-flex;align-items:center;justify-content:center;flex:none}' +
@@ -168,7 +168,14 @@
   /* nút nổi + mở bằng đường dẫn */
   var fab = document.createElement('button');
   fab.id = 'hlFab'; fab.type = 'button'; fab.innerHTML = '<span>⭐ Đánh giá mức độ hài lòng</span>'; fab.onclick = function () { openForm(); };
-  document.body.appendChild(fab);
+  function mountFab() {
+    if (fab.isConnected) return true;
+    var host = $('alertTonChip') || $('adStrip'); if (!host || !host.parentNode) return false;
+    host.parentNode.insertBefore(fab, host.nextSibling); return true;
+  }
+  var ft = 0, fi = setInterval(function () { ft++; if (mountFab()) { clearInterval(fi); } else if (ft > 120) { clearInterval(fi); document.body.appendChild(fab); fab.style.position = 'fixed'; fab.style.right = '12px'; fab.style.bottom = '12px'; fab.style.width = 'auto'; fab.style.margin = '0'; } }, 500);
+  /* nếu thanh cảnh báo hồ sơ tồn gắn sau, đặt thanh này ngay dưới nó */
+  setInterval(function () { var c = $('alertTonChip'); if (c && fab.isConnected && fab.previousSibling !== c && c.parentNode === fab.parentNode) c.parentNode.insertBefore(fab, c.nextSibling); }, 2000);
 
   /* ---------- Thẻ trên Tổng quan ---------- */
   var card = document.createElement('section'); card.id = 'hlCard'; card.hidden = true; card.setAttribute('aria-label', 'Mức độ hài lòng của đảng viên');
