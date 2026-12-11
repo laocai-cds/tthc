@@ -7218,15 +7218,16 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
 <button type="button" id="popupCtlOpen" hidden>Điều khiển popup</button>
 <div id="pcpOv" role="dialog" aria-modal="true" aria-labelledby="pcpTtl"><div id="pcpBox"><button type="button" class="btn" id="pcpClose" style="float:right">Đóng</button>
 <h3 id="pcpTtl">🎄 Điều khiển popup</h3><p class="pcp-sub">Chọn loại popup, đặt chế độ, ngày hiện và nội dung. Bấm Lưu để áp dụng cho mọi người truy cập (mở lại trang là thấy). Nhiều popup cùng đến hạn sẽ hiện lần lượt.</p>
-<label class="pcp-l">Loại popup<select id="pcpType"><option value="xmas">🎄 Chúc mừng Giáng sinh</option><option value="newyear">🎆 Chúc mừng năm mới (Tết Dương lịch)</option><option value="tet">🧧 Chúc mừng Tết Nguyên đán</option><option value="notice">📢 Thông báo tùy chỉnh</option></select></label>
+<label class="pcp-l">Loại popup<select id="pcpType"><option value="xmas">🎄 Chúc mừng Giáng sinh</option><option value="newyear">🎆 Chúc mừng năm mới (Tết Dương lịch)</option><option value="tet">🧧 Chúc mừng Tết Nguyên đán</option><option value="giaiphong">🇻🇳 30/4 – Giải phóng miền Nam</option><option value="laodong">⚙️ 1/5 – Quốc tế Lao động</option><option value="quockhanh">🇻🇳 2/9 – Quốc khánh</option><option value="notice">📢 Thông báo tùy chỉnh</option></select></label>
 <label class="pcp-l">Chế độ<select id="pcpMode"><option value="auto">Tự động theo ngày (từ ngày – đến ngày)</option><option value="on">Luôn bật</option><option value="off">Tắt</option></select></label>
 <div class="pcp-r"><label class="pcp-l">Từ ngày<input type="date" id="pcpFrom"></label><label class="pcp-l">Đến ngày<input type="date" id="pcpTo"></label></div>
 <label class="pcp-l">Tần suất hiện<select id="pcpFreq"><option value="day">Mỗi người 1 lần mỗi ngày</option><option value="once">Mỗi người chỉ 1 lần</option><option value="always">Mỗi lần mở trang</option></select></label>
 <label class="pcp-l">Tiêu đề<input type="text" id="pcpTitle" maxlength="60" placeholder="Để trống để dùng tiêu đề mặc định"></label>
 <label class="pcp-l">Nội dung / lời chúc<textarea id="pcpText" rows="4" maxlength="400" placeholder="Để trống để dùng lời chúc mặc định"></textarea></label>
+<div class="pcp-l" id="pcpImgBox">Ảnh popup (thay cho hình minh họa mặc định)<div class="pcp-img"><img id="pcpImgPrev" alt="" hidden><div><input type="file" id="pcpImgFile" accept="image/png,image/jpeg,image/webp"><button type="button" class="btn" id="pcpImgDel">Dùng hình mặc định</button></div></div><input type="url" id="pcpImgUrl" placeholder="hoặc dán link ảnh https://… (ảnh lớn, giữ nguyên chất lượng)"><small id="pcpImgNote">Ảnh tải lên được thu nhỏ còn khoảng 600px để nhẹ và tải nhanh.</small></div>
 <div class="pcp-r" id="pcpLinkRow"><label class="pcp-l">Đường dẫn nút (tuỳ chọn)<input type="url" id="pcpLink" placeholder="https://…"></label><label class="pcp-l">Chữ trên nút<input type="text" id="pcpBtn" maxlength="24" placeholder="Xem chi tiết"></label></div>
 <div class="pcp-act"><button type="button" class="btn" id="pcpTest">👁 Xem thử</button><button type="button" class="btn primary" id="pcpSave">💾 Lưu</button><span id="pcpMsg"></span></div></div></div>
-<style>#pcpOv{position:fixed;inset:0;z-index:99999;background:rgba(15,25,40,.5);display:none;align-items:center;justify-content:center;padding:14px}#pcpOv.on{display:flex}#pcpBox{background:#fff;border-radius:16px;padding:18px 20px;width:min(520px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}#pcpBox h3{margin:0 0 4px}.pcp-sub{margin:0 0 12px;color:#5d6b82;font-size:13px}.pcp-l{display:block;margin:0 0 10px;font-size:13px;font-weight:600;color:#26354d}.pcp-l input,.pcp-l select,.pcp-l textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #c9d3e0;border-radius:9px;font:inherit;font-weight:400}.pcp-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcp-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pcpMsg{font-size:13px;color:#5d6b82}#pcpMsg.bad{color:#a3231b}</style>
+<style>#pcpOv{position:fixed;inset:0;z-index:99999;background:rgba(15,25,40,.5);display:none;align-items:center;justify-content:center;padding:14px}#pcpOv.on{display:flex}#pcpBox{background:#fff;border-radius:16px;padding:18px 20px;width:min(520px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}#pcpBox h3{margin:0 0 4px}.pcp-sub{margin:0 0 12px;color:#5d6b82;font-size:13px}.pcp-l{display:block;margin:0 0 10px;font-size:13px;font-weight:600;color:#26354d}.pcp-l input,.pcp-l select,.pcp-l textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border:1px solid #c9d3e0;border-radius:9px;font:inherit;font-weight:400}.pcp-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pcp-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#pcpMsg{font-size:13px;color:#5d6b82}#pcpMsg.bad{color:#a3231b}#pcpBox .pcp-img{display:flex;gap:12px;align-items:center;margin:6px 0}#pcpImgPrev{width:96px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #cfd8d4;background:#f3f6f5}#pcpBox .pcp-img>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}#pcpImgNote{color:#667;font-size:12px}</style>
 <button type="button" id="pbOpen" hidden>Theo dõi phân bổ đảng phí</button>
 <div id="pbOv" role="dialog" aria-modal="true" aria-labelledby="pbTtl"><div id="pbBox">
 <div class="pb-head"><div><h3 id="pbTtl">📊 Theo dõi phân bổ đảng phí</h3><p class="pb-sub" id="pbSub">Nguồn: gqtthc.dcs.vn · Quản lý theo dõi phân bổ Đảng phí tổ chức Đảng · không gồm đơn vị hết hiệu lực.</p></div>
@@ -7614,11 +7615,13 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
   g('pbTreo').onclick=xlsTreo;
   /* Điều khiển popup: cấu hình lưu ở Apps Script (action popup_get công khai, popup_set cần quyền quản trị); popups.js đọc và hiển thị */
   (function(){
-    var all={},DEFS={xmas:{mode:'auto',from:'2026-12-11',to:'2026-12-26',freq:'day'},newyear:{mode:'auto',from:'2026-12-28',to:'2027-01-03',freq:'day'},tet:{mode:'auto',from:'2027-02-01',to:'2027-02-14',freq:'day'},notice:{mode:'off',from:'2026-12-11',to:'2026-12-31',freq:'day'}};
+    var all={},pend={},DEFS=new Proxy({},{get:function(_,k){var T=window.__popupTypes;return T&&T[k]&&T[k].def||{mode:'auto',from:'',to:'',freq:'day'}}});
     var pm=function(t,bad){var m=g('pcpMsg');m.textContent=t||'';m.className=bad?'bad':''},typ=function(){return g('pcpType').value};
-    var of=function(k){return Object.assign({title:'',text:'',link:'',btn:''},DEFS[k],all[k]||{})};
-    function fill(k){var c=of(k);g('pcpMode').value=c.mode;g('pcpFrom').value=c.from;g('pcpTo').value=c.to;g('pcpFreq').value=c.freq;g('pcpTitle').value=c.title||'';g('pcpText').value=c.text||'';g('pcpLink').value=c.link||'';g('pcpBtn').value=c.btn||'';g('pcpLinkRow').style.display=k==='notice'?'':'none'}
+    var of=function(k){return Object.assign({title:'',text:'',link:'',btn:'',imgUrl:''},DEFS[k],all[k]||{})};
+    function showPrev(k){var im=g('pcpImgPrev'),c=of(k),src=pend[k]!==undefined?pend[k]:(c.imgUrl||'');im.hidden=!src;if(src)im.src=src;else if(c.imgv&&pend[k]===undefined){im.hidden=true;g('pcpImgNote').textContent='Đang dùng ảnh đã tải lên trước đó.'}else g('pcpImgNote').textContent='Ảnh tải lên được thu nhỏ còn khoảng 600px để nhẹ và tải nhanh.'}
+    function fill(k){var c=of(k);g('pcpMode').value=c.mode;g('pcpFrom').value=c.from;g('pcpTo').value=c.to;g('pcpFreq').value=c.freq;g('pcpTitle').value=c.title||'';g('pcpText').value=c.text||'';g('pcpLink').value=c.link||'';g('pcpBtn').value=c.btn||'';g('pcpLinkRow').style.display=k==='notice'?'':'none';g('pcpImgUrl').value=c.imgUrl||'';g('pcpImgFile').value='';showPrev(k)}
     function read(){var c={mode:g('pcpMode').value,from:g('pcpFrom').value,to:g('pcpTo').value,freq:g('pcpFreq').value,title:g('pcpTitle').value.trim().slice(0,60),text:g('pcpText').value.trim().slice(0,400),v:Date.now()};
+      c.imgUrl=/^https:\/\//i.test(g('pcpImgUrl').value.trim())?g('pcpImgUrl').value.trim().slice(0,400):'';
       if(typ()==='notice'){c.link=g('pcpLink').value.trim().slice(0,300);c.btn=g('pcpBtn').value.trim().slice(0,24)}return c}
     var last='xmas';
     g('pcpType').onchange=function(){all[last]=read();last=typ();fill(last)};
@@ -7628,6 +7631,14 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
         if(d&&d.ok){all=d.cfg||{};last=typ();fill(last);pm('')}
         else pm('Apps Script chưa cập nhật bản có “popup”. Cần triển khai phiên bản mới.',true)}
       catch(e){pm('Không tải được cấu hình.',true)}});
+    g('pcpImgFile').onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){
+        var w=im.width,h=im.height,sc=Math.min(1,600/Math.max(w,h)),q=.85,d='',cv=document.createElement('canvas');
+        for(var n=0;n<8;n++){cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);d=cv.toDataURL('image/jpeg',q);if(d.length<=46000)break;if(q>.55)q-=.1;else sc*=.8}
+        if(d.length>46000){pm('Ảnh quá phức tạp, hãy chọn ảnh khác hoặc dán link ảnh.',true);return}
+        pend[typ()]=d;g('pcpImgUrl').value='';showPrev(typ());pm('Đã chọn ảnh ('+Math.round(d.length*.75/1024)+' KB). Bấm Lưu để áp dụng.')};
+      im.onerror=function(){pm('Không đọc được ảnh này.',true)};im.src=rd.result};rd.readAsDataURL(f)};
+    g('pcpImgUrl').oninput=function(){if(this.value.trim())pend[typ()]=undefined,delete pend[typ()],showPrev(typ())};
+    g('pcpImgDel').onclick=function(){pend[typ()]='';g('pcpImgUrl').value='';g('pcpImgFile').value='';var c=all[typ()]||{};c.imgUrl='';all[typ()]=Object.assign(of(typ()),c);showPrev(typ());pm('Sẽ xóa ảnh tùy chỉnh khi bấm Lưu.')};
     g('pcpClose').onclick=function(){g('pcpOv').classList.remove('on')};
     g('pcpOv').addEventListener('click',function(e){if(e.target.id==='pcpOv')g('pcpOv').classList.remove('on')});
     g('pcpTest').onclick=function(){window.__popupPreview&&window.__popupPreview(typ(),read())};
@@ -7637,6 +7648,12 @@ html:not(.is-admin) .topbar .top-actions #adminBtn,html:not(.is-admin) .topbar .
       if(bad.length){pm('Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.',true);return}
       pm('Đang lưu…');
       try{var tk=await AUTH.fresh();if(!tk){pm('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.',true);return}
+        var pk=Object.keys(pend).filter(function(k){return pend[k]!==undefined});
+        for(var i=0;i<pk.length;i++){var k=pk[i],dat=/^data:/.test(pend[k])?pend[k]:'';
+          await fetch(API0,{method:'POST',mode:'no-cors',body:new URLSearchParams({payload:JSON.stringify({type:'popup_img',idToken:tk,k:k,data:dat})})});
+          if(dat)all[k]=Object.assign(of(k),all[k]||{},{imgUrl:''});}
+        if(pk.length){await new Promise(function(r){setTimeout(r,1500)});try{var chk=await jp(API0+'?action=popup_get');pk.forEach(function(k){var want=pend[k]!=='',got=!!(chk&&chk.cfg&&chk.cfg[k]&&chk.cfg[k].imgv);if(want!==got)throw new Error('Máy chủ chưa nhận ảnh của “'+k+'”. Có thể Apps Script chưa triển khai phiên bản mới.')});}catch(e2){pm(String(e2.message||e2),true);return}
+          pk.forEach(function(k){delete pend[k]})}
         var d=await jp(API0+'?action=popup_set&idToken='+encodeURIComponent(tk)+'&cfg='+encodeURIComponent(JSON.stringify(all)));
         if(d&&d.ok)pm('Đã lưu lúc '+new Date().toLocaleTimeString('vi-VN'));
         else pm(d&&d.error==='forbidden'?'Tài khoản chưa đủ quyền.':'Máy chủ báo lỗi: '+((d&&d.error)||'không rõ'),true)}
@@ -8593,5 +8610,5 @@ html body #admList[open]>summary::after{transform:rotate(-135deg)}
 html body #admList .mlist-b{padding:10px 12px 12px}
 html body #admList #admFind{width:100%;box-sizing:border-box;margin:0 0 10px;padding:8px 12px;border:1px solid #c9d4e6;border-radius:10px;font:inherit;font-size:13px}
 </style>
-<script src="popups.js?v=20261211d" defer></script>
+<script src="popups.js?v=20261211e" defer></script>
 </body></html>
