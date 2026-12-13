@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gắn bookmark cho PDF báo cáo các đơn vị</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f6fa;margin:0;color:#1d2433}
+main{max-width:680px;margin:40px auto;background:#fff;border-radius:10px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+h1{font-size:20px;margin:0 0 6px;color:#8f0b12}p{line-height:1.5}.hint{color:#5a6475;font-size:14px}
+input[type=file]{margin:14px 0}button{background:#8f0b12;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}#st{margin-top:14px;white-space:pre-wrap;font-size:14px}#bar{height:8px;background:#e5e8ef;border-radius:4px;overflow:hidden;margin-top:12px;display:none}#bar i{display:block;height:100%;width:0;background:#8f0b12}
+</style></head><body><main>
+<h1>🔖 Gắn bookmark cho PDF báo cáo</h1>
+<p class="hint">Chọn file PDF “Báo cáo … đơn vị” đã lưu từ nút <b>In / Lưu PDF</b>. Công cụ tự tìm trang đầu của từng đơn vị và gắn bookmark (xử lý ngay trên máy bạn, không tải file lên đâu cả).</p>
+<input id="f" type="file" accept="application/pdf"><br>
+<button id="go" disabled>Gắn bookmark và tải về</button>
+<div id="bar"><i></i></div><div id="st"></div>
+</main>
+<script src="vendor/pdfjs/pdf.min.js"></script><script src="vendor/pdf-lib.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';
+const $=id=>document.getElementById(id), st=t=>$('st').textContent=t, prog=x=>{$('bar').style.display='block';$('bar').firstChild.style.width=(x*100)+'%'};
+let file=null;
+$('f').onchange=e=>{file=e.target.files[0]||null;$('go').disabled=!file;st(file?file.name:'')};
+function unitName(txt){
+  const m=txt.match(/điện tử\s+(Đảng bộ[\s\S]*?)\s+I\.\s*TÌNH HÌNH CHUNG/); if(!m) return null;
+  return m[1].replace(/\s+/g,' ').split(/\s(?:lũy kế|Tháng \d|Quý |Năm \d|\(từ|\(Từ|Xuất báo cáo|-----)/)[0].trim();
+}
+$('go').onclick=async()=>{
+  $('go').disabled=true;
+  try{
+    const buf=await file.arrayBuffer();
+    const pj=await pdfjsLib.getDocument({data:buf.slice(0)}).promise, n=pj.numPages, found=[];
+    for(let p=1;p<=n;p++){
+      const tc=await (await pj.getPage(p)).getTextContent();
+      const txt=tc.items.map(i=>i.str+(i.hasEOL?' ':'')).join(' ').replace(/\s+/g,' ');
+      if(/tình hình thực hiện 04 thủ tục/.test(txt)&&/I\.\s*TÌNH HÌNH CHUNG/.test(txt)){const nm=unitName(txt); if(nm) found.push({nm,pg:p-1});}
+      prog(p/n*0.8); if(p%10===0) st('Đang đọc trang '+p+'/'+n+'…'), await new Promise(r=>setTimeout(r));
+    }
+    if(!found.length){st('Không tìm thấy trang báo cáo đơn vị nào trong file này.');$('go').disabled=false;return}
+    const {PDFDocument,PDFName,PDFHexString,PDFNumber}=PDFLib;
+    const doc=await PDFDocument.load(buf), ctx=doc.context, pages=doc.getPages();
+    const list=[{nm:'Mục lục',pg:0}].concat(found.map((x,i)=>({nm:(i+1)+'. '+x.nm,pg:x.pg})));
+    const rootRef=ctx.nextRef(), refs=list.map(()=>ctx.nextRef());
+    list.forEach((it,i)=>{
+      const d=ctx.obj({Title:PDFHexString.fromText(it.nm),Parent:rootRef,Dest:[pages[it.pg].ref,PDFName.of('Fit')]});
+      if(i>0)d.set(PDFName.of('Prev'),refs[i-1]); if(i<list.length-1)d.set(PDFName.of('Next'),refs[i+1]);
+      ctx.assign(refs[i],d);
+    });
+    ctx.assign(rootRef,ctx.obj({Type:'Outlines',First:refs[0],Last:refs[refs.length-1],Count:PDFNumber.of(list.length)}));
+    doc.catalog.set(PDFName.of('Outlines'),rootRef); doc.catalog.set(PDFName.of('PageMode'),PDFName.of('UseOutlines'));
+    prog(0.95);
+    const out=await doc.save(), a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
+    a.download=file.name.replace(/\.pdf$/i,'')+'_bookmark.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    prog(1); st('Xong: đã gắn '+found.length+' bookmark đơn vị. File đã được tải về.');
+  }catch(e){st('Lỗi: '+(e&&e.message||e))}
+  $('go').disabled=false;
+};
+</script></body></html>

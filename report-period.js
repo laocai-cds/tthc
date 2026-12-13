@@ -522,7 +522,7 @@
       const base = root.rptHTML(m), pre = base.slice(0, base.indexOf('<section class="page">')), at = pre.indexOf('<div class="bar">');
       const name = 'bao-cao-cac-don-vi_' + m.fileStamp;
       const head = (at < 0 ? pre : pre.slice(0, at)).replace(/<title>[\s\S]*?<\/title>/, '<title>' + name + '</title>');
-      const bar = '<div class="bar"><b>📄 Báo cáo ' + names.length + ' đơn vị – ' + esc(m.period && m.period.label || '') + '</b><span class="sp"></span><button class="b-pdf" type="button" onclick="window.print()">🖨 In / Lưu PDF</button><div class="tip">Chọn “Lưu dưới dạng PDF”, khổ A4, tắt mục “Đầu trang và chân trang”. Mỗi đơn vị bắt đầu một trang mới.</div></div>';
+      const bar = '<div class="bar"><b>📄 Báo cáo ' + names.length + ' đơn vị – ' + esc(m.period && m.period.label || '') + '</b><span class="sp"></span><button class="b-pdf" type="button" onclick="window.print()">🖨 In / Lưu PDF</button><div class="tip">Chọn “Lưu dưới dạng PDF”, khổ A4, tắt mục “Đầu trang và chân trang”. Mỗi đơn vị bắt đầu một trang mới. Muốn có bookmark theo đơn vị: lưu PDF xong, mở <a href="bookmark-pdf.html" target="_blank">công cụ gắn bookmark</a>.</div></div>';
       let body = '', n = 0; const toc = [];
       for (const nm of names) { const c = unitContent(m, nm); if (!c) continue; n++; toc.push('<li><a href="#u-' + n + '">' + esc(c.name) + '</a></li>'); body += unitSection(m, c).replace('<section class="page">', '<section class="page" id="u-' + n + '">'); }
       if (!n) throw new Error('Không có báo cáo đơn vị nào.');
