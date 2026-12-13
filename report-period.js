@@ -471,13 +471,14 @@
     const hd = base.slice(base.indexOf('<div class="hd">'), base.indexOf('<div class="gap">'));
     const widths = c.head.length > 8 ? [1700, 750, 800, 850, 850, 850, 850, 1400, 700, 1000] : [1900, 800, 1000, 1000, 1000, 1700, 800, 1100];
     const num = n => String(n);
-    return '<section class="page">\n' + hd + '<div class="gap"></div>\n<p class="t1">BÁO CÁO</p><p class="t2">tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</p><p class="t2"><b>' + esc(c.name) + '</b></p><p class="t2">' + esc(c.when) + '</p>' + (P && P.range ? '<p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.range) + ')</p>' : '') + '<p class="t2">-----</p>' + '<p class="meta" style="text-align:center">Xuất báo cáo lúc <span id="rptStamp">' + nowStamp() + '</span></p>' +
+    const html = '<section class="page">\n' + hd + '<div class="gap"></div>\n<p class="t1">BÁO CÁO</p><p class="t2">tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</p>' + (forDoc ? '<p class="t2"><b>' + esc(c.name) + '</b></p>' : '<h1 class="t2" style="font-size:inherit;line-height:inherit">' + esc(c.name) + '</h1>') + '<p class="t2">' + esc(c.when) + '</p>' + (P && P.range ? '<p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.range) + ')</p>' : '') + '<p class="t2">-----</p>' + '<p class="meta" style="text-align:center">Xuất báo cáo lúc <span id="rptStamp">' + nowStamp() + '</span></p>' +
       '<h2>I. TÌNH HÌNH CHUNG</h2>' + c.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('') +
       '<p class="cap">Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + esc(c.name) + '</p>' + htmlTable(c.head, c.rows, widths) +
       '<h2>II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC</h2>' + c.secs.map((x, i) => '<h3>' + (i + 1) + '. ' + esc(x.title) + '</h3>' + x.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('')).join('') +
       '<h2>III. ĐÁNH GIÁ CHUNG</h2><h3>1. Ưu điểm</h3>' + c.good.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + '<h3>2. Tồn tại, hạn chế</h3>' + c.weak.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
       '<h2>IV. ĐỀ XUẤT, KIẾN NGHỊ</h2>' + c.rec.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
       '<div class="sign"><div class="l"><u>Nơi nhận:</u><br><span>- Thường trực Tỉnh ủy (b/c);<br>- Văn phòng Tỉnh ủy;<br>- ' + esc(c.name) + ';<br>- Lưu.</span></div><div class="r"><div class="stamp">' + rptStampSvg() + '</div></div></div>' + (forDoc ? '' : root.rptWebFoot()) + '</section>';
+    return forDoc ? html : html.replace(/<h([23])>/g, '<h$1 role="presentation">');
   }
   const nowStamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return z(d.getHours()) + ':' + z(d.getMinutes()) + ' ' + z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear(); };
   function unitSlug(name) { return fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -525,7 +526,7 @@
       let body = '', n = 0; const toc = [];
       for (const nm of names) { const c = unitContent(m, nm); if (!c) continue; n++; toc.push('<li><a href="#u-' + n + '">' + esc(c.name) + '</a></li>'); body += unitSection(m, c).replace('<section class="page">', '<section class="page" id="u-' + n + '">'); }
       if (!n) throw new Error('Không có báo cáo đơn vị nào.');
-      const tocHtml = '<section class="page" id="muc-luc"><p class="t1">MỤC LỤC</p><p class="t2" style="white-space:nowrap"><b>Báo cáo ' + n + ' đơn vị – ' + esc(m.period && m.period.label || '') + '</b></p><p class="meta" style="text-align:center;white-space:nowrap;font-size:10pt;margin:0 0 4pt">(xếp theo tên; bấm vào tên đơn vị để tới báo cáo)</p><ol style="columns:2;column-gap:24px;font-size:11pt;line-height:1.5;margin-top:12px">' + toc.join('') + '</ol>' + root.rptWebFoot() + '</section>';
+      const tocHtml = '<section class="page" id="muc-luc"><h1 class="t1" style="line-height:inherit">MỤC LỤC</h1><p class="t2" style="white-space:nowrap"><b>Báo cáo ' + n + ' đơn vị – ' + esc(m.period && m.period.label || '') + '</b></p><p class="meta" style="text-align:center;white-space:nowrap;font-size:10pt;margin:0 0 4pt">(xếp theo tên; bấm vào tên đơn vị để tới báo cáo)</p><ol style="columns:2;column-gap:24px;font-size:11pt;line-height:1.5;margin-top:12px">' + toc.join('') + '</ol>' + root.rptWebFoot() + '</section>';
       w2.document.open(); w2.document.write(head + bar + tocHtml + body + '\n</body></html>'); w2.document.close();
       setTimeout(() => { try { w2.focus(); w2.print(); } catch (e) { /* người dùng bấm In thủ công */ } }, 800);
     } catch (e) { console.error(e); try { w2.close(); } catch (_) { /* đã đóng */ } win.alert('Không gộp được PDF: ' + ((e && e.message) || e)); }
