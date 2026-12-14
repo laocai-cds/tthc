@@ -2,12 +2,12 @@
  * Nguồn 1 (có sẵn): số liệu 03 thủ tục (tiếp nhận, từ chối, phải xử lý, hoàn thành) -> tỷ lệ từ chối cao, hồ sơ chưa xong.
  * Nguồn 2 (cần Apps Script HoSoChoXuLy.gs bản có action=hoso_ton): số hồ sơ chờ xử lý quá N ngày / quá hạn, chỉ là số đếm
  *   theo đơn vị, không có họ tên hay số định danh. Chưa có nguồn này thì popup chỉ hiện nguồn 1.
- * Ngưỡng chung cho mọi người: từ chối >= 1% với ít nhất 1 hồ sơ tiếp nhận; tồn quá 3 ngày.
+ * Ngưỡng chung cho mọi người: từ chối >= 1% với ít nhất 1 hồ sơ tiếp nhận; tồn quá 3 ngày; hoặc còn từ 10 hồ sơ chưa xong (cộng cả 3 thủ tục).
  * Đổi ở ô nhập rồi "Áp dụng" chỉ có tác dụng đến khi tải lại trang; muốn đổi cho mọi người phải sửa cfg bên dưới. */
 (function () {
   'use strict';
   var LSK = 'tthc.alertTon.cfg';
-  var cfg = { rate: 1, min: 1, days: 3 };
+  var cfg = { rate: 1, min: 1, days: 3, pend: 10 };
   try { localStorage.removeItem(LSK); } catch (e) {} /* bỏ ngưỡng riêng đã lưu trên máy từ bản cũ */
   var aged = null, agedAt = '', agedFor = 0, ov = null, chip = null, query = '';
 
@@ -49,7 +49,7 @@
         if (r.tong > 0 && r.maxDays != null) get(name).age.push({ p: r.tthc, tong: r.tong, max: r.maxDays, con: r.conHan || 0, qua: r.quaHan || 0 });
       });
     }
-    return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return all || x.rej.length || x.old.length || x.late.length; })
+    return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return all || x.rej.length || x.old.length || x.late.length || x.pend.reduce(function (s, r) { return s + r.n; }, 0) >= cfg.pend; })
       .map(function (x) {
         var worst = x.rej.reduce(function (m, r) { return Math.max(m, r.rate); }, 0), oldN = x.old.reduce(function (s, r) { return s + r.n; }, 0), lateN = x.late.reduce(function (s, r) { return s + r.n; }, 0);
         x.score = lateN * 3 + oldN * 2 + worst * 100; return x;
@@ -102,7 +102,7 @@
     var host = document.getElementById('adStrip');
     if (!host || !host.parentNode) return false;
     chip = document.createElement('button'); chip.type = 'button'; chip.className = 'at-bar'; chip.id = 'alertTonChip';
-    chip.title = 'Đơn vị có tỷ lệ từ chối cao hoặc hồ sơ tồn quá hạn';
+    chip.title = 'Đơn vị có tỷ lệ từ chối cao, hồ sơ tồn quá hạn hoặc nhiều hồ sơ chưa xong';
     chip.innerHTML = '<i></i><span>Cảnh báo hồ sơ tồn - Trực tuyến</span><b class="at-tk"></b>';
     chip.onclick = open;
     host.parentNode.insertBefore(chip, host.nextSibling);
@@ -212,8 +212,8 @@
     ov.querySelector('#atNum').textContent = q ? fmt(shown.length) + '/' + fmt(rows.length) : fmt(rows.length);
     ov.querySelector('#atTop').innerHTML = topHtml();
     ov.querySelector('#atList').innerHTML = shown.length ? rowsHtml(shown) : q ? '<div class="at-row"><b>Không tìm thấy “' + esc(query.trim()) + '” trong danh sách cảnh báo.</b></div>' : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
-    ov.querySelector('#atNote').textContent = aged ? ('Hồ sơ tồn tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.') :
-      'Chưa có dữ liệu ngày nộp hồ sơ nên mới cảnh báo theo tỷ lệ từ chối. Cần cập nhật Apps Script Hồ sơ chờ xử lý (action=hoso_ton) để cảnh báo tồn quá ' + cfg.days + ' ngày.';
+    ov.querySelector('#atNote').textContent = aged ? ('Danh sách gồm cả đơn vị còn từ ' + cfg.pend + ' hồ sơ chưa xong. Hồ sơ tồn tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.') :
+      'Chưa có dữ liệu ngày nộp hồ sơ nên mới cảnh báo theo tỷ lệ từ chối và số hồ sơ chưa xong. Cần cập nhật Apps Script Hồ sơ chờ xử lý (action=hoso_ton) để cảnh báo tồn quá ' + cfg.days + ' ngày.';
   }
   /* ---------- xuất ảnh toàn bộ danh sách (để đôn đốc, gửi Zalo) ---------- */
   var H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', h2cP = null;
@@ -227,7 +227,7 @@
     c.className = 'pu-ov open'; c.style.cssText = 'position:absolute;left:-20000px;top:0;inset:auto;width:1500px;height:auto;display:block;padding:0;background:none;opacity:1;pointer-events:none;backdrop-filter:none';
     var dlg = c.querySelector('.pu-dlg'); dlg.style.cssText = 'width:1500px;max-width:none;max-height:none;height:auto;overflow:visible;transform:none;animation:none;display:block';
     var x = c.querySelector('.pu-x'); if (x) x.remove();
-    var cfg0 = c.querySelector('.at-cfg'); if (cfg0) cfg0.innerHTML = '<span style="font-weight:800">Ngưỡng cảnh báo: từ chối từ ' + cfg.rate + '% (tối thiểu ' + cfg.min + ' hồ sơ) · tồn quá ' + cfg.days + ' ngày</span><span style="margin-left:auto;font-weight:700">Xuất lúc ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + '</span>';
+    var cfg0 = c.querySelector('.at-cfg'); if (cfg0) cfg0.innerHTML = '<span style="font-weight:800">Ngưỡng cảnh báo: từ chối từ ' + cfg.rate + '% (tối thiểu ' + cfg.min + ' hồ sơ) · tồn quá ' + cfg.days + ' ngày · chưa xong từ ' + cfg.pend + ' hồ sơ</span><span style="margin-left:auto;font-weight:700">Xuất lúc ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + '</span>';
     var top = c.querySelector('.at-top'); if (top) top.innerHTML = topHtml();
     var list = c.querySelector('.at-list'); list.style.cssText = 'overflow:visible;max-height:none;height:auto;flex:none';
     list.innerHTML = rows.length ? rowsHtml(rows) : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
