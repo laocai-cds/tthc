@@ -248,7 +248,7 @@
   /* ---------- Bảng đủ các đơn vị: điểm hài lòng, số phiếu (bấm vào bảng Top 05 để mở) ---------- */
   var allOv = document.createElement('div'); allOv.id = 'hlAll';
   allOv.innerHTML = '<div class="ha-box" role="dialog" aria-modal="true" aria-label="Mức độ hài lòng của các đơn vị"><div class="ha-head"><span>⭐ Mức độ hài lòng của đảng viên theo đơn vị<small id="haSub"></small></span><button type="button" class="ha-x" id="haX" aria-label="Đóng">×</button></div>' +
-    '<div class="ha-tool"><input id="haQ" type="search" placeholder="Tìm đơn vị…" autocomplete="off"><label><input type="checkbox" id="haOnly"> Chỉ đơn vị đã có đánh giá</label><button type="button" class="hl-btn" data-hl-open style="padding:6px 12px;font-size:12px">Đánh giá ngay</button></div>' +
+    '<div class="ha-tool"><input id="haQ" type="search" placeholder="Tìm đơn vị…" autocomplete="off"><label><input type="checkbox" id="haOnly"> Chỉ đơn vị đã có đánh giá</label><button type="button" class="hl-btn" data-hl-open style="padding:6px 12px;font-size:12px">Đánh giá ngay</button><button type="button" class="hl-btn" id="haImg" style="padding:6px 12px;font-size:12px;background:#7b2cbf" title="Xuất toàn bộ đơn vị thành một file ảnh PNG">🖼 Xuất ảnh</button></div>' +
     '' + legendHtml('hl-leg ha-leg') + '<div class="ha-wrap"><table><thead><tr><th>Hạng</th><th>Đơn vị xử lý TTHC</th><th>Điểm TB</th><th>Số phiếu</th><th class="sc" title="Số phiếu chấm 5 sao">5★<small>Rất hài lòng</small></th><th class="sc" title="Số phiếu chấm 4 sao">4★<small>Hài lòng</small></th><th class="sc" title="Số phiếu chấm 3 sao">3★<small>Bình thường</small></th><th class="sc" title="Số phiếu chấm 2 sao">2★<small>Chưa hài lòng</small></th><th class="sc" title="Số phiếu chấm 1 sao">1★<small>Rất không hài lòng</small></th></tr></thead><tbody id="haBody"></tbody></table></div><div class="ha-foot" id="haFoot"></div></div>';
   function allRows() {
     var useMonth = S.total.n > 0, by = {};
@@ -268,10 +268,59 @@
     }).join('') : '<tr><td colspan="9" class="c" style="padding:18px">Không tìm thấy đơn vị phù hợp.</td></tr>';
     $('haFoot').textContent = 'Hiển thị ' + rows.length + ' đơn vị · thang điểm 1–5 · chỉ công bố điểm trung bình và số phiếu, không công bố thông tin người chấm.';
   }
+  /* ---------- Xuất ảnh toàn bộ đơn vị (2 cột, không phụ thuộc ô tìm / ô lọc) ---------- */
+  var H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  function loadH2C() {
+    if (window.html2canvas) return Promise.resolve();
+    return new Promise(function (res, rej) { var sc = document.createElement('script'); sc.src = H2C; sc.onload = res; sc.onerror = function () { sc.remove(); rej(new Error('load')); }; document.head.appendChild(sc); });
+  }
+  function imgNode() {
+    var d = allRows(), L = d.list, rated = L.filter(function (o) { return o.n > 0; }).length, t = d.useMonth ? S.total : S.totalAll;
+    var mm = S.month ? (+S.month.slice(5)) + '/' + S.month.slice(0, 4) : '';
+    var cell = 'border:1px solid #ecdcb4;height:37px;padding:0 6px;text-align:center;vertical-align:middle;';
+    function table(list) {
+      var h = '<table style="width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;font-size:15px;color:#182b44"><colgroup><col style="width:56px"><col><col style="width:96px"><col style="width:62px">' + new Array(6).join('<col style="width:46px">') + '</colgroup><tr>';
+      ['Hạng', 'Đơn vị xử lý TTHC', 'Điểm TB', 'Phiếu', '5★', '4★', '3★', '2★', '1★'].forEach(function (x, i) { h += '<th style="' + cell + 'background:#f6e9c6;color:#6b4a00;' + (i === 1 ? 'text-align:left;padding-left:10px' : '') + '">' + x + '</th>'; });
+      h += '</tr>';
+      list.forEach(function (o) {
+        h += '<tr style="color:' + (o.n ? '#182b44' : '#7d8798') + '"><td style="' + cell + '">' + (o.rank || '–') + '</td><td style="' + cell + 'text-align:left;padding-left:10px">' + esc(o.unit) + '</td>';
+        if (!o.n) h += '<td colspan="7" style="' + cell + 'font-size:13.5px">Chưa có đánh giá</td>';
+        else h += '<td style="' + cell + '"><b>' + f2(o.avg) + '</b> <span style="color:#e0a100">★</span></td><td style="' + cell + '">' + o.n + '</td>' +
+          [4, 3, 2, 1, 0].map(function (i) { var v = o.d ? o.d[i] : null; return '<td style="' + cell + (v ? 'background:#fdf0cc;color:#9a4d00;font-weight:800' : '') + '">' + (v == null ? '—' : (v || '·')) + '</td>'; }).join('');
+        h += '</tr>';
+      });
+      return h + '</table>';
+    }
+    var half = Math.ceil(L.length / 2), n = document.createElement('div');
+    n.style.cssText = 'position:absolute;left:-20000px;top:0;width:1800px;background:#fffaf0;font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;line-height:1.3';
+    n.innerHTML = '<div style="background:#96580a;color:#fff;text-align:center;padding:22px"><div style="font-size:32px;font-weight:800">⭐ MỨC ĐỘ HÀI LÒNG CỦA ĐẢNG VIÊN THEO ĐƠN VỊ</div><div style="font-size:20px;margin-top:6px">' +
+      (d.useMonth ? 'Tháng ' + mm : 'Lũy kế') + ' · ' + rated + '/' + L.length + ' đơn vị đã có đánh giá · ' + t.n + ' phiếu' + (t.n ? ' · điểm trung bình chung ' + f2(t.avg) + '/5' : '') + '</div></div>' +
+      '<div style="background:#fff3d6;color:#6b5320;text-align:center;padding:11px;font-size:17px">' + [1, 2, 3, 4, 5].map(function (i) { return '<span style="margin:0 12px"><b style="color:#d99500">' + new Array(i + 1).join('★') + '</b> ' + LABELS[i] + '</span>'; }).join('') + '</div>' +
+      '<div style="display:flex;gap:16px;padding:14px;align-items:flex-start"><div style="flex:1;min-width:0">' + table(L.slice(0, half)) + '</div><div style="flex:1;min-width:0">' + table(L.slice(half)) + '</div></div>' +
+      '<div style="text-align:center;color:#7a6a3c;font-size:15px;padding:4px 20px 20px">Số liệu lúc ' + esc(S.at || '—') + ' · thang điểm 1–5 · chỉ công bố điểm trung bình và số phiếu, không công bố thông tin người chấm.</div>';
+    return n;
+  }
+  function exportImg() {
+    var btn = $('haImg'); if (btn.disabled) return;
+    var old = '🖼 Xuất ảnh', node = null, end = function (t) { if (node) node.remove(); btn.textContent = t; setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 2200); };
+    if (!S.loaded) { btn.disabled = true; return end('Chưa tải xong số liệu'); }
+    btn.disabled = true; btn.textContent = 'Đang tạo ảnh…';
+    loadH2C().then(function () {
+      node = imgNode(); document.body.appendChild(node);
+      return window.html2canvas(node, { scale: 1.6, backgroundColor: '#fffaf0', logging: false, windowWidth: 1800 });
+    }).then(function (cv) {
+      return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/png'); });
+    }).then(function (b) {
+      var a = document.createElement('a'), url = URL.createObjectURL(b);
+      a.href = url; a.download = 'hai-long-don-vi-' + (S.total.n > 0 ? S.month : 'luy-ke') + '.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      end('Đã xuất ảnh ✓');
+    }).catch(function () { end('Không tạo được ảnh'); });
+  }
   function openAll() { document.body.appendChild(allOv); renderAll(); allOv.classList.add('on'); document.documentElement.style.overflow = 'hidden'; }
   function closeAll() { allOv.classList.remove('on'); document.documentElement.style.overflow = ''; }
   allOv.addEventListener('mousedown', function (e) { if (e.target === allOv) closeAll(); });
-  allOv.addEventListener('click', function (e) { if (e.target.closest('#haX')) closeAll(); else if (e.target.closest('[data-hl-open]')) { closeAll(); openForm(); } });
+  allOv.addEventListener('click', function (e) { if (e.target.closest('#haX')) closeAll(); else if (e.target.closest('#haImg')) exportImg(); else if (e.target.closest('[data-hl-open]')) { closeAll(); openForm(); } });
   allOv.addEventListener('input', renderAll); allOv.addEventListener('change', renderAll);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && allOv.classList.contains('on')) closeAll(); });
   window.hlOpenAll = openAll;
