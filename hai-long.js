@@ -153,7 +153,7 @@
     '<label class="hl-f">Email<input id="hlMail" type="email" maxlength="80" autocomplete="email" placeholder="ten@email.com"></label></div>' +
     '<label class="hl-f">Số thẻ đảng viên <i>*</i><span id="hlIdCnt" style="font-weight:600;color:#6b7a90;font-size:12px"></span><input id="hlId" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="Nhập đủ 12 chữ số trên thẻ đảng viên"></label>' +
     '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-    '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, số thẻ đảng viên) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
+    '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, số thẻ đảng viên) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi đảng viên chỉ đánh giá 1 lần cho mỗi đơn vị.</p>' +
     '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="3" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label>' +
     '</div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div></div>';
   document.body.appendChild(ov);
@@ -231,14 +231,17 @@
     if (cccd.length !== 12) return setMsg(cccd ? 'Số thẻ đảng viên phải đủ 12 chữ số (đang có ' + cccd.length + ').' : 'Vui lòng nhập số thẻ đảng viên (12 chữ số).', 'bad');
     var btn = $('hlSend'); btn.disabled = true; setMsg('Đang gửi…');
     var payload = { type: 'hl', u: hit, s: Math.round(avgMark()), tc: marks.map(function (v) { return v || ''; }).join(','), k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, i: cccd, h: $('hlHp').value };
-    fetch(API, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ payload: JSON.stringify(payload) }) })
-      .then(function () {
+    /* đọc trả lời của máy chủ để báo đúng khi số thẻ đã đánh giá đơn vị này */
+    fetch(API, { method: 'POST', body: new URLSearchParams({ payload: JSON.stringify(payload) }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) { btn.disabled = false; setMsg((j && j.error) || 'Chưa ghi nhận được, vui lòng thử lại.', 'bad'); return; }
         setMsg('Cảm ơn đồng chí! Đã ghi nhận đánh giá.', 'ok');
         try { localStorage.removeItem(CK); } catch (e) { }
         setTimeout(function () { lastLoad = 0; load(true); }, 2500);
         setTimeout(closeForm, 1800);
       })
-      .catch(function () { btn.disabled = false; setMsg('Chưa gửi được, kiểm tra mạng rồi thử lại.', 'bad'); });
+      .catch(function () { btn.disabled = false; setMsg('Chưa xác nhận được phiếu, kiểm tra mạng rồi thử lại.', 'bad'); });
   };
 
   /* nút nổi + mở bằng đường dẫn */

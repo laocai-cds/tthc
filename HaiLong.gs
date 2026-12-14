@@ -8,7 +8,8 @@
  *
  * Dữ liệu lưu ở tab "HAI LONG": Thời gian | Tháng (yyyy-MM) | Đơn vị | Điểm (1-5) | Góp ý | Mã thiết bị | Nguồn | Họ tên | Số điện thoại | Email | Số thẻ đảng viên (lưu dạng văn bản) | Điểm 6 tiêu chí (vd "5,4,,3,,5", ô trống = bỏ qua).
  * Phiếu có tiêu chí thì cột Điểm = trung bình các tiêu chí đã chấm.
- * Mỗi thiết bị chỉ có 1 phiếu cho mỗi đơn vị trong mỗi tháng (gửi lại thì phiếu mới thay phiếu cũ).
+ * Mỗi đảng viên (theo số thẻ) chỉ được đánh giá 1 lần cho mỗi đơn vị; gửi lần sau bị từ chối, phiếu đầu giữ nguyên.
+ * Nhiều đảng viên dùng chung một máy vẫn gửi được (không còn thay phiếu theo mã thiết bị).
  * hl_get chỉ trả điểm trung bình và số phiếu theo đơn vị; họ tên, số điện thoại, email, số thẻ đảng viên CHỈ nằm trong Sheet (không công khai).
  * Nên giữ Sheet ở chế độ riêng tư, chỉ người có thẩm quyền được xem.
  */
@@ -60,20 +61,10 @@ function hlSubmit_(p) {
   try {
     const sh = hlSheet_(), m = hlNow_(), last = sh.getLastRow();
     if (!sh.getRange(1, 12).getValue()) sh.getRange(1, 12).setValue('Điểm tiêu chí (1→6)').setFontWeight('bold');
-    if (last > 1) {
-      const n = Math.min(last - 1, 6000), start = last - n + 1;
-      const vals = sh.getRange(start, 1, n, 6).getValues();
-      for (let i = vals.length - 1; i >= 0; i--) {
-        const r = vals[i];
-        if (hlMonthOf_(r[1]) === m && String(r[2]) === unit && String(r[5]) === key) {
-          sh.getRange(start + i, 1, 1, 5).setValues([[new Date(), m, unit, s, c]]);
-          sh.getRange(start + i, 8, 1, 3).setValues([[name, phone, mail]]);
-          sh.getRange(start + i, 11).setNumberFormat('@').setValue(cccd);
-          sh.getRange(start + i, 12).setNumberFormat('@').setValue(tc);
-          CacheService.getScriptCache().remove('hl_' + m);
-          return { ok: true, updated: true };
-        }
-      }
+    if (last > 1) { // mỗi đảng viên (số thẻ) chỉ đánh giá 1 lần cho mỗi đơn vị, không tính lại theo tháng
+      const vals = sh.getRange(2, 3, last - 1, 9).getValues(); // cột C (đơn vị) → K (số thẻ)
+      const done = vals.some(r => String(r[0]).trim() === unit && r[8] !== '' && String(r[8]).replace(/\D/g, '').padStart(12, '0') === cccd);
+      if (done) return { ok: false, duplicate: true, error: 'Số thẻ đảng viên này đã đánh giá đơn vị đã chọn. Mỗi đảng viên chỉ đánh giá 1 lần cho mỗi đơn vị.' };
     }
     sh.appendRow([new Date(), m, unit, s, c, key, 'web', name, phone, mail, '']);
     sh.getRange(sh.getLastRow(), 11).setNumberFormat('@').setValue(cccd);
