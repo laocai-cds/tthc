@@ -327,7 +327,7 @@
     var cell = 'border:1px solid #ecdcb4;height:37px;padding:0 6px;text-align:center;vertical-align:middle;';
     function table(list) {
       var h = '<table style="width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;font-size:15px;color:#182b44"><colgroup><col style="width:56px"><col><col style="width:96px"><col style="width:62px">' + new Array(6).join('<col style="width:46px">') + '</colgroup><tr>';
-      ['Hạng', 'Đơn vị xử lý TTHC', 'Điểm TB', 'Phiếu', '5★', '4★', '3★', '2★', '1★'].forEach(function (x, i) { h += '<th style="' + cell + 'background:#f6e9c6;color:#6b4a00;' + (i === 1 ? 'text-align:left;padding-left:10px' : '') + '">' + x + '</th>'; });
+      ['Hạng', 'Đơn vị xử lý thủ tục hành chính', 'Điểm TB', 'Phiếu', '5★', '4★', '3★', '2★', '1★'].forEach(function (x, i) { h += '<th style="' + cell + 'background:#f6e9c6;color:#6b4a00;' + (i === 1 ? 'text-align:left;padding-left:10px' : '') + '">' + x + '</th>'; });
       h += '</tr>';
       list.forEach(function (o) {
         h += '<tr style="color:' + (o.n ? '#182b44' : '#7d8798') + '"><td style="' + cell + '">' + (o.rank || '–') + '</td><td style="' + cell + 'text-align:left;padding-left:10px">' + esc(o.unit) + '</td>';
