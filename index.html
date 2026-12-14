@@ -4237,7 +4237,8 @@ html body .dd-tools{padding:0 10px 8px!important}
  }
  function kpis(){
   const top=rows[0],half=rows.filter(r=>r.average>=.5).length,zero=rows.filter(r=>r.average<=0).length,full=rows.filter(r=>r.average>=.999).length;
-  const best=P().map(p=>({p,t:total(p)})).sort((a,b)=>b.t-a.t)[0];
+  /* lấy đúng số của bảng (rows) để khớp dòng bình quân cuối bảng */
+  const best=P().map((p,i)=>{const xs=rows.map(r=>r.values[i]).filter(v=>v!=null);return{p,t:xs.length?xs.reduce((x,y)=>x+y,0)/xs.length:0}}).sort((a,b)=>b.t-a.t)[0];
   $('tpKpis').innerHTML=[
    ['Tiến độ bình quân chung',pct(avgAll),fmt(rows.length)+' đơn vị','#8f0b12'],
    ['Đơn vị dẫn đầu',top?esc(top.unit.replace(/^Đảng bộ /,'')):'—',top?pct(top.average):'','#d49a10'],
@@ -4287,7 +4288,9 @@ html body .dd-tools{padding:0 10px 8px!important}
  (async()=>{const w=()=>new Promise(r=>setTimeout(r,600));for(let i=0;i<80&&!(typeof data!=='undefined'&&data&&data.procedures&&data.procedures.length);i++)await w();const k=curKey(),m=await load03(k);if(m){window.__m03cur=m;window.__m03key=k;try{render()}catch(e){try{renderOverview()}catch(e2){}}}
   /* nút Làm mới của popup Cảnh báo hồ sơ tồn: tải lại số 03 tháng hiện tại, true nếu có số mới */
   window.__reload03=async()=>{const k2=curKey(),m2=await load03(k2);if(!m2)return false;window.__m03cur=m2;window.__m03key=k2;try{render()}catch(e){try{renderOverview()}catch(e2){}}return true}})();
- async function ensure03(){if(st.m03||st.month)return;const m=await load03(curKey());if(!st.month){st.m03=m;st.nodata=false;refresh()}}
+ /* mỗi lần mở popup: nạp lại số 03 mới nhất của tháng đang chọn; đọc lỗi thì giữ số đang có */
+ let seq03=0;
+ async function ensure03(){const k=st.month,id=++seq03,key=k||curKey(),m=await load03(key);if(!m||id!==seq03||st.month!==k)return;st.m03=m;st.nodata=false;if(!k){window.__m03cur=m;window.__m03key=key;try{renderOverview()}catch(e){}}refresh()}
  function open(){lastFocus=document.activeElement;try{window.hlLoad&&window.hlLoad()}catch(e){}monthOpts();refresh();ensure03();loadSync();ov.classList.add('open');ov.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';setTimeout(()=>$('tpQ').focus(),40)}
  function close(){ov.classList.remove('open');ov.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';try{lastFocus&&lastFocus.focus({preventScroll:true})}catch(e){}}
  const isOpen=()=>ov.classList.contains('open');window.addEventListener('hl:loaded',()=>{try{if(isOpen())render()}catch(e){}});
