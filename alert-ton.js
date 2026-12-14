@@ -18,7 +18,7 @@
   var short = function (u) { return String(u || '').replace(/^Đảng bộ (xã|phường)?\s*/i, '').trim() || u; };
 
   /* ---------- tính toán ---------- */
-  function compute() {
+  function compute(all) {
     var map = {};
     var get = function (u) { return map[u] || (map[u] = { unit: u, rej: [], pend: [], fin: [], old: [], late: [], age: [] }); };
     try {
@@ -49,11 +49,28 @@
         if (r.tong > 0 && r.maxDays != null) get(name).age.push({ p: r.tthc, tong: r.tong, max: r.maxDays, con: r.conHan || 0, qua: r.quaHan || 0 });
       });
     }
-    return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return x.rej.length || x.old.length || x.late.length; })
+    return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return all || x.rej.length || x.old.length || x.late.length; })
       .map(function (x) {
         var worst = x.rej.reduce(function (m, r) { return Math.max(m, r.rate); }, 0), oldN = x.old.reduce(function (s, r) { return s + r.n; }, 0), lateN = x.late.reduce(function (s, r) { return s + r.n; }, 0);
         x.score = lateN * 3 + oldN * 2 + worst * 100; return x;
       }).sort(function (a, b) { return b.score - a.score || a.unit.localeCompare(b.unit, 'vi'); });
+  }
+
+  /* đơn vị đang tồn (chưa xử lý xong) nhiều hồ sơ nhất, xét mọi đơn vị, không phụ thuộc ngưỡng cảnh báo */
+  function topPending() {
+    var sum = function (x) { return x.pend.reduce(function (s, r) { return s + r.n; }, 0); }, max = 0, list = [];
+    compute(true).forEach(function (x) { var n = sum(x); if (n > max) { max = n; list = [x]; } else if (n && n === max) list.push(x); });
+    list.sort(function (a, b) { return a.unit.localeCompare(b.unit, 'vi'); });
+    return { n: max, list: list };
+  }
+  function topHtml() {
+    var t = topPending();
+    if (!t.n) return '📢 <span>Hiện không còn đơn vị nào tồn hồ sơ.</span>';
+    var names = t.list.slice(0, 4).map(function (x) {
+      return '<b>' + esc(x.unit) + '</b> (' + x.pend.map(function (r) { return esc(r.p) + ': ' + fmt(r.n); }).join(', ') + ')';
+    }).join('; ');
+    if (t.list.length > 4) names += ' và ' + fmt(t.list.length - 4) + ' đơn vị khác';
+    return '📢 <span>Đơn vị đang tồn hồ sơ nhiều nhất' + (t.list.length > 1 ? ' (cùng ' + fmt(t.n) + ' hồ sơ)' : '') + ': ' + names + '</span><em>' + fmt(t.n) + ' hồ sơ chưa xong</em>';
   }
 
   /* ---------- nút trên Tổng quan ---------- */
@@ -67,6 +84,7 @@
     '#alertTonOv .at-cfg button,#alertTonOv .at-zalo{padding:5px 12px;border:0;border-radius:8px;font-weight:800;font-size:12px;font-family:inherit;cursor:pointer;color:#fff;background:#0068ff}' +
     '#alertTonOv #atReload{background:#169a4a}#alertTonOv #atReload:disabled{opacity:.7;cursor:default}' +
     '#alertTonOv .pu-dlg{width:min(1500px,97vw)}' +
+    '#alertTonOv .at-top{flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;background:#ffe9a8;border-bottom:1px solid #f0cf62;font-size:12.5px;line-height:1.35;color:#5c1a10}#alertTonOv .at-top span{flex:1;min-width:0}#alertTonOv .at-top b{color:#8f0b12;font-size:13.5px}#alertTonOv .at-top em{flex:none;font-style:normal;font-weight:800;color:#fff;background:#c4161c;border-radius:99px;padding:3px 12px;white-space:nowrap}' +
     '#alertTonOv .at-list{overflow:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:6px}' +
     '@media(max-width:1199px){#alertTonOv .at-list{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:899px){#alertTonOv .at-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){#alertTonOv .at-list{grid-template-columns:1fr}}' +
     '#alertTonOv .at-row{border:1px solid #f0c9c4;border-left:4px solid #d6281f;border-radius:10px;padding:4px 9px 5px;background:#fff}' +
@@ -95,7 +113,7 @@
     var n = compute().length;
     chip.classList.toggle('ok', n === 0);
     chip.querySelector('span').textContent = n ? 'Cảnh báo hồ sơ tồn - Trực tuyến · ' + fmt(n) + ' đơn vị' : 'Không có đơn vị cảnh báo';
-    tkItems = n ? compute().filter(function (x) { return x.late.length || x.old.length || x.pend.length; }).map(tkText) : []; if (!tkItems.length) { var t0 = chip.querySelector('.at-tk'); if (t0) t0.textContent = ''; }
+    tkItems = n ? compute().filter(function (x) { return x.late.length || x.old.length || x.pend.length; }).map(tkText) : []; var tp = topPending(); if (n && tp.n) tkItems.unshift('Tồn nhiều nhất: ' + short(tp.list[0].unit) + (tp.list.length > 1 ? ' và ' + (tp.list.length - 1) + ' đơn vị khác' : '') + ' – ' + fmt(tp.n) + ' hồ sơ'); if (!tkItems.length) { var t0 = chip.querySelector('.at-tk'); if (t0) t0.textContent = ''; }
     if (tkItems.length && !tkTimer) { tkIdx = 0; tkShow(); tkTimer = setInterval(tkShow, 3200); }
   }
   var tkItems = [], tkIdx = 0, tkTimer = null;
@@ -124,7 +142,7 @@
       '<header class="pu-head"><div class="pu-ttl"><small>Cần đôn đốc</small><h2 id="atTitle">Cảnh báo hồ sơ tồn - Trực tuyến</h2></div><div class="pu-avg"><b id="atNum">0</b><span>đơn vị</span></div></header>' +
       '<div class="at-cfg"><span class="at-find"><input id="atFind" type="text" placeholder="🔍 Tìm đơn vị…" aria-label="Tìm đơn vị" autocomplete="off"><button type="button" id="atFindX" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm" hidden>×</button></span><label>Từ chối từ <input id="atRate" type="number" min="1" max="100"> %</label><label>tối thiểu <input id="atMin" type="number" min="1"> hồ sơ</label>' +
       '<label>Tồn quá <input id="atDays" type="number" min="1"> ngày</label><button type="button" id="atApply">Áp dụng</button><button type="button" id="atReload" title="Tải lại số 03 thủ tục và số hồ sơ tồn mới nhất">⟳ Làm mới</button><button type="button" class="at-zalo" id="atImg" style="background:#7b2cbf" title="Xuất toàn bộ danh sách thành một file ảnh PNG">🖼 Xuất ảnh</button><span class="at-sync" id="atSync">Đang đọc giờ đồng bộ…</span></div>' +
-      '<div class="at-list" id="atList"></div><div class="at-note" id="atNote"></div></section>';
+      '<div class="at-top" id="atTop"></div><div class="at-list" id="atList"></div><div class="at-note" id="atNote"></div></section>';
     document.body.appendChild(ov);
     ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-at-close]')) close(); });
     var find = ov.querySelector('#atFind'), findX = ov.querySelector('#atFindX');
@@ -192,6 +210,7 @@
     /* ô tìm: không phân biệt dấu, chỉ lọc danh sách đang hiện (Chép Zalo vẫn lấy đủ) */
     var q = norm(query), shown = q ? rows.filter(function (x) { return norm(x.unit).indexOf(q) >= 0; }) : rows;
     ov.querySelector('#atNum').textContent = q ? fmt(shown.length) + '/' + fmt(rows.length) : fmt(rows.length);
+    ov.querySelector('#atTop').innerHTML = topHtml();
     ov.querySelector('#atList').innerHTML = shown.length ? rowsHtml(shown) : q ? '<div class="at-row"><b>Không tìm thấy “' + esc(query.trim()) + '” trong danh sách cảnh báo.</b></div>' : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
     ov.querySelector('#atNote').textContent = aged ? ('Hồ sơ tồn tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.') :
       'Chưa có dữ liệu ngày nộp hồ sơ nên mới cảnh báo theo tỷ lệ từ chối. Cần cập nhật Apps Script Hồ sơ chờ xử lý (action=hoso_ton) để cảnh báo tồn quá ' + cfg.days + ' ngày.';
@@ -209,6 +228,7 @@
     var dlg = c.querySelector('.pu-dlg'); dlg.style.cssText = 'width:1500px;max-width:none;max-height:none;height:auto;overflow:visible;transform:none;animation:none;display:block';
     var x = c.querySelector('.pu-x'); if (x) x.remove();
     var cfg0 = c.querySelector('.at-cfg'); if (cfg0) cfg0.innerHTML = '<span style="font-weight:800">Ngưỡng cảnh báo: từ chối từ ' + cfg.rate + '% (tối thiểu ' + cfg.min + ' hồ sơ) · tồn quá ' + cfg.days + ' ngày</span><span style="margin-left:auto;font-weight:700">Xuất lúc ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + '</span>';
+    var top = c.querySelector('.at-top'); if (top) top.innerHTML = topHtml();
     var list = c.querySelector('.at-list'); list.style.cssText = 'overflow:visible;max-height:none;height:auto;flex:none';
     list.innerHTML = rows.length ? rowsHtml(rows) : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
     c.querySelector('.pu-avg b').textContent = fmt(rows.length);
