@@ -8,7 +8,7 @@
  *
  * Dữ liệu lưu ở tab "HAI LONG": Thời gian | Tháng (yyyy-MM) | Đơn vị | Điểm (1-5) | Góp ý | Mã thiết bị | Nguồn | Họ tên | Số điện thoại | Email | Số thẻ đảng viên (lưu dạng văn bản) | Điểm 6 tiêu chí (vd "5,4,,3,,5", ô trống = bỏ qua).
  * Phiếu có tiêu chí thì cột Điểm = trung bình các tiêu chí đã chấm.
- * Mỗi đảng viên (theo số thẻ) chỉ được đánh giá 1 lần cho mỗi đơn vị trong mỗi tháng; gửi lần sau bị từ chối, phiếu đầu giữ nguyên.
+ * Mỗi đảng viên (theo số thẻ) chỉ được đánh giá 1 lần trong mỗi tháng, cho 1 đơn vị (không đánh giá thêm đơn vị khác); gửi lần sau bị từ chối, phiếu đầu giữ nguyên.
  * Nhiều đảng viên dùng chung một máy vẫn gửi được (không còn thay phiếu theo mã thiết bị).
  * hl_get chỉ trả điểm trung bình và số phiếu theo đơn vị; họ tên, số điện thoại, email, số thẻ đảng viên CHỈ nằm trong Sheet (không công khai).
  * Nên giữ Sheet ở chế độ riêng tư, chỉ người có thẩm quyền được xem.
@@ -61,10 +61,10 @@ function hlSubmit_(p) {
   try {
     const sh = hlSheet_(), m = hlNow_(), last = sh.getLastRow();
     if (!sh.getRange(1, 12).getValue()) sh.getRange(1, 12).setValue('Điểm tiêu chí (1→6)').setFontWeight('bold');
-    if (last > 1) { // mỗi đảng viên (số thẻ) chỉ đánh giá 1 lần cho mỗi đơn vị trong mỗi tháng
+    if (last > 1) { // mỗi đảng viên (số thẻ) chỉ đánh giá 1 lần trong mỗi tháng, cho 1 đơn vị duy nhất
       const vals = sh.getRange(2, 2, last - 1, 10).getValues(); // cột B (tháng) → K (số thẻ)
-      const done = vals.some(r => hlMonthOf_(r[0]) === m && String(r[1]).trim() === unit && r[9] !== '' && String(r[9]).replace(/\D/g, '').padStart(12, '0') === cccd);
-      if (done) return { ok: false, duplicate: true, error: 'Số thẻ đảng viên này đã đánh giá đơn vị đã chọn trong tháng. Mỗi đảng viên chỉ đánh giá 1 lần/tháng cho mỗi đơn vị.' };
+      const done = vals.some(r => hlMonthOf_(r[0]) === m && r[9] !== '' && String(r[9]).replace(/\D/g, '').padStart(12, '0') === cccd);
+      if (done) return { ok: false, duplicate: true, error: 'Số thẻ đảng viên này đã đánh giá trong tháng. Mỗi đảng viên chỉ đánh giá 1 lần/tháng, cho 1 đơn vị.' };
     }
     sh.appendRow([new Date(), m, unit, s, c, key, 'web', name, phone, mail, '']);
     sh.getRange(sh.getLastRow(), 11).setNumberFormat('@').setValue(cccd);
