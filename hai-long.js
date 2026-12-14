@@ -121,6 +121,9 @@
     '#hlAll .ha-foot{padding:8px 16px;font-size:11.5px;color:#7a6a3c;border-top:1px solid #f0e2bd;background:#fffaf0}' +
     '.hl-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:11.5px;color:#5b6b82}.hl-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.hl-leg b{color:#e0a100;font-size:12px;letter-spacing:0}#hlAll .ha-leg{margin:0;padding:8px 16px;background:#fff7e0;border-bottom:1px solid #f0e2bd;color:#6b5320}#hlAll .lb{display:block;font-size:11px;color:#6b5320;font-weight:600}' +
     '#hlAll th.sc{font-size:12px;text-align:center;white-space:nowrap}#hlAll th.sc small{display:block;font-weight:500;font-size:9.5px;opacity:.8}#hlAll td.sc{color:#8a93a3;min-width:52px}#hlAll td.sc.has{color:#9a4d00;font-weight:800;background:rgba(240,177,0,.1)}' +
+    /* phiếu chiếm hết khung hình */
+    '#hlOv{padding:0 0 env(safe-area-inset-bottom)}#hlOv #hlBox{width:100%;height:100%;max-height:none;border-radius:0;box-sizing:border-box}' +
+    '@media(min-width:821px){#hlOv #hlBox{display:flex;flex-direction:column;padding:14px 32px 14px}#hlBox #hlClose{align-self:flex-end;margin-bottom:-32px;flex:none}#hlBox .hl-lead{margin-bottom:10px}#hlBox .hl-g{grid-template-columns:1.2fr 1fr;gap:0 40px}#hlBox .hl-row{margin-top:auto;padding-top:10px}#hlBox .hl-cr{padding:8px 0}#hlBox .hl-ct b{font-size:14px}#hlBox .hl-ct small{font-size:12.5px}#hlBox .hl-leg{margin:0 0 4px}#hlBox #hlLbl{margin-bottom:4px}}' +
     '@media print{#hlFab,#hlOv,#hlAll{display:none!important}}';
   document.head.appendChild(css);
 
@@ -133,13 +136,14 @@
     '<p class="hl-lead">Đồng chí vui lòng chọn đơn vị và cho biết mức độ hài lòng khi thực hiện thủ tục (chuyển sinh hoạt, nhận xét, thu nộp đảng phí…).</p>' +
     '<div class="hl-g"><div class="hl-col"><label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
     '<div class="hl-f" style="margin-bottom:0;font-weight:700;font-size:13px">Chấm theo tiêu chí <i>*</i> <span style="font-weight:400;color:#6b7a90;font-size:12px">(chưa thực hiện thì bỏ qua)</span></div><div id="hlStars"></div><div id="hlLbl"></div>' + legendHtml('hl-leg') +
-    '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="4" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label></div><div class="hl-col">' +
+    '</div><div class="hl-col">' +
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
     '<div class="hl-2"><label class="hl-f">Số điện thoại <i>*</i><input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
     '<label class="hl-f">Email<input id="hlMail" type="email" maxlength="80" autocomplete="email" placeholder="ten@email.com"></label></div>' +
     '<label class="hl-f">Số thẻ đảng viên <i>*</i><span id="hlIdCnt" style="font-weight:600;color:#6b7a90;font-size:12px"></span><input id="hlId" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="Nhập đủ 12 chữ số trên thẻ đảng viên"></label>' +
     '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, số thẻ đảng viên) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
+    '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="4" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label>' +
     '</div></div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div>';
   document.body.appendChild(ov);
   /* 6 tiêu chí: mỗi tiêu chí chấm 1–5, chưa thực hiện thì bỏ qua; điểm phiếu = trung bình các tiêu chí đã chấm */
