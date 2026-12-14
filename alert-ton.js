@@ -2,12 +2,13 @@
  * Nguồn 1 (có sẵn): số liệu 03 thủ tục (tiếp nhận, từ chối, phải xử lý, hoàn thành) -> tỷ lệ từ chối cao, hồ sơ chưa xong.
  * Nguồn 2 (cần Apps Script HoSoChoXuLy.gs bản có action=hoso_ton): số hồ sơ chờ xử lý quá N ngày / quá hạn, chỉ là số đếm
  *   theo đơn vị, không có họ tên hay số định danh. Chưa có nguồn này thì popup chỉ hiện nguồn 1.
- * Ngưỡng lưu ở localStorage, mặc định: từ chối >= 30% với ít nhất 5 hồ sơ tiếp nhận; tồn quá 7 ngày. */
+ * Ngưỡng chung cho mọi người: từ chối >= 1% với ít nhất 1 hồ sơ tiếp nhận; tồn quá 3 ngày.
+ * Đổi ở ô nhập rồi "Áp dụng" chỉ có tác dụng đến khi tải lại trang; muốn đổi cho mọi người phải sửa cfg bên dưới. */
 (function () {
   'use strict';
   var LSK = 'tthc.alertTon.cfg';
-  var cfg = { rate: 30, min: 5, days: 7 };
-  try { var s = JSON.parse(localStorage.getItem(LSK) || 'null'); if (s) { cfg.rate = +s.rate || cfg.rate; cfg.min = +s.min || cfg.min; cfg.days = +s.days || cfg.days; } } catch (e) {}
+  var cfg = { rate: 1, min: 1, days: 3 };
+  try { localStorage.removeItem(LSK); } catch (e) {} /* bỏ ngưỡng riêng đã lưu trên máy từ bản cũ */
   var aged = null, agedAt = '', agedFor = 0, ov = null, chip = null, query = '';
 
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -145,9 +146,8 @@
     }
     ov.querySelector('#atApply').onclick = function () { askPass().then(function (ok) { if (ok) applyCfg(); }); };
     function applyCfg() {
-      cfg.rate = +ov.querySelector('#atRate').value || 30; cfg.min = +ov.querySelector('#atMin').value || 5; var d = +ov.querySelector('#atDays').value || 7;
+      cfg.rate = +ov.querySelector('#atRate').value || 1; cfg.min = +ov.querySelector('#atMin').value || 1; var d = +ov.querySelector('#atDays').value || 3;
       var changed = d !== cfg.days; cfg.days = d;
-      try { localStorage.setItem(LSK, JSON.stringify(cfg)); } catch (e) {}
       if (changed) loadAged().then(function () { render(); refreshChip(); }); else { render(); refreshChip(); }
     }
     ov.querySelector('#atImg').onclick = exportImg;
