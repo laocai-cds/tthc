@@ -131,6 +131,7 @@
     '#hlOv .hl-cr{border:1px solid color-mix(in srgb,var(--c) 30%,#fff);border-left:5px solid var(--c);border-radius:9px;background:color-mix(in srgb,var(--c) 8%,#fff);padding-left:8px;padding-right:6px;margin-bottom:4px}#hlOv .hl-cr:nth-child(1){--c:#d62f2f}#hlOv .hl-cr:nth-child(2){--c:#e07a00}#hlOv .hl-cr:nth-child(3){--c:#b58a00}#hlOv .hl-cr:nth-child(4){--c:#178a52}#hlOv .hl-cr:nth-child(5){--c:#1668c7}#hlOv .hl-cr:nth-child(6){--c:#7b3fc4}' +
     '#hlOv .hl-ct b{color:color-mix(in srgb,var(--c) 80%,#000)}#hlOv .hl-no{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-size:11px;vertical-align:1px}#hlOv #hlStars button{color:#c3ccda}#hlOv #hlStars button.on{color:#f5a800;text-shadow:0 1px 3px rgba(180,110,0,.4)}' +
     '#hlOv .hl-col+.hl-col{background:#eef5ff;border:1px solid #cfe0f7;border-radius:12px;padding:10px 14px;align-self:start}#hlOv .hl-col+.hl-col label.hl-f{color:#0b3a6e}#hlOv input,#hlOv textarea{background:#fff;border-color:#b9cdea}#hlOv #hlLbl:not(:empty){display:inline-block;background:#fff1c9;border:1px solid #f0d27a;border-radius:99px;padding:2px 12px}#hlOv .hl-lgd,#hlOv .hl-lgm{background:#fff7e0;border-radius:99px;padding:4px 12px}' +
+    '.hl-uw{position:relative}#hlSug{position:absolute;left:0;right:0;top:calc(100% - 8px);z-index:5;max-height:260px;overflow:auto;background:#fff;border:1px solid #e3a84a;border-radius:10px;box-shadow:0 14px 34px rgba(20,35,60,.22)}#hlSug[hidden]{display:none}#hlSug div{padding:8px 12px;font-size:14px;cursor:pointer;border-bottom:1px solid #f0f2f6}#hlSug div:hover,#hlSug div.on{background:#fff1c9}#hlSug em{display:block;padding:9px 12px;color:#8a93a3;font-size:13px}' +
     '@media print{#hlFab,#hlOv,#hlAll{display:none!important}}';
   document.head.appendChild(css);
 
@@ -141,7 +142,7 @@
     '<div id="hlBox"><button type="button" class="hl-btn g" id="hlClose" style="float:right;padding:6px 12px">Đóng</button>' +
     '<h3 id="hlTtl">⭐ Mức độ hài lòng của đảng viên</h3>' +
     '<p class="hl-lead">Đồng chí vui lòng chọn đơn vị và cho biết mức độ hài lòng khi thực hiện thủ tục (chuyển sinh hoạt, nhận xét, thu nộp đảng phí…).</p>' +
-    '<div class="hl-g"><div class="hl-col"><label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
+    '<div class="hl-g"><div class="hl-col"><div class="hl-uw"><label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" placeholder="Gõ có dấu hoặc không dấu, ví dụ: bao thang" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hlSug" aria-autocomplete="list"></label><div id="hlSug" role="listbox" hidden></div></div>' +
     '<div class="hl-f" style="margin-bottom:0;font-weight:700;font-size:13px">Chấm theo tiêu chí <i>*</i> <span style="font-weight:400;color:#6b7a90;font-size:12px">(chưa thực hiện thì bỏ qua)</span></div><div id="hlStars"></div><div id="hlLbl"></div>' + legendHtml('hl-leg hl-lgm') +
     '</div><div class="hl-col">' +
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
@@ -171,9 +172,37 @@
     var v = avgMark(), n = marks.filter(Boolean).length;
     $('hlLbl').textContent = n ? 'Điểm phiếu: ' + f2(v) + '/5 · ' + lblOf(v) + ' (' + n + '/6 tiêu chí)' : '';
   }
+  /* gợi ý đơn vị: không phân biệt dấu, gõ các từ theo thứ tự nào cũng được */
+  var sugI = -1;
+  function matchUnits(q) {
+    var w = fold(q).split(' ').filter(Boolean);
+    return units().filter(function (u) { var f = fold(u); return w.every(function (x) { return f.indexOf(x) >= 0; }); });
+  }
+  function hideSug() { var b = $('hlSug'); if (!b) return; b.hidden = true; sugI = -1; $('hlUnit').setAttribute('aria-expanded', 'false'); }
+  function showSug() {
+    var b = $('hlSug'), l = matchUnits($('hlUnit').value);
+    sugI = -1; b.innerHTML = l.length ? l.map(function (u) { return '<div role="option" data-u="' + esc(u) + '">' + esc(u) + '</div>'; }).join('') : '<em>Không tìm thấy đơn vị</em>';
+    b.hidden = false; b.scrollTop = 0; $('hlUnit').setAttribute('aria-expanded', 'true');
+  }
+  function pickUnit(u) { $('hlUnit').value = u; hideSug(); setMsg(''); }
+  $('hlUnit').addEventListener('input', showSug);
+  $('hlUnit').addEventListener('click', showSug);
+  $('hlUnit').addEventListener('blur', function () { hideSug(); });
+  $('hlUnit').addEventListener('keydown', function (e) {
+    var b = $('hlSug');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (b.hidden) showSug();
+      var it = b.querySelectorAll('[data-u]'); if (!it.length) return;
+      sugI = e.key === 'ArrowDown' ? (sugI + 1) % it.length : (sugI <= 0 ? it.length : sugI) - 1;
+      [].forEach.call(it, function (x, i) { x.classList.toggle('on', i === sugI); }); it[sugI].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && !b.hidden) {
+      e.preventDefault(); var c = b.querySelector('[data-u].on') || b.querySelector('[data-u]'); if (c) pickUnit(c.dataset.u);
+    } else if (e.key === 'Escape' && !b.hidden) { e.stopPropagation(); hideSug(); }
+  });
+  $('hlSug').addEventListener('mousedown', function (e) { e.preventDefault(); var x = e.target.closest('[data-u]'); if (x) pickUnit(x.dataset.u); });
   function setMsg(t, k) { var m = $('hlMsg'); m.textContent = t || ''; m.className = k || ''; }
   function openForm(unit) {
-    var dl = $('hlUnits'); if (!dl.children.length) dl.innerHTML = units().map(function (u) { return '<option value="' + esc(u) + '">'; }).join('');
+    hideSug();
     if (unit && typeof unit === 'string') $('hlUnit').value = unit;
     marks = [0, 0, 0, 0, 0, 0]; paintStars(); setMsg(''); $('hlSend').disabled = false;
     ov.classList.add('on'); document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { $(unit ? 'hlName' : 'hlUnit').focus(); } catch (e) { } }, 50);
@@ -187,6 +216,7 @@
   $('hlId').addEventListener('input', function () { var d = this.value.replace(/\D/g, '').slice(0, 12); this.value = d; var c = $('hlIdCnt'); c.textContent = d ? '(' + d.length + '/12)' : ''; c.style.color = d.length === 12 ? '#16794c' : '#6b7a90'; });
   $('hlSend').onclick = function () {
     var list = units(), u = $('hlUnit').value.trim(), hit = list.filter(function (x) { return fold(x) === fold(u); })[0];
+    if (!hit && u) { var near = matchUnits(u); if (near.length === 1) { hit = near[0]; $('hlUnit').value = hit; } } /* gõ tắt mà chỉ khớp 1 đơn vị */
     var name = $('hlName').value.trim(), ph = $('hlPhone').value.trim(), mail = $('hlMail').value.trim();
     if (!hit) return setMsg('Vui lòng chọn đúng đơn vị trong danh sách gợi ý.', 'bad');
     if (!avgMark()) return setMsg('Vui lòng chấm ít nhất 1 tiêu chí.', 'bad');
