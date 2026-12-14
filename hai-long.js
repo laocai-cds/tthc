@@ -123,7 +123,9 @@
     '#hlAll th.sc{font-size:12px;text-align:center;white-space:nowrap}#hlAll th.sc small{display:block;font-weight:500;font-size:9.5px;opacity:.8}#hlAll td.sc{color:#8a93a3;min-width:52px}#hlAll td.sc.has{color:#9a4d00;font-weight:800;background:rgba(240,177,0,.1)}' +
     /* phiếu chiếm hết khung hình */
     '#hlOv{padding:0 0 env(safe-area-inset-bottom)}#hlOv #hlBox{width:100%;height:100%;max-height:none;border-radius:0;box-sizing:border-box}' +
-    '@media(min-width:821px){#hlOv #hlBox{display:flex;flex-direction:column;padding:14px 32px 14px}#hlBox #hlClose{align-self:flex-end;margin-bottom:-32px;flex:none}#hlBox .hl-lead{margin-bottom:10px}#hlBox .hl-g{grid-template-columns:1.2fr 1fr;gap:0 40px}#hlBox .hl-row{margin-top:auto;padding-top:10px}#hlBox .hl-cr{padding:8px 0}#hlBox .hl-ct b{font-size:14px}#hlBox .hl-ct small{font-size:12.5px}#hlBox .hl-leg{margin:0 0 4px}#hlBox #hlLbl{margin-bottom:4px}}' +
+    '@media(min-width:821px){#hlOv #hlBox{display:flex;flex-direction:column;padding:14px 32px 14px}#hlBox #hlClose{align-self:flex-end;margin-bottom:-32px;flex:none}#hlBox .hl-lead{margin-bottom:10px}#hlBox .hl-g{grid-template-columns:1.2fr 1fr;gap:0 40px}#hlBox .hl-row{margin-top:auto;padding-top:10px}#hlBox .hl-cr{padding:3px 0}#hlBox #hlStars{margin:0}#hlBox #hlStars button{font-size:25px}#hlBox .hl-lgm{display:none}#hlBox .hl-lgd{margin:0 0 0 auto}#hlBox .hl-row{padding-top:8px}#hlBox .hl-note{margin-bottom:6px}#hlBox .hl-leg{margin:0 0 4px}#hlBox #hlLbl{margin-bottom:4px}}' +
+    '@media(max-width:820px){#hlBox .hl-lgd{display:none}}' +
+    '@media(min-width:821px) and (max-height:660px){#hlOv #hlBox{padding:8px 24px}#hlBox h3{font-size:16px}#hlBox .hl-lead{display:none}#hlBox label.hl-f{margin-bottom:6px}#hlBox input,#hlBox textarea{padding:6px 10px;margin-top:2px}#hlBox .hl-cr{padding:2px 0}#hlBox .hl-ct b{font-size:12.5px}#hlBox .hl-ct small{font-size:11px;line-height:1.2}#hlBox #hlStars button{font-size:21px}#hlBox .hl-note{font-size:11px;line-height:1.3}#hlBox .hl-btn{padding:6px 14px}}' +
     '@media print{#hlFab,#hlOv,#hlAll{display:none!important}}';
   document.head.appendChild(css);
 
@@ -135,7 +137,7 @@
     '<h3 id="hlTtl">⭐ Mức độ hài lòng của đảng viên</h3>' +
     '<p class="hl-lead">Đồng chí vui lòng chọn đơn vị và cho biết mức độ hài lòng khi thực hiện thủ tục (chuyển sinh hoạt, nhận xét, thu nộp đảng phí…).</p>' +
     '<div class="hl-g"><div class="hl-col"><label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
-    '<div class="hl-f" style="margin-bottom:0;font-weight:700;font-size:13px">Chấm theo tiêu chí <i>*</i> <span style="font-weight:400;color:#6b7a90;font-size:12px">(chưa thực hiện thì bỏ qua)</span></div><div id="hlStars"></div><div id="hlLbl"></div>' + legendHtml('hl-leg') +
+    '<div class="hl-f" style="margin-bottom:0;font-weight:700;font-size:13px">Chấm theo tiêu chí <i>*</i> <span style="font-weight:400;color:#6b7a90;font-size:12px">(chưa thực hiện thì bỏ qua)</span></div><div id="hlStars"></div><div id="hlLbl"></div>' + legendHtml('hl-leg hl-lgm') +
     '</div><div class="hl-col">' +
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
     '<div class="hl-2"><label class="hl-f">Số điện thoại <i>*</i><input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
@@ -143,8 +145,8 @@
     '<label class="hl-f">Số thẻ đảng viên <i>*</i><span id="hlIdCnt" style="font-weight:600;color:#6b7a90;font-size:12px"></span><input id="hlId" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="Nhập đủ 12 chữ số trên thẻ đảng viên"></label>' +
     '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, số thẻ đảng viên) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
-    '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="4" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label>' +
-    '</div></div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div>';
+    '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="3" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label>' +
+    '</div></div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span>' + legendHtml('hl-leg hl-lgd') + '</div></div>';
   document.body.appendChild(ov);
   /* 6 tiêu chí: mỗi tiêu chí chấm 1–5, chưa thực hiện thì bỏ qua; điểm phiếu = trung bình các tiêu chí đã chấm */
   var CRIT = [['Công khai, hướng dẫn', 'Hồ sơ, quy trình, thời hạn được phổ biến rõ ràng, dễ hiểu'],
