@@ -153,7 +153,7 @@
     '<label class="hl-f">Email<input id="hlMail" type="email" maxlength="80" autocomplete="email" placeholder="ten@email.com"></label></div>' +
     '<label class="hl-f">Số thẻ đảng viên <i>*</i><span id="hlIdCnt" style="font-weight:600;color:#6b7a90;font-size:12px"></span><input id="hlId" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="Nhập đủ 12 chữ số trên thẻ đảng viên"></label>' +
     '<input class="hl-hp" id="hlHp" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-    '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, số thẻ đảng viên) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi đảng viên chỉ đánh giá 1 lần cho mỗi đơn vị.</p>' +
+    '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, số thẻ đảng viên) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi đảng viên chỉ đánh giá 1 lần/tháng cho mỗi đơn vị.</p>' +
     '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="3" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label>' +
     '</div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div></div>';
   document.body.appendChild(ov);
