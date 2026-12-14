@@ -123,9 +123,14 @@
     '#hlAll th.sc{font-size:12px;text-align:center;white-space:nowrap}#hlAll th.sc small{display:block;font-weight:500;font-size:9.5px;opacity:.8}#hlAll td.sc{color:#8a93a3;min-width:52px}#hlAll td.sc.has{color:#9a4d00;font-weight:800;background:rgba(240,177,0,.1)}' +
     /* phiếu chiếm hết khung hình */
     '#hlOv{padding:0 0 env(safe-area-inset-bottom)}#hlOv #hlBox{width:100%;height:100%;max-height:none;border-radius:0;box-sizing:border-box}' +
-    '@media(min-width:821px){#hlOv #hlBox{display:flex;flex-direction:column;padding:14px 32px 14px}#hlBox #hlClose{align-self:flex-end;margin-bottom:-32px;flex:none}#hlBox .hl-lead{margin-bottom:10px}#hlBox .hl-g{grid-template-columns:1.2fr 1fr;gap:0 40px}#hlBox .hl-row{margin-top:auto;padding-top:10px}#hlBox .hl-cr{padding:3px 0}#hlBox #hlStars{margin:0}#hlBox #hlStars button{font-size:25px}#hlBox .hl-lgm{display:none}#hlBox .hl-lgd{margin:0 0 0 auto}#hlBox .hl-row{padding-top:8px}#hlBox .hl-note{margin-bottom:6px}#hlBox .hl-leg{margin:0 0 4px}#hlBox #hlLbl{margin-bottom:4px}}' +
+    '@media(min-width:821px){#hlOv #hlBox{display:flex;flex-direction:column;padding:14px 32px 14px}#hlBox #hlClose{align-self:flex-end;margin:3px 6px -33px 0;flex:none}#hlBox .hl-lead{margin-bottom:10px}#hlBox .hl-g{grid-template-columns:1.2fr 1fr;gap:0 40px}#hlBox .hl-row{margin-top:auto;padding-top:10px}#hlBox .hl-cr{padding:3px 0}#hlBox #hlStars{margin:0}#hlBox #hlStars button{font-size:25px}#hlBox .hl-lgm{display:none}#hlBox .hl-lgd{margin:0 0 0 auto}#hlBox .hl-row{padding-top:8px}#hlBox .hl-note{margin-bottom:6px}#hlBox .hl-leg{margin:0 0 4px}#hlBox #hlLbl{margin-bottom:4px}}' +
     '@media(max-width:820px){#hlBox .hl-lgd{display:none}}' +
     '@media(min-width:821px) and (max-height:660px){#hlOv #hlBox{padding:8px 24px}#hlBox h3{font-size:16px}#hlBox .hl-lead{display:none}#hlBox label.hl-f{margin-bottom:6px}#hlBox input,#hlBox textarea{padding:6px 10px;margin-top:2px}#hlBox .hl-cr{padding:2px 0}#hlBox .hl-ct b{font-size:12.5px}#hlBox .hl-ct small{font-size:11px;line-height:1.2}#hlBox #hlStars button{font-size:21px}#hlBox .hl-note{font-size:11px;line-height:1.3}#hlBox .hl-btn{padding:6px 14px}}' +
+    /* màu sắc cho phiếu */
+    '#hlOv #hlBox{background:linear-gradient(180deg,#fffaf0,#fff 45%,#f5f9ff)}#hlOv #hlBox h3{background:linear-gradient(100deg,#8f0b12,#c4161c 60%,#e0692f);color:#fff;border-radius:10px;padding:7px 14px;margin-bottom:6px}#hlOv #hlClose{position:relative;z-index:2;background:#ffe9a8;border-color:#ffd34d;color:#7a1f1a}' +
+    '#hlOv .hl-cr{border:1px solid color-mix(in srgb,var(--c) 30%,#fff);border-left:5px solid var(--c);border-radius:9px;background:color-mix(in srgb,var(--c) 8%,#fff);padding-left:8px;padding-right:6px;margin-bottom:4px}#hlOv .hl-cr:nth-child(1){--c:#d62f2f}#hlOv .hl-cr:nth-child(2){--c:#e07a00}#hlOv .hl-cr:nth-child(3){--c:#b58a00}#hlOv .hl-cr:nth-child(4){--c:#178a52}#hlOv .hl-cr:nth-child(5){--c:#1668c7}#hlOv .hl-cr:nth-child(6){--c:#7b3fc4}' +
+    '#hlOv .hl-ct b{color:color-mix(in srgb,var(--c) 80%,#000)}#hlOv .hl-no{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-size:11px;vertical-align:1px}#hlOv #hlStars button{color:#c3ccda}#hlOv #hlStars button.on{color:#f5a800;text-shadow:0 1px 3px rgba(180,110,0,.4)}' +
+    '#hlOv .hl-col+.hl-col{background:#eef5ff;border:1px solid #cfe0f7;border-radius:12px;padding:10px 14px;align-self:start}#hlOv .hl-col+.hl-col label.hl-f{color:#0b3a6e}#hlOv input,#hlOv textarea{background:#fff;border-color:#b9cdea}#hlOv #hlLbl:not(:empty){display:inline-block;background:#fff1c9;border:1px solid #f0d27a;border-radius:99px;padding:2px 12px}#hlOv .hl-lgd,#hlOv .hl-lgm{background:#fff7e0;border-radius:99px;padding:4px 12px}' +
     '@media print{#hlFab,#hlOv,#hlAll{display:none!important}}';
   document.head.appendChild(css);
 
@@ -159,7 +164,7 @@
   function avgMark() { var l = marks.filter(Boolean); return l.length ? l.reduce(function (x, y) { return x + y; }, 0) / l.length : 0; }
   function paintStars() {
     $('hlStars').innerHTML = CRIT.map(function (c, k) {
-      var h = '<div class="hl-cr"><div class="hl-ct"><b>' + (k + 1) + '. ' + c[0] + '</b><small>' + c[1] + '</small></div><div class="hl-cs" role="radiogroup" aria-label="' + c[0] + '">';
+      var h = '<div class="hl-cr"><div class="hl-ct"><b><i class="hl-no">' + (k + 1) + '</i>' + c[0] + '</b><small>' + c[1] + '</small></div><div class="hl-cs" role="radiogroup" aria-label="' + c[0] + '">';
       for (var i = 1; i <= 5; i++) h += '<button type="button" role="radio" aria-checked="' + (i === marks[k]) + '" data-c="' + k + '" data-s="' + i + '" class="' + (i <= marks[k] ? 'on' : '') + '" title="' + LABELS[i] + '" aria-label="' + i + ' sao, ' + LABELS[i] + '">★</button>';
       return h + '</div></div>';
     }).join('');
