@@ -95,7 +95,8 @@
     '#hlBox label.hl-f{display:block;margin:0 0 10px;font-size:13px;font-weight:700;color:#26354d}#hlBox label.hl-f i{color:#c4161c;font-style:normal}' +
     '#hlBox input,#hlBox textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 11px;border:1px solid #c9d3e0;border-radius:10px;font:inherit;font-weight:400;font-size:14px}' +
     '#hlBox input:focus,#hlBox textarea:focus{outline:2px solid #e3a84a;border-color:#e3a84a}#hlBox .hl-2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}' +
-    '#hlStars{display:flex;gap:6px;margin:6px 0 2px}#hlStars button{border:0;background:none;font-size:38px;line-height:1;color:#d5dbe5;cursor:pointer;padding:0 2px;transition:transform .12s}#hlStars button.on{color:#f0b100}#hlStars button:hover{transform:scale(1.12)}' +
+    '.hl-cr{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #e3e9f1}.hl-ct{flex:1 1 210px;min-width:0}.hl-ct b{display:block;font-size:13px}.hl-ct small{display:block;font-size:11.5px;color:#6b7a90;line-height:1.35}.hl-cs{display:flex;margin-left:auto}'+
+    '#hlStars{margin:2px 0 6px}#hlStars button{border:0;background:none;font-size:27px;line-height:1;color:#d5dbe5;cursor:pointer;padding:0 3px;transition:transform .12s}#hlStars button.on{color:#f0b100}#hlStars button:hover{transform:scale(1.12)}' +
     '#hlLbl{min-height:20px;font-weight:800;color:#9a4d00;font-size:14px;margin-bottom:8px}#hlBox .hl-note{font-size:12px;color:#6b7a90;margin:2px 0 10px}' +
     '#hlBox .hl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#hlMsg{font-size:13px;color:#5d6b82;flex:1;min-width:140px}#hlMsg.bad{color:#a3231b;font-weight:700}#hlMsg.ok{color:#0d6b4a;font-weight:700}' +
     '#hlBox .hl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}' +
@@ -131,7 +132,7 @@
     '<h3 id="hlTtl">⭐ Mức độ hài lòng của đảng viên</h3>' +
     '<p class="hl-lead">Đồng chí vui lòng chọn đơn vị và cho biết mức độ hài lòng khi thực hiện thủ tục (chuyển sinh hoạt, nhận xét, thu nộp đảng phí…).</p>' +
     '<div class="hl-g"><div class="hl-col"><label class="hl-f">Đơn vị <i>*</i><input id="hlUnit" list="hlUnits" placeholder="Gõ để tìm, ví dụ: Đảng bộ xã Bảo Thắng" autocomplete="off"></label><datalist id="hlUnits"></datalist>' +
-    '<div class="hl-f" style="margin-bottom:0">Mức độ hài lòng <i>*</i></div><div id="hlStars" role="radiogroup" aria-label="Chấm từ 1 đến 5 sao"></div><div id="hlLbl"></div>' + legendHtml('hl-leg') +
+    '<div class="hl-f" style="margin-bottom:0;font-weight:700;font-size:13px">Chấm theo tiêu chí <i>*</i> <span style="font-weight:400;color:#6b7a90;font-size:12px">(chưa thực hiện thì bỏ qua)</span></div><div id="hlStars"></div><div id="hlLbl"></div>' + legendHtml('hl-leg') +
     '<label class="hl-f">Ý kiến, góp ý (không bắt buộc)<textarea id="hlCmt" rows="4" maxlength="300" placeholder="Điều làm đồng chí chưa hài lòng hoặc đề xuất cải tiến"></textarea></label></div><div class="hl-col">' +
     '<label class="hl-f">Họ và tên <i>*</i><input id="hlName" maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"></label>' +
     '<div class="hl-2"><label class="hl-f">Số điện thoại <i>*</i><input id="hlPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx"></label>' +
@@ -141,16 +142,29 @@
     '<p class="hl-note">Thông tin cá nhân (họ tên, số điện thoại, email, số thẻ đảng viên) chỉ dùng để xác minh phiếu và liên hệ khi cần; không công khai trên cổng. Mỗi thiết bị gửi lại sẽ thay phiếu cũ của cùng đơn vị trong tháng.</p>' +
     '</div></div><div class="hl-row"><button type="button" class="hl-btn" id="hlSend">Gửi đánh giá</button><span id="hlMsg" role="status"></span></div></div>';
   document.body.appendChild(ov);
-  var score = 0;
+  /* 6 tiêu chí: mỗi tiêu chí chấm 1–5, chưa thực hiện thì bỏ qua; điểm phiếu = trung bình các tiêu chí đã chấm */
+  var CRIT = [['Công khai, hướng dẫn', 'Hồ sơ, quy trình, thời hạn được phổ biến rõ ràng, dễ hiểu'],
+    ['Thuận tiện khi nộp trực tuyến', 'Nộp hồ sơ, đảng phí trên môi trường điện tử dễ thao tác, ít lỗi'],
+    ['Thành phần hồ sơ', 'Không bị yêu cầu thêm giấy tờ ngoài quy định hoặc nộp lại thông tin đã có'],
+    ['Thời gian giải quyết', 'Được giải quyết đúng hoặc sớm hơn thời hạn'],
+    ['Thái độ, trách nhiệm hỗ trợ', 'Cán bộ phụ trách nhiệt tình, trả lời và hỗ trợ kịp thời'],
+    ['Kết quả giải quyết', 'Kết quả chính xác; nếu từ chối thì nêu rõ lý do và cách bổ sung']];
+  var marks = [0, 0, 0, 0, 0, 0];
+  function avgMark() { var l = marks.filter(Boolean); return l.length ? l.reduce(function (x, y) { return x + y; }, 0) / l.length : 0; }
   function paintStars() {
-    var h = ''; for (var i = 1; i <= 5; i++) h += '<button type="button" role="radio" aria-checked="' + (i === score) + '" data-s="' + i + '" class="' + (i <= score ? 'on' : '') + '" title="' + LABELS[i] + '">★</button>';
-    $('hlStars').innerHTML = h; $('hlLbl').textContent = score ? score + '/5 · ' + LABELS[score] : '';
+    $('hlStars').innerHTML = CRIT.map(function (c, k) {
+      var h = '<div class="hl-cr"><div class="hl-ct"><b>' + (k + 1) + '. ' + c[0] + '</b><small>' + c[1] + '</small></div><div class="hl-cs" role="radiogroup" aria-label="' + c[0] + '">';
+      for (var i = 1; i <= 5; i++) h += '<button type="button" role="radio" aria-checked="' + (i === marks[k]) + '" data-c="' + k + '" data-s="' + i + '" class="' + (i <= marks[k] ? 'on' : '') + '" title="' + LABELS[i] + '" aria-label="' + i + ' sao, ' + LABELS[i] + '">★</button>';
+      return h + '</div></div>';
+    }).join('');
+    var v = avgMark(), n = marks.filter(Boolean).length;
+    $('hlLbl').textContent = n ? 'Điểm phiếu: ' + f2(v) + '/5 · ' + lblOf(v) + ' (' + n + '/6 tiêu chí)' : '';
   }
   function setMsg(t, k) { var m = $('hlMsg'); m.textContent = t || ''; m.className = k || ''; }
   function openForm(unit) {
     var dl = $('hlUnits'); if (!dl.children.length) dl.innerHTML = units().map(function (u) { return '<option value="' + esc(u) + '">'; }).join('');
     if (unit && typeof unit === 'string') $('hlUnit').value = unit;
-    score = 0; paintStars(); setMsg(''); $('hlSend').disabled = false;
+    marks = [0, 0, 0, 0, 0, 0]; paintStars(); setMsg(''); $('hlSend').disabled = false;
     ov.classList.add('on'); document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { $(unit ? 'hlName' : 'hlUnit').focus(); } catch (e) { } }, 50);
   }
   function closeForm() { ov.classList.remove('on'); document.documentElement.style.overflow = ''; }
@@ -158,13 +172,13 @@
   $('hlClose').onclick = closeForm;
   ov.addEventListener('mousedown', function (e) { if (e.target === ov) closeForm(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) closeForm(); });
-  $('hlStars').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; score = +b.dataset.s; paintStars(); });
+  $('hlStars').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; var k = +b.dataset.c, v = +b.dataset.s; marks[k] = marks[k] === v ? 0 : v; /* bấm lại sao đã chọn = bỏ qua */ paintStars(); var f = $('hlStars').querySelector('button[data-c="' + k + '"][data-s="' + v + '"]'); if (f) f.focus(); });
   $('hlId').addEventListener('input', function () { var d = this.value.replace(/\D/g, '').slice(0, 12); this.value = d; var c = $('hlIdCnt'); c.textContent = d ? '(' + d.length + '/12)' : ''; c.style.color = d.length === 12 ? '#16794c' : '#6b7a90'; });
   $('hlSend').onclick = function () {
     var list = units(), u = $('hlUnit').value.trim(), hit = list.filter(function (x) { return fold(x) === fold(u); })[0];
     var name = $('hlName').value.trim(), ph = $('hlPhone').value.trim(), mail = $('hlMail').value.trim();
     if (!hit) return setMsg('Vui lòng chọn đúng đơn vị trong danh sách gợi ý.', 'bad');
-    if (!score) return setMsg('Vui lòng chấm số sao (1–5).', 'bad');
+    if (!avgMark()) return setMsg('Vui lòng chấm ít nhất 1 tiêu chí.', 'bad');
     if (name.length < 2) return setMsg('Vui lòng nhập họ và tên.', 'bad');
     if (ph.replace(/\D/g, '').length < 9) return setMsg(ph ? 'Số điện thoại chưa đúng.' : 'Vui lòng nhập số điện thoại.', 'bad');
     if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return setMsg('Email chưa đúng.', 'bad');
@@ -172,7 +186,7 @@
     if (cccd.length === 12 && fakeId(cccd)) return setMsg('Số thẻ đảng viên không hợp lệ, vui lòng nhập đúng số ghi trên thẻ.', 'bad');
     if (cccd.length !== 12) return setMsg(cccd ? 'Số thẻ đảng viên phải đủ 12 chữ số (đang có ' + cccd.length + ').' : 'Vui lòng nhập số thẻ đảng viên (12 chữ số).', 'bad');
     var btn = $('hlSend'); btn.disabled = true; setMsg('Đang gửi…');
-    var payload = { type: 'hl', u: hit, s: score, k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, i: cccd, h: $('hlHp').value };
+    var payload = { type: 'hl', u: hit, s: Math.round(avgMark()), tc: marks.map(function (v) { return v || ''; }).join(','), k: dev(), c: $('hlCmt').value.trim(), n: name, p: ph, e: mail, i: cccd, h: $('hlHp').value };
     fetch(API, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ payload: JSON.stringify(payload) }) })
       .then(function () {
         setMsg('Cảm ơn đồng chí! Đã ghi nhận đánh giá.', 'ok');

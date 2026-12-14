@@ -6,7 +6,8 @@
  *   (phiếu gửi bằng POST để họ tên, số điện thoại, email không nằm trên đường dẫn)
  * Sau đó: Triển khai → Quản lý bản triển khai → Phiên bản mới.
  *
- * Dữ liệu lưu ở tab "HAI LONG": Thời gian | Tháng (yyyy-MM) | Đơn vị | Điểm (1-5) | Góp ý | Mã thiết bị | Nguồn | Họ tên | Số điện thoại | Email | Số thẻ đảng viên (lưu dạng văn bản).
+ * Dữ liệu lưu ở tab "HAI LONG": Thời gian | Tháng (yyyy-MM) | Đơn vị | Điểm (1-5) | Góp ý | Mã thiết bị | Nguồn | Họ tên | Số điện thoại | Email | Số thẻ đảng viên (lưu dạng văn bản) | Điểm 6 tiêu chí (vd "5,4,,3,,5", ô trống = bỏ qua).
+ * Phiếu có tiêu chí thì cột Điểm = trung bình các tiêu chí đã chấm.
  * Mỗi thiết bị chỉ có 1 phiếu cho mỗi đơn vị trong mỗi tháng (gửi lại thì phiếu mới thay phiếu cũ).
  * hl_get chỉ trả điểm trung bình và số phiếu theo đơn vị; họ tên, số điện thoại, email, số thẻ đảng viên CHỈ nằm trong Sheet (không công khai).
  * Nên giữ Sheet ở chế độ riêng tư, chỉ người có thẩm quyền được xem.
@@ -40,7 +41,7 @@ function hlTxt_(v, n) { // văn bản an toàn: bỏ xuống dòng, cắt độ 
 }
 function hlSubmit_(p) {
   const unit = hlTxt_(p.u, 120);
-  const s = Number(p.s);
+  let s = Number(p.s);
   const key = String(p.k || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   const c = hlTxt_(p.c, 300), name = hlTxt_(p.n, 80), phone = String(p.p || '').replace(/[^\d+ .()-]/g, '').slice(0, 20), mail = hlTxt_(p.e, 80);
   if (!unit || !(s >= 1 && s <= 5) || Math.floor(s) !== s || key.length < 8) return { ok: false, error: 'Dữ liệu không hợp lệ.' };
@@ -51,10 +52,14 @@ function hlSubmit_(p) {
   if (!/^\d{12}$/.test(cccd)) return { ok: false, error: 'Số thẻ đảng viên phải đủ 12 chữ số.' };
   if (hlFakeId_(cccd)) return { ok: false, error: 'Số thẻ đảng viên không hợp lệ.' };
   if (p.h) return { ok: true }; // ô bẫy (honeypot): bỏ qua im lặng
+  let tc = String(p.tc || '');
+  if (!/^[1-5]?(,[1-5]?){5}$/.test(tc) || !/[1-5]/.test(tc)) tc = '';
+  if (tc) { const l = tc.split(',').filter(String).map(Number); s = Math.round(l.reduce((a, b) => a + b, 0) / l.length * 100) / 100; }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const sh = hlSheet_(), m = hlNow_(), last = sh.getLastRow();
+    if (!sh.getRange(1, 12).getValue()) sh.getRange(1, 12).setValue('Điểm tiêu chí (1→6)').setFontWeight('bold');
     if (last > 1) {
       const n = Math.min(last - 1, 6000), start = last - n + 1;
       const vals = sh.getRange(start, 1, n, 6).getValues();
@@ -64,6 +69,7 @@ function hlSubmit_(p) {
           sh.getRange(start + i, 1, 1, 5).setValues([[new Date(), m, unit, s, c]]);
           sh.getRange(start + i, 8, 1, 3).setValues([[name, phone, mail]]);
           sh.getRange(start + i, 11).setNumberFormat('@').setValue(cccd);
+          sh.getRange(start + i, 12).setNumberFormat('@').setValue(tc);
           CacheService.getScriptCache().remove('hl_' + m);
           return { ok: true, updated: true };
         }
@@ -71,6 +77,7 @@ function hlSubmit_(p) {
     }
     sh.appendRow([new Date(), m, unit, s, c, key, 'web', name, phone, mail, '']);
     sh.getRange(sh.getLastRow(), 11).setNumberFormat('@').setValue(cccd);
+    sh.getRange(sh.getLastRow(), 12).setNumberFormat('@').setValue(tc);
     CacheService.getScriptCache().remove('hl_' + m);
     return { ok: true };
   } finally { lock.releaseLock(); }
