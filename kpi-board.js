@@ -176,4 +176,5 @@
     if (last && last.focus) try { last.focus({ preventScroll: true }); } catch (x) {}
   }
   window.openNeedList = openNeed;
+  window.__needUnits = need; /* dùng cho thông báo tự động: cùng nguồn popup Cần đôn đốc */
 })();

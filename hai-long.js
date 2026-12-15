@@ -57,6 +57,7 @@
   function changed() { renderCard(); try { renderTop5(); } catch (e) { } try { window.dispatchEvent(new Event('hl:loaded')); } catch (e) { } }
 
   window.hlLoad = load;
+  window.hlStat = function () { var u = 0; Object.keys(S.by).forEach(function (k) { if (S.by[k].n > 0) u++; }); return { loaded: S.loaded, month: S.month, n: +S.total.n || 0, avg: +S.total.avg || 0, units: u }; };
   window.hlInfo = function (u) { var o = S.by[fold(u)]; return o && o.n ? o : null; };
   window.hlScore = function (u) { var o = window.hlInfo(u); return o ? o.avg : -1; };
   window.hlText = function (u) { var o = window.hlInfo(u); return o ? f2(o.avg) + ' ★ (' + o.n + ' phiếu)' : '—'; };
