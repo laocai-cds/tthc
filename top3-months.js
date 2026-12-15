@@ -125,11 +125,12 @@
 
   async function compute(k) {
     if (cache.has(k)) return cache.get(k);
-    const [rates, m03, t100] = await Promise.all([
-      root.DuesRanking && root.DuesRanking.rates ? root.DuesRanking.rates(k).catch(() => null) : Promise.resolve(null),
+    const [st, m03, t100] = await Promise.all([
+      root.DuesRanking && root.DuesRanking.stats ? root.DuesRanking.stats(k).catch(() => null) : Promise.resolve(null),
       load03(k),
       root.DuesRanking && root.DuesRanking.doneTimes ? root.DuesRanking.doneTimes(k).catch(() => null) : Promise.resolve(null)
     ]);
+    const rates = st ? new Map([...st].map(([n, v]) => [n, Math.round(v.rate * 100) / 100])) : null;
     let out = null;
     if (rates || m03) {
       const rows = new Map(), ov = {}, skip = {};
@@ -147,9 +148,15 @@
         });
       });
       const tv = u => { const v = t100 && t100.get(NF(u)); return v > 0 ? v : Infinity; }, tc = (a, b) => { const x = tv(a), y = tv(b); return x === y ? 0 : x < y ? -1 : 1; };
+      /* Xếp hạng: tiến độ (so theo số hiển thị) → đạt 100% đảng phí sớm hơn → nhiều đảng viên đã nộp hơn → nhiều tiền hơn; bằng hết thì đồng hạng */
+      const sOf = u => (st && st.get(NF(u))) || { dn: 0, nop: 0 }, q = r => Math.floor(r.avg * 1e4 + 1e-6);
+      const cmp = (a, b) => q(b) - q(a) || tc(a.unit, b.unit) || sOf(b.unit).dn - sOf(a.unit).dn || sOf(b.unit).nop - sOf(a.unit).nop;
       const list = [...rows.values()].map(r => ({ unit: r.unit, avg: r.n ? r.sum / r.n : 0 })).filter(r => r.avg > 0)
-        .sort((a, b) => Math.floor(b.avg * 1e4 + 1e-6) - Math.floor(a.avg * 1e4 + 1e-6) || tc(a.unit, b.unit) || a.unit.localeCompare(b.unit, 'vi'));
-      out = { key: k, rows: list.map(r => ({ unit: r.unit, average: r.avg })), ov, skip, top: list.slice(0, 3), partial: !(rates && m03), note: !m03 ? 'Chỉ tính theo thu nộp đảng phí (chưa có số liệu 03 thủ tục của tháng này).' : !rates ? 'Chỉ tính theo 03 thủ tục (chưa có số liệu đảng phí của tháng này).' : '' };
+        .sort((a, b) => cmp(a, b) || a.unit.localeCompare(b.unit, 'vi'));
+      list.forEach((r, i) => { r.rank = i && !cmp(list[i - 1], r) ? list[i - 1].rank : i + 1; });
+      const third = list[2], grp = third ? list.filter(x => x.rank === third.rank) : [], inPod = grp.filter(x => list.indexOf(x) < 3).length;
+      const tie = grp.length > inPod || (grp.length > 1 && grp.length <= 8) ? grp : [];
+      out = { key: k, rows: list.map(r => ({ unit: r.unit, average: r.avg })), ov, skip, top: list.slice(0, 3), tie: tie.length > 1 && tie.length <= 12 ? tie.map(x => x.unit) : [], tieRank: third ? third.rank : 0, partial: !(rates && m03), note: !m03 ? 'Chỉ tính theo thu nộp đảng phí (chưa có số liệu 03 thủ tục của tháng này).' : !rates ? 'Chỉ tính theo 03 thủ tục (chưa có số liệu đảng phí của tháng này).' : '' };
     }
     cache.set(k, out); return out;
   }
@@ -157,7 +164,7 @@
   function cardHTML(k, r, first) {
     const t = '<h3><span>Tháng ' + (+k.slice(5)) + '/' + k.slice(0, 4) + '</span><em>Top 3</em></h3>';
     if (!r || !r.top.length) return '<div class="tm-card" data-k="' + k + '">' + t + '<div class="tm-msg">Chưa có số liệu.</div>' + firstLine(k, first) + '</div>';
-    return '<div class="tm-card" data-k="' + k + '">' + t + '<div class="tm-list">' + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span class="tm-rk r' + (i + 1) + '" aria-label="Hạng ' + (i + 1) + '">' + (i + 1) + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b><span class="tm-bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, x.avg * 100)).toFixed(1) + '%"></i></span></button>').join('') + '</div>' + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
+    return '<div class="tm-card" data-k="' + k + '">' + t + '<div class="tm-list">' + r.top.map((x, i) => '<button type="button" class="tm-row" data-k="' + k + '" data-unit="' + esc(x.unit) + '" title="' + esc(x.unit) + '"><span class="tm-rk r' + (i + 1) + '" aria-label="Hạng ' + (x.rank || i + 1) + '">' + (x.rank || i + 1) + '</span><span class="n">' + esc(x.unit) + '</span><b>' + pct(x.avg) + '</b><span class="tm-bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, x.avg * 100)).toFixed(1) + '%"></i></span></button>').join('') + '</div>' + (r.tie && r.tie.length ? '<p class="tm-note">Đồng hạng ' + r.tieRank + ' (' + r.tie.length + ' đơn vị): ' + esc(r.tie.join(', ')) + '.</p>' : '') + (r.note ? '<p class="tm-note">' + esc(r.note) + '</p>' : '') + firstLine(k, first) + '</div>';
   }
 
   function wreath(num) {
