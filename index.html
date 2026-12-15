@@ -4418,7 +4418,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
   return `${head} => Tiến độ bình quân: ${pc(r.average*100,1)}${parts?', '+parts:''} 👏`;
  }
  function textTable(k,rs){
-  const m=month(),lbl={dues:`dẫn đầu về tỷ lệ đảng viên đã nộp đảng phí ${m}`,money:`thu tiền đảng phí cao nhất ${m}`,proc:'dẫn đầu về triển khai thủ tục hành chính'}[k];
+  const m=month(),lbl={dues:`hoàn thành đảng phí ${m} sớm nhất`,money:`thu tiền đảng phí cao nhất ${m}`,proc:'dẫn đầu về triển khai thủ tục hành chính'}[k];
   return `${ICO[k]} Chúc mừng 03 đơn vị ${lbl}: `+rs.map((x,i)=>`${medal(i)} ${mode==='short'?short(x.name):x.name} (${x.val})`).join(', ')+'! 🎉';
  }
  function textAllTables(){
