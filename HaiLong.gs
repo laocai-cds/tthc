@@ -11,23 +11,75 @@
  * Mỗi đảng viên (theo số thẻ) chỉ được đánh giá 1 lần trong mỗi tháng, cho 1 đơn vị (không đánh giá thêm đơn vị khác); gửi lần sau bị từ chối, phiếu đầu giữ nguyên.
  * Nhiều đảng viên dùng chung một máy vẫn gửi được (không còn thay phiếu theo mã thiết bị).
  * hl_get chỉ trả điểm trung bình và số phiếu theo đơn vị; họ tên, số điện thoại, email, số thẻ đảng viên CHỈ nằm trong Sheet (không công khai).
- * Nên giữ Sheet ở chế độ riêng tư, chỉ người có thẩm quyền được xem.
+ * Phiếu có dữ liệu cá nhân: phải lưu ở Sheet riêng tư (xem hlTachSheet), không để trong Sheet chia sẻ qua liên kết.
+ *
+ * TÁCH SHEET (dự án đang chạy để mã này trong Mã.gs):
+ *   1. Thay hàm hlSheet_ cũ bằng đoạn từ HL_PROP đến hết hlSoSanh_; lưu.
+ *   2. Triển khai → Quản lý bản triển khai → Phiên bản mới.
+ *   3. Chọn hàm hlTachSheet → Chạy. Mở file mới, kiểm tra, gửi thử 1 phiếu.
+ *   4. Chọn hàm hlXoaTabCu → Chạy.
  */
 const HL_TAB = 'HAI LONG';
 
+/**
+ * Nơi lưu phiếu: Sheet RIÊNG TƯ, ID nằm trong Thuộc tính tập lệnh HL_SHEET_ID (không ghi vào mã).
+ * Chưa chạy hlTachSheet() thì vẫn dùng tab cũ trong Sheet đảng phí, nên có thể triển khai mã này trước rồi mới tách.
+ */
+const HL_PROP = 'HL_SHEET_ID';
+
 function hlSheet_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  let sh = ss.getSheetByName(HL_TAB);
-  if (!sh) {
-    sh = ss.insertSheet(HL_TAB);
-    sh.getRange(1, 1, 1, 11).setValues([['Thời gian', 'Tháng', 'Đơn vị', 'Điểm', 'Góp ý', 'Mã thiết bị', 'Nguồn', 'Họ tên', 'Số điện thoại', 'Email', 'Số thẻ đảng viên']]).setFontWeight('bold');
-    sh.getRange('B:B').setNumberFormat('@'); // giữ nguyên "2026-12", không để Sheets đổi thành ngày
-    sh.getRange('I:I').setNumberFormat('@'); // giữ số 0 đầu của số điện thoại
-    sh.getRange('K:K').setNumberFormat('@'); // giữ số 0 đầu của số thẻ
-    sh.setFrozenRows(1);
-    sh.setColumnWidths(1, 11, 110); sh.setColumnWidth(3, 280); sh.setColumnWidth(5, 380);
-  }
+  const id = PropertiesService.getScriptProperties().getProperty(HL_PROP);
+  // Đã cấu hình Sheet riêng mà mở không được thì báo lỗi, KHÔNG ghi ngược về Sheet công khai.
+  const ss = SpreadsheetApp.openById(id || SPREADSHEET_ID);
+  const sh = ss.getSheetByName(HL_TAB);
+  if (!sh) throw new Error('Không tìm thấy tab ' + HL_TAB + ' ở nơi lưu phiếu.');
   return sh;
+}
+
+/** CHẠY TAY 1 LẦN trong trình soạn thảo, SAU KHI đã triển khai phiên bản mới. Chép tab HAI LONG sang Sheet riêng rồi chuyển nơi ghi. */
+function hlTachSheet() {
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000); // phiếu gửi đến trong lúc chép sẽ chờ, không bị mất
+  try {
+    if (props.getProperty(HL_PROP)) { console.log('Đã tách từ trước, không làm lại.'); return; }
+    const src = SpreadsheetApp.openById(SPREADSHEET_ID), old = src.getSheetByName(HL_TAB);
+    if (!old) throw new Error('Không thấy tab ' + HL_TAB + ' trong Sheet cũ.');
+    const dst = SpreadsheetApp.create('HAI LONG - phiếu đánh giá (RIÊNG TƯ)'); // file mới tạo mặc định chỉ mình chủ sở hữu xem
+    dst.setSpreadsheetTimeZone(src.getSpreadsheetTimeZone());
+    const copy = old.copyTo(dst).setName(HL_TAB);
+    dst.getSheets().forEach(s => { if (s.getSheetId() !== copy.getSheetId()) dst.deleteSheet(s); });
+    SpreadsheetApp.flush();
+    hlSoSanh_(old, copy);
+    props.setProperty(HL_PROP, dst.getId());
+    CacheService.getScriptCache().remove('hl_' + hlNow_());
+    console.log('Đã tách ' + Math.max(copy.getLastRow() - 1, 0) + ' phiếu. Mở file: ' + dst.getUrl());
+  } finally { lock.releaseLock(); }
+}
+
+/** CHẠY TAY sau khi đã kiểm tra: gửi thử được, số phiếu trên cổng đúng. Xoá tab cũ khỏi Sheet đang chia sẻ công khai. */
+function hlXoaTabCu() {
+  const id = PropertiesService.getScriptProperties().getProperty(HL_PROP);
+  if (!id) throw new Error('Chưa chạy hlTachSheet().');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const src = SpreadsheetApp.openById(SPREADSHEET_ID), old = src.getSheetByName(HL_TAB);
+    if (!old) { console.log('Tab cũ đã được xoá.'); return; }
+    const moi = SpreadsheetApp.openById(id).getSheetByName(HL_TAB);
+    // Mọi dòng của tab cũ phải có y nguyên ở đầu tab mới (tab mới được phép nhiều hơn).
+    hlSoSanh_(old, moi);
+    src.deleteSheet(old);
+    console.log('Đã xoá tab ' + HL_TAB + ' khỏi Sheet cũ.');
+  } finally { lock.releaseLock(); }
+}
+
+function hlSoSanh_(cu, moi) {
+  const n = cu.getLastRow(), c = cu.getLastColumn();
+  if (!moi || moi.getLastRow() < n) throw new Error('Tab mới thiếu dòng, dừng lại.');
+  if (!n) return;
+  const a = cu.getRange(1, 1, n, c).getDisplayValues(), b = moi.getRange(1, 1, n, c).getDisplayValues();
+  if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error('Dữ liệu hai tab không khớp, dừng lại.');
 }
 function hlMonthOf_(v) {
   if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'yyyy-MM');
