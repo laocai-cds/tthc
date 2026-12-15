@@ -285,7 +285,12 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     if (log && k === keyOf(new Date().getFullYear(), new Date().getMonth() + 1)) { const r0 = (log.table.rows || [])[0]; if (r0 && r0.c) cands.push(txt(r0.c[0])); }
     return Math.max(0, ...cands.map(parseVN));
   }
-  root.DuesRanking = { open, refresh, rates, load, doneTimes, lastSync };
+  /* Số liệu từng đơn vị trong tháng k: tỷ lệ, số đảng viên đã nộp, số tiền đã nộp (dùng để phân hạng khi bằng tiến độ) */
+  async function stats(k) {
+    const rows = parse(await fetchTab(tabFor(k)));
+    return rows ? new Map(rows.map(r => [norm(r.name), { rate: r.rate, dn: r.dn, nop: r.nop }])) : null;
+  }
+  root.DuesRanking = { open, refresh, rates, load, doneTimes, lastSync, stats };
   /* Mở thẳng bảng xếp hạng khi vào từ liên kết 'Xếp hạng toàn tỉnh' của site xã (?xephang=1) */
   if (/[?&]xephang=1(?:&|$)/.test(root.location.search)) setTimeout(() => { try { open(); } catch (e) { /* bỏ qua */ } }, 900);
   /* Bản đồ giờ 100% của tháng đang xem, cho các nơi khác (Top 03 04 thủ tục) dùng làm tiêu chí phụ khi bằng điểm */
