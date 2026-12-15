@@ -4396,7 +4396,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  const LBL={dues:'Hoàn thành thu đảng phí',money:'Thu tiền cao nhất',proc:'Dẫn đầu triển khai thủ tục'};
  const ICO={dues:'🏆',money:'💰',proc:'📊'};
  function rowsOf(k){
-  if(k==='dues')return [...D()].sort((a,b)=>b.mrate-a.mrate||b.nop-a.nop).slice(0,3).map(d=>({name:d.name,val:pc(d.mrate),d}));
+  if(k==='dues')return [...D()].sort((a,b)=>Math.floor(b.mrate*100+1e-6)-Math.floor(a.mrate*100+1e-6)||(()=>{const x=t100Of(a.name),y=t100Of(b.name);return x===y?0:x<y?-1:1})()||b.dn-a.dn||b.nop-a.nop).slice(0,3).map(d=>({name:d.name,val:pc(d.mrate),d}));
   if(k==='money')return [...D()].sort((a,b)=>b.nop-a.nop).slice(0,3).map(d=>({name:d.name,val:fmt(d.nop)+' đ',d}));
   try{return getOverallRankingRows().slice(0,3).map(r=>({name:r.unit,val:pc(r.average*100,1),r}))}catch(e){return []}
  }
@@ -8662,5 +8662,5 @@ html body #admList .mlist-b{padding:10px 12px 12px}
 html body #admList #admFind{width:100%;box-sizing:border-box;margin:0 0 10px;padding:8px 12px;border:1px solid #c9d4e6;border-radius:10px;font:inherit;font-size:13px}
 </style>
 <script src="popups.js?v=20261211i" defer></script>
-<script src="hai-long.js?v=20261215a" defer></script><script src="auto-notice-extra.js?v=20261215a" defer></script>
+<script src="hai-long.js?v=20261215a" defer></script><script src="auto-notice-extra.js?v=20261215b" defer></script>
 </body></html>

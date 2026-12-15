@@ -31,18 +31,26 @@
 
   /* ----- 1. Số đơn vị dưới 20% ở từng thủ tục ----- */
   function low3(short) {
-    if (typeof window.__needUnits !== 'function') return [];
-    var rows; try { rows = window.__needUnits(); } catch (e) { return []; }
-    var by = {}, units = 0;
-    rows.forEach(function (r) {
-      if (!r.low || !r.low.length) return;
-      units++;
-      r.low.forEach(function (t) { var lb = String(t).replace(/\s+\d+(?:[.,]\d+)?%$/, ''); by[lb] = (by[lb] || 0) + 1; });
+    /* Chỉ tính thủ tục hồ sơ đã có hồ sơ tiếp nhận (>0); đảng phí luôn tính. Thủ tục 0 hồ sơ không bị coi là dưới 20%. */
+    if (typeof data === 'undefined' || !data || !data.procedures || typeof progressM !== 'function') return [];
+    var by = {}, seen = {}, total = {}, units = 0;
+    data.procedures.forEach(function (p) {
+      var lb = p.short || p.name || '';
+      p.units.forEach(function (u) {
+        var nm = String(u.unit || '').trim(); if (!nm) return;
+        total[nm] = 1;
+        if (p.kind === 'case') {
+          var e = typeof effU === 'function' ? effU(p, u) : u;
+          if (!(Number(e.received || 0) > 0)) return;
+        }
+        if (progressM(p, u) < 0.2) { by[lb] = (by[lb] || 0) + 1; if (!seen[nm]) { seen[nm] = 1; units++; } }
+      });
     });
+    var all = Object.keys(total).length;
+    if (!units || units * 2 > all) return []; /* quá nửa tổng số đơn vị thì không còn giá trị đôn đốc */
     var parts = Object.keys(by).map(function (k) { return k + ': ' + fmt(by[k]) + ' đơn vị'; });
-    if (!units) return [];
-    if (short) return ['📉 Đôn đốc: còn ' + fmt(units) + ' đơn vị có chỉ số thủ tục dưới 20%! ⏰'];
-    return ['📉 Đôn đốc: hiện còn ' + fmt(units) + ' đơn vị có chỉ số dưới 20% ở ít nhất một thủ tục (' + parts.join('; ') + '). Đề nghị các đơn vị tập trung chỉ đạo, cập nhật tiến độ ngay! ⏰'];
+    if (short) return ['📉 Đôn đốc: còn ' + fmt(units) + ' đơn vị có thủ tục đã tiếp nhận hồ sơ nhưng tiến độ dưới 20% (' + parts.join('; ') + ')! ⏰'];
+    return ['📉 Đôn đốc: hiện còn ' + fmt(units) + ' đơn vị có thủ tục đã phát sinh hồ sơ nhưng chỉ số dưới 20% (' + parts.join('; ') + '). Đề nghị các đơn vị tập trung xử lý hồ sơ, cập nhật tiến độ ngay! ⏰'];
   }
 
   /* ----- 2. Hồ sơ tồn quá 3 ngày ----- */
