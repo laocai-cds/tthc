@@ -1,46 +1,47 @@
-Lấy được 52/121 bài
+Lấy được 36/107 bài
 == THỐNG KÊ THEO BÁO ==
-   67  vov.vn  lỗi HTTP Error 403: Forbidden
-   24  www.vietnamplus.vn  có ảnh
-    8  baophapluat.vn  có ảnh
-    6  www.qdnd.vn  có ảnh
-    4  baolaocai.vn  có ảnh
-    4  nhandan.vn  có ảnh
-    3  vov.vn  có ảnh
-    1  dantocmiennui.baotintuc.vn  có ảnh
-    1  trangtraiviet.danviet.vn  có ảnh
+   69  vov.vn  lỗi HTTP Error 403: Forbidden
+   13  www.vietnamplus.vn  có ảnh
+    6  baolaocai.vn  có ảnh
+    4  vov.vn  có ảnh
+    3  dantocmiennui.baotintuc.vn  có ảnh
+    3  baophapluat.vn  có ảnh
+    2  thanhtra.com.vn  có ảnh
+    2  nhandan.vn  có ảnh
+    1  congly.vn  có ảnh
     1  english.vov.vn  lỗi HTTP Error 403: Forbidden
-    1  thanhtra.com.vn  có ảnh
     1  nongnghiepmoitruong.vn  lỗi HTTP Error 403: Forbidden
+    1  www.qdnd.vn  có ảnh
+    1  vov1.vov.vn  có ảnh
 == MẪU THẺ META (mỗi báo một mẫu) ==
 == VÍ DỤ LỖI ==
-LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/quang-ninh-thuc-day-hop-tac-ve-cong-nghe-ha-tang-va-nhan-luc-voi-ch-sec-post1359824.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/suc-khoe/nguoi-cao-tuoi-hay-bi-chuot-rut-nen-an-gi-de-giam-co-co-post1359464.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/kinh-te/chinh-sach-giam-2-thue-gia-tri-gia-tang-sap-het-han-post1359820.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/kinh-te/vinh-long-quyet-tam-ngan-chan-tinh-trang-nhan-nuoi-duong-dua-post1359907.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/the-thao/ket-qua-bong-da-viet-nam-hom-nay-1912-hung-yen-fc-vo-dich-luot-di-giai-hang-nhat-post1359910.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/doi-k76-da-quy-tap-129-hai-cot-liet-si-tren-dia-ban-dong-nai-post1359901.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/thoi-tiet-ngay-2012-mien-bac-ret-dam-mien-trung-co-mua-post1359847.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/doanh-nghiep/doanh-nghiep-24h/cong-ty-thuy-dien-buon-kuop-uu-tien-tich-nuoc-ho-dieu-tiet-cho-mua-kho-2027-post1359898.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/chinh-tri/tong-bi-thu-chu-tich-nuoc-to-lam-tham-quan-khong-gian-trung-bay-ton-vinh-hoa-si-to-ngoc-van-post1359903.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/kinh-te/hue-tap-trung-thao-go-diem-nghen-tao-dong-luc-tang-truong-moi-post1359858.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/kenh-la-khe-chuyen-dong-sau-phan-anh-ha-noi-de-xuat-cam-duong-ngo-quyen-post1359848.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/kinh-te/quang-tri-khoi-cong-xay-dung-nha-may-dien-gio-1300-ty-dong-post1359859.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/van-hoa/mo-hoi-giua-rung-so-trang-o-luc-hon-quang-ninh-post1359863.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/chinh-tri/uy-ban-kiem-tra-duoc-truy-cap-du-lieu-co-quan-nha-nuoc-phuc-vu-kiem-tra-giam-sat-post1359852.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/chinh-tri/ban-bi-thu-den-nam-2030-100-thon-to-dan-pho-trien-khai-mo-hinh-tu-quan-chung-post1359840.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/an-do-xem-xet-goi-ho-tro-36-ty-usd-phat-trien-nganh-san-xuat-may-bay-dan-dung-post1359855.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/hoi-dong-bao-an-gia-han-su-menh-gin-giu-hoa-binh-tai-congo-post1359866.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/chinh-tri/thu-tuong-tham-thuong-binh-benh-binh-va-gia-dinh-chinh-sach-tai-tphcm-post1359869.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/can-tho-tri-an-nguoi-co-cong-post1359838.vov
 LỖI HTTP Error 403: Forbidden https://vov.vn/chinh-tri/dien-van-cua-tong-bi-thu-chu-tich-nuoc-to-lam-tai-le-ky-niem-80-nam-ngay-toan-quoc-khang-chien-post1359826.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/suc-khoe/nguoi-cao-tuoi-hay-bi-chuot-rut-nen-an-gi-de-giam-co-co-post1359464.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/cong-an-khanh-hoa-khoi-cong-dong-loat-23-cong-trinh-tru-so-lam-viec-post1359807.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/nhat-ban-ban-bo-canh-bao-dia-chan-hau-phat-tren-dien-rong-post1359827.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/quan-su-quoc-phong/viet-nam/viet-nam-lao-that-chat-quan-he-quoc-phong-vun-dap-tinh-doan-ket-dac-biet-post1359832.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/the-thao/9-cau-thu-bi-treo-gio-o-vong-13-v-league-20262027-post1359816.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/quang-ninh-thuc-day-hop-tac-ve-cong-nghe-ha-tang-va-nhan-luc-voi-ch-sec-post1359824.vov
 LỖI HTTP Error 403: Forbidden https://vov.vn/the-thao/doi-hinh-tieu-bieu-vong-12-v-league-20262027-dau-an-clb-cahn-post1359809.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/nguoi-tre-cung-tim-giai-phap-thich-ung-voi-nang-nong-do-thi-tai-tphcm-post1359818.vov
 LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/australia-hat-carol-mang-khong-khi-giang-sinh-den-voi-moi-nguoi-post1359821.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/van-hoa/san-khau-dien-anh/5-bo-phim-kinh-dien-khong-the-bo-lo-moi-dip-giang-sinh-post1359762.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/kinh-te/chinh-sach-giam-2-thue-gia-tri-gia-tang-sap-het-han-post1359820.vov
 LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/ha-noi-thong-nhat-dung-de-xuat-chuyen-van-tai-duong-sat-tu-ga-ha-noi-ve-phu-xuyen-post1359616.vov
 LỖI HTTP Error 403: Forbidden https://vov.vn/suc-khoe/troi-tro-lanh-de-gay-dot-quy-nhung-dieu-can-lam-ngay-de-bao-ve-suc-khoe-post1359578.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/giai-tri/doanh-thu-phong-ve-toan-cau-du-bao-hut-hoi-trong-nam-2027-post1359783.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/the-thao/truc-tiep-liverpool-vs-tottenham-tai-vong-16-ngoai-hang-anh-post1359759.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/vov-tay-nguyen-nang-cao-ky-nang-giong-doc-va-ung-dung-ai-san-xuat-chuong-trinh-post1359779.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/van-hoa/ngoai-giao-van-hoa-va-giao-luu-nhan-dan-nhip-cau-gan-ket-viet-nam-thai-lan-post1359777.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/kinh-te/doanh-nghiep-chu-dong-nguyen-lieu-gia-tang-loi-the-don-hang-mua-tet-post1359606.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/chuyen-doi-so-dung-so-hoa-nhung-le-loi-quan-ly-cu-post1359329.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/thai-lan-va-campuchia-an-dinh-vong-hoa-giai-thu-tu-ve-phan-dinh-bien-post1359785.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/chinh-tri/hinh-anh-day-cam-xuc-tai-le-ky-niem-80-nam-ngay-toan-quoc-khang-chien-post1359765.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/bo-gddt-ly-giai-vi-sao-hon-1800-sinh-vien-su-pham-phai-boi-hoan-807-ty-dong-post1359754.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/van-hoa/trinh-dien-tho-gop-suc-phat-trien-cong-nghiep-van-hoa-post1359739.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/du-lich/campuchia-to-chuc-le-hoi-bien-lan-thu-12-nham-thuc-day-du-lich-va-kinh-te-post1359771.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/indonesia-va-my-ky-sua-doi-hiep-dinh-thuong-mai-doi-ung-ap-muc-thue-tran-18-post1359773.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/dong-thap-sap-tiep-nhan-12-ca-the-seu-dau-do-do-thai-lan-trao-tang-post1359764.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/giai-tri/nghe-si/3-my-nhan-viet-hoa-than-thanh-nu-chien-dau-vien-trong-phim-mat-troi-khong-lan-post1359752.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/the-gioi/trung-quoc-ky-lenh-ban-hanh-quy-dinh-ve-huan-luyen-quan-su-chung-voi-nuoc-ngoai-post1359761.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/the-thao/pickleball-chinh-thuc-tro-thanh-mon-the-thao-bieu-dien-o-sea-games-34-post1359760.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/suc-khoe/toc-bac-som-uong-vitamin-co-the-giup-toc-den-tro-lai-post1359458.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/xa-hoi/bac-bo-troi-ret-dam-ha-noi-nhiet-do-pho-bien-tu-9-11-do-c-post1359740.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/doi-song/vi-sao-khong-nen-rua-rau-mui-ngay-sau-khi-mua-ve-post1359597.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/the-thao/ha-noi-fc-vs-nam-dinh-tran-cau-tam-diem-vong-13-v-league-post1359695.vov
-LỖI HTTP Error 403: Forbidden https://vov.vn/suc-khoe/do-huyet-ap-o-tay-trai-hay-tay-phai-moi-chinh-xac-post1359745.vov
+LỖI HTTP Error 403: Forbidden https://vov.vn/van-hoa/san-khau-dien-anh/5-bo-phim-kinh-dien-khong-the-bo-lo-moi-dip-giang-sinh-post1359762.vov
