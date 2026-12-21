@@ -170,44 +170,25 @@
     });
   }
   /* Tab S02: Kỳ, Tên, Số chi bộ, 9 số của kỳ, 3 lũy kế năm, Cập nhật. Chưa có tab thì gviz trả tab khác → lọc theo mẫu kỳ nên ra rỗng. */
-  function fetchS02() {
-    return new Promise((ok, no) => {
-      const cb = '__s02_' + Date.now(), s = document.createElement('script');
-      const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
-      const timer = setTimeout(() => { done(); no(new Error('timeout')); }, 25000);
-      window[cb] = p => {
-        done();
-        if (!p || !p.table) return ok([]);
+  async function fetchS02() {
+    const p = await window.admTab('S02', SHEET_ID);
+        if (!p || !p.table)  return ([]);
         const txt = c => String((c && (c.f != null ? c.f : c.v)) || '').trim();
-        ok((p.table.rows || []).map(r => r.c || []).filter(c => /^\d{4}-Q[1-4]$/.test(txt(c[0]))).map(c => ({
+        return ((p.table.rows || []).map(r => r.c || []).filter(c => /^\d{4}-Q[1-4]$/.test(txt(c[0]))).map(c => ({
           ky: txt(c[0]), name: txt(c[1]), dv: num(c[3]), thu: num(c[4]), giuCB: num(c[5]), capDuoi: num(c[6]), giuLai: num(c[7]), phaiNop: num(c[8]),
           noDau: num(c[9]), daNop: num(c[10]), thuNam: num(c[12]), giuNam: num(c[13]), nopNam: num(c[14]), at: txt(c[15])
         })));
-      };
-      s.onerror = () => { done(); no(new Error('network')); };
-      s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=S02&headers=1&_=' + Date.now();
-      document.head.appendChild(s);
-    });
   }
   /* Tab PhanBo: A kỳ (mm/yyyy), B cấp, E tên đơn vị, H cần phân bổ giữ lại, I cần phân bổ lên cấp trên. */
-  function fetchPhanBo() {
-    return new Promise((ok, no) => {
-      const cb = '__pb4_' + Date.now(), s = document.createElement('script');
-      const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
-      const timer = setTimeout(() => { done(); no(new Error('timeout')); }, 60000);
-      window[cb] = p => {
-        done();
-        if (!p || !p.table) return no(new Error('no table'));
+  async function fetchPhanBo() {
+    const p = await window.admTab('PhanBo', SHEET_ID);
+    if (p && p.table) p.table.rows = (p.table.rows || []).map(r => ({ c: [0, 1, 4, 7, 8].map(i => (r.c || [])[i]) }));
+        if (!p || !p.table) throw (new Error('no table'));
         const txt = c => String((c && (c.f != null ? c.f : c.v)) || '').trim();
-        ok((p.table.rows || []).map(r => r.c || []).map(c => {
+        return ((p.table.rows || []).map(r => r.c || []).map(c => {
           const m = /^(\d{1,2})\/(\d{4})$/.exec(txt(c[0]));
           return m && { ky: m[2] + '-' + m[1].padStart(2, '0'), lv: Number(txt(c[1])), name: txt(c[2]), giu: num(c[3]), len: num(c[4]) };
         }).filter(Boolean));
-      };
-      s.onerror = () => { done(); no(new Error('network')); };
-      s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=PhanBo&headers=1&tq=' + encodeURIComponent('select A,B,E,H,I') + '&_=' + Date.now();
-      document.head.appendChild(s);
-    });
   }
   const usableMonths = () => DuesMonth.available().filter(k => k <= DuesMonth.currentKey() && DuesMonth.hasData(k) && DuesMonth.sourceFor(k).spec.tab && !DuesMonth.sourceFor(k).staleKey);
 

@@ -136,16 +136,11 @@
     });
   }
   /* Đọc tab "B02". Chưa có tab thì gviz trả về tab đầu tiên, nên phải kiểm tra đúng tiêu đề. */
-  function fetchB03() {
-    return new Promise((ok, no) => {
-      const cb = '__b03_' + Date.now(), s = document.createElement('script');
-      const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
-      const timer = setTimeout(() => { done(); no(new Error('timeout')); }, 25000);
-      window[cb] = p => {
-        done();
+  async function fetchB03() {
+    const p = await window.admTab('B02', SHEET_ID);
         const t = p && p.table;
         const out = {}, stamp = {};
-        if (!t || !t.cols || !t.cols[0] || String(t.cols[0].label).trim() !== 'Kỳ B02') return ok({ months: out, stamp });
+        if (!t || !t.cols || !t.cols[0] || String(t.cols[0].label).trim() !== 'Kỳ B02')  return ({ months: out, stamp });
         const text = c => c ? String(c.f != null ? c.f : (c.v != null ? c.v : '')).trim() : '';
         (t.rows || []).forEach(r => {
           const c = r.c || [], k = text(c[0]), m = Number(text(c[1]));
@@ -154,12 +149,7 @@
           stamp[k] = text(c[5]);
         });
         Object.keys(out).forEach(k => { if (Object.keys(out[k]).length !== 18) delete out[k]; });
-        ok({ months: out, stamp });
-      };
-      s.onerror = () => { done(); no(new Error('network')); };
-      s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=B02&headers=1&_=' + Date.now();
-      document.head.appendChild(s);
-    });
+        return ({ months: out, stamp });
   }
   const usableMonths = () => DuesMonth.available().filter(k => k <= DuesMonth.currentKey() && DuesMonth.hasData(k) && DuesMonth.sourceFor(k).spec.tab && !DuesMonth.sourceFor(k).staleKey);
 

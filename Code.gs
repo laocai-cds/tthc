@@ -67,6 +67,7 @@ function doGet(e) {
     else if (p.action === 'commit') out = commit_(p);
     else if (p.action === 'phanbo') out = pbRead_(p.idToken);
     else if (p.action === 'phanbo_status') out = pbStatus_();
+    else if (p.action === 'adm_tab') out = adminTab_(p.name, p.idToken);
     else if (p.action === 's02_status') out = s02Status_();
     else out = status_();
   } catch (err) {
@@ -93,7 +94,7 @@ function doPost(e) { // nhận cả gói trong 1 lần POST (payload=JSON) — c
  * Mỗi lần đồng bộ thay các dòng của kỳ đó, giữ nguyên các kỳ khác. */
 
 function pbSheet_() {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const ss = privBook_();
   return ss.getSheetByName('PhanBo') || ss.insertSheet('PhanBo');
 }
 
@@ -148,7 +149,7 @@ function b02Write_(data) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const ss = privBook_();
     const sh = ss.getSheetByName('B02') || ss.insertSheet('B02', ss.getNumSheets());
     const now = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm');
     const sent = months.map(function (m) { return m.month; });
@@ -185,7 +186,7 @@ function s02Write_(data) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const ss = privBook_();
     const sh = ss.getSheetByName('S02') || ss.insertSheet('S02', ss.getNumSheets());
     const last = sh.getLastRow();
     if (last >= 1 && sh.getRange(1, 1).getDisplayValue() !== S02Q_HEAD[0]) throw new Error('Tab S02 đang chứa dữ liệu khác, không ghi đè.');

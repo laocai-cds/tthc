@@ -29,7 +29,10 @@ const CONFIG = {
 
 function initializeSharedAccessCode() {
   const props = PropertiesService.getScriptProperties();
-  props.setProperty('SHARED_ACCESS_CODE_HASH', '29e642a2f2d2631dbbc95da448972535a2df68e92288e5a20ed88029e075e967');
+  const code = String(props.getProperty('NEW_ACCESS_CODE') || '').trim();
+  if (code.length < 12) throw new Error('Thêm thuộc tính NEW_ACCESS_CODE (mã mới, từ 12 ký tự) trong Cài đặt dự án rồi chạy lại.');
+  props.setProperty('SHARED_ACCESS_CODE_HASH', digest_(code));
+  props.deleteProperty('NEW_ACCESS_CODE'); // không giữ mã gốc
   Object.keys(props.getProperties()).filter(key => key.startsWith('UNIT_')).forEach(key => props.deleteProperty(key));
   Logger.log('Đã bật mã chung và xóa mã riêng cũ.');
 }
@@ -104,9 +107,6 @@ function readRows_(sheet, width) {
 }
 function validId_(r) { return Number.isInteger(Number(r[0])) && Number(r[0]) > 0 && String(r[0]) !== ''; }
 
-/* Mã lưu cập nhật thứ hai (chỉ lưu dạng băm SHA-256, không lưu mã gốc). Dùng song song với mã truy cập chung. */
-const CODE2_HASH = '29e642a2f2d2631dbbc95da448972535a2df68e92288e5a20ed88029e075e967';
-
 function doPost(e) {
   let unitId = '';
   let procedureId = '';
@@ -117,7 +117,7 @@ function doPost(e) {
     const request = JSON.parse(raw);
     const storedHash = PropertiesService.getScriptProperties().getProperty('SHARED_ACCESS_CODE_HASH');
     const dgCode_ = request.accessCode ? digest_(String(request.accessCode).trim()) : '';
-    if (!dgCode_ || !((storedHash && dgCode_ === storedHash) || dgCode_ === CODE2_HASH)) {
+    if (!dgCode_ || !(storedHash && dgCode_ === storedHash)) {
       throw new Error('Mã truy cập không hợp lệ.');
     }
     lock.waitLock(20000);

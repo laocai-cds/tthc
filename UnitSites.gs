@@ -8,7 +8,7 @@
  *
  * Cài đặt (dự án Apps Script riêng):
  *  1. Dán toàn bộ file này vào Code.gs của dự án.
- *  2. Thay '<SHA-256 của mã truy cập chung>' bằng bản SHA-256 của mã truy cập chung rồi chạy hàm initializeSharedAccessCode một lần (cấp quyền Sheets khi được hỏi).
+ *  2. Đặt thuộc tính NEW_ACCESS_CODE (từ 12 ký tự) rồi chạy hàm initializeSharedAccessCode.
  *  3. Triển khai → Triển khai mới → loại "Ứng dụng web": Thực thi với tư cách = Tôi; Ai có quyền truy cập = Bất kỳ ai → Triển khai.
  *  4. Gửi URL /exec cho người quản trang để dán vào hằng UNITS_API_URL trong index.html.
  */
@@ -18,7 +18,11 @@ const MAX_UNITS = 60;
 const HEADER = ['STT', 'TÊN ĐƠN VỊ', 'LIÊN KẾT', 'CẬP NHẬT'];
 
 function initializeSharedAccessCode() {
-  PropertiesService.getScriptProperties().setProperty('SHARED_ACCESS_CODE_HASH', '<SHA-256 của mã truy cập chung>' /* đã đặt trên Apps Script; không công khai bản mã hóa trong repo */);
+  const props = PropertiesService.getScriptProperties();
+  const code = String(props.getProperty('NEW_ACCESS_CODE') || '').trim();
+  if (code.length < 12) throw new Error('Thêm thuộc tính NEW_ACCESS_CODE (mã mới, từ 12 ký tự) trong Cài đặt dự án rồi chạy lại.');
+  props.setProperty('SHARED_ACCESS_CODE_HASH', digest_(code));
+  props.deleteProperty('NEW_ACCESS_CODE'); // không giữ mã gốc
   Logger.log('Đã bật mã truy cập chung.');
 }
 
