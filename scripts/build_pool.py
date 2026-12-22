@@ -569,6 +569,19 @@ def route_only(i):
     return rest != t and not relevant({"title": rest})
 
 
+# Tên riêng trùng tên tỉnh cũ/mới hoặc từ thường: phải có chữ "phường"/"xã" đứng trước mới tính.
+NEEDS_PREFIX = {"Lào Cai", "Yên Bái", "Trung Tâm"}
+
+
+def names_unit(i, unit):
+    """True nếu tiêu đề hoặc tóm tắt của bài có nhắc tên đơn vị."""
+    bare = re.sub(r"^(xã|phường)\s+", "", unit, flags=re.I)
+    t = unicodedata_nfc((i.get("title") or "") + " . " + (i.get("desc") or "")[:400])
+    if bare in NEEDS_PREFIX:
+        return _mentions(t, unit)
+    return _mentions(t, unit) or bool(re.search(r"(?<!\w)" + re.escape(unicodedata_nfc(bare)) + r"(?!\w)", t))
+
+
 def norm_key(s):
     return re.sub(r"[^\w]+", " ", (s or "").lower()).strip()
 
@@ -811,7 +824,7 @@ def write_unit_files(items, updated_at, partial):
     for u in UNITS:
         bare = re.sub(r"^(xã|phường)\s+", "", u, flags=re.I)
         groups[u] = [k for k, i in enumerate(shown)
-                     if u in (i.get("us") or []) or _mentions(texts[k], u) or _head_mention(i.get("title"), bare)
+                     if u in (i.get("us") or []) or _mentions(texts[k], u) or (bare not in NEEDS_PREFIX and _head_mention(i.get("title"), bare))
                      or (u in BARE_LOCAL_OK and _bare_local(i, texts[k], bare))]
     written = 0
     for name, idx in groups.items():
@@ -933,6 +946,9 @@ def main():
             i["bad"] = True
         else:
             i.pop("bad", None)  # tính lại cho cả bài cũ, phòng khi bộ lọc đã được sửa
+        # Trang chuyên mục xã của báo chèn cả tin mới của nơi khác: chỉ giữ nhãn đơn vị được bài nhắc tên.
+        if i.get("us"):
+            i["us"] = [u for u in i["us"] if names_unit(i, u)]
     print("Lấy ảnh nhỏ đầu tin…")
     enrich(merged, now)
     # Sau khi giải mã liên kết Google News, bài có thể trùng bài của báo gốc: lọc trùng lần nữa.
