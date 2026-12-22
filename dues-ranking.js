@@ -112,6 +112,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border:1px solid #e1e5ec;border-radius:999px;background:#fff;color:#45566d;font-family:inherit;font-weight:600;font-size:12px;cursor:pointer}',
     '.dr-chip b{min-width:18px;padding:1px 6px;border-radius:999px;background:#eef1f6;font-size:11px;text-align:center}.dr-chip i{width:9px;height:9px;border-radius:50%}',
     '.dr-chip.on{border-color:#c51620;background:#fff1f1;color:#a90e17}.dr-chip.on b{background:#c51620;color:#fff}',
+    '.dr-chip.dr-img{border-color:#0d8a62;background:#0d8a62;color:#fff;font-weight:700}',
     '.dr-body{overflow:auto;flex:1;min-height:0}',
     '.dr-sm-only{display:none}',
     '.dr-tb{width:100%;border-collapse:collapse;font-size:13px}',
@@ -152,7 +153,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   ov.className = 'dr-ov'; ov.id = 'duesRankOverlay'; ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<section class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drTitle">' +
     '<header class="dr-head"><div><h2 id="drTitle">🏆 ' + TITLE + ' <span id="drPeriod"></span></h2><div class="dr-sub" id="drSub">Đang tải dữ liệu…</div></div><span class="sp"></span><button type="button" class="dr-x" id="drClose" aria-label="Đóng">✕</button></header>' +
-    '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div></div>' +
+    '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div><button type="button" class="dr-chip dr-img" id="drImg" title="Xuất ảnh danh sách nhóm đang chọn">🖼️ Xuất ảnh</button></div>' +
     '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="c dr-hide-sm dr-sortable" id="drTimeHead" role="button" tabindex="0" aria-sort="none" title="Bấm để xếp theo thời gian đạt 100% (sớm nhất lên đầu)">Thời gian đạt 100% <i>⇅</i></th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
     '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo thời gian đạt 100% (sớm hơn đứng trước), rồi số đảng viên đã nộp, rồi số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
   document.body.appendChild(ov);
@@ -164,12 +165,62 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const rows = ui.data ? ui.data.rows : [];
     $('drChips').innerHTML = GROUPS.map(g => '<button type="button" class="dr-chip ' + (g.cls || '') + (ui.group === g.id ? ' on' : '') + '" data-g="' + g.id + '" aria-pressed="' + (ui.group === g.id) + '">' + (g.cls ? '<i></i>' : '') + esc(g.label) + ' <b>' + rows.filter(r => g.test(r.rate)).length + '</b></button>').join('');
   }
-  function renderRows() {
-    const tb = $('drRows');
-    if (!ui.data) return;
+  /* Danh sách đang hiển thị (nhóm + ô tìm + cách sắp xếp): bảng và ảnh xuất dùng chung */
+  function view() {
     const g = GROUPS.find(x => x.id === ui.group) || GROUPS[0], q = norm(ui.q);
     let list = ui.data.rows.filter(r => g.test(r.rate) && (!q || r.key.includes(q)));
     if (ui.sortT) list = list.slice().sort((a, b) => tCmp(a.t100, b.t100) || a.rank - b.rank);   // sớm nhất lên đầu; chưa có giờ giữ thứ tự hạng
+    return { g, list };
+  }
+  const COLORS = { gh: '#0a7a3d', ga: '#0d8a62', gb: '#2f6df0', gc: '#d99412', gd: '#e07b2f', ge: '#e0623f', gz: '#9aa7b8' };
+  function exportImage() {
+    if (!ui.data || !ui.data.rows.length) return;
+    const { g, list } = view();
+    if (!list.length) { alert('Không có đơn vị nào để xuất ảnh.'); return; }
+    const W = 1100, HEAD = 132, TH = 40, RH = 42, FOOT = 46, H = HEAD + TH + RH * list.length + FOOT;
+    const scale = Math.min(2, Math.sqrt(16000000 / (W * H)));   // giới hạn điểm ảnh để điện thoại vẫn tạo được
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+    const c = cv.getContext('2d'); c.scale(scale, scale);
+    const F = (size, weight) => { c.font = (weight || 400) + ' ' + size + 'px "Segoe UI",Roboto,Arial,sans-serif'; };
+    const text = (t, x, y, color, align) => { c.fillStyle = color; c.textAlign = align || 'left'; c.fillText(t, x, y); };
+    const box = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+    c.textBaseline = 'middle';
+    box(0, 0, W, H, '#ffffff');
+    const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#8f0b12'); gr.addColorStop(.6, '#c51620'); gr.addColorStop(1, '#e15a36');
+    box(0, 0, W, HEAD, gr);
+    F(26, 800); text('BẢNG XẾP HẠNG THU ĐẢNG PHÍ TRONG KỲ – ' + monthLabel(ui.data.k).toUpperCase(), W / 2, 36, '#ffffff', 'center');
+    F(20, 700); text((g.id === 'all' ? 'Tất cả đơn vị' : 'Nhóm tỷ lệ nộp: ' + g.label) + ' · ' + list.length + ' đơn vị' + (ui.q.trim() ? ' (đang lọc theo tên)' : ''), W / 2, 74, '#ffe9a8', 'center');
+    F(15); text($('drSub').textContent, W / 2, 106, '#ffffff', 'center');
+    box(0, HEAD, W, TH, '#f4f6fa');
+    F(14, 700);
+    const y0 = HEAD + TH / 2;
+    text('Hạng', 42, y0, '#5d6d83', 'center'); text('Đơn vị', 84, y0, '#5d6d83'); text('Đã nộp / phải nộp', 566, y0, '#5d6d83', 'right');
+    text('Tỷ lệ nộp', 682, y0, '#5d6d83', 'right'); text('Thời gian đạt 100%', 835, y0, '#5d6d83', 'center'); text('So với ' + monthLabel(ui.data.pk), W - 18, y0, '#5d6d83', 'right');
+    list.forEach((r, i) => {
+      const top = HEAD + TH + i * RH, y = top + RH / 2, color = COLORS[groupOf(r.rate).cls], d = r.diff;
+      if (i % 2) box(0, top, W, RH, '#fafbfd');
+      box(0, top + RH - 1, W, 1, '#eceff4'); box(0, top, 5, RH - 1, color);
+      F(15, 800); text(String(r.rank), 42, y, '#45566d', 'center');
+      F(16, 600);
+      let name = r.name; while (c.measureText(name).width > 340 && name.length > 4) name = name.slice(0, -2) + '…';
+      text(name, 84, y, '#1f2f45');
+      F(15); text(r.dn.toLocaleString('vi-VN') + ' / ' + r.need.toLocaleString('vi-VN'), 566, y, '#1f2f45', 'right');
+      F(16, 800); text(pct(r.rate), 682, y, color, 'right');
+      F(14); text(r.t100 > 0 ? fmtWhen(r.t100) : '–', 835, y, r.t100 > 0 ? '#0b7a63' : '#9aa7b8', 'center');
+      F(15, 700); text(d == null ? '—' : (d > 0.005 ? '▲ +' : d < -0.005 ? '▼ ' : '') + num2(d) + ' điểm', W - 18, y, d > 0.005 ? '#0d8a62' : d < -0.005 ? '#c5302a' : '#8290a2', 'right');
+    });
+    F(13); text('Tỷ lệ nộp = số đảng viên đã nộp ÷ số đảng viên phải nộp · Cổng theo dõi TTHC trong Đảng tỉnh Lào Cai', W / 2, H - FOOT / 2, '#728198', 'center');
+    const slug = norm(g.id === 'all' ? 'tat ca' : g.label).replace(/ /g, '-');
+    cv.toBlob(b => {
+      if (!b) { alert('Trình duyệt không tạo được ảnh.'); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Thu-dang-phi-' + ui.data.k + '-' + slug + '.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    }, 'image/png');
+  }
+  function renderRows() {
+    const tb = $('drRows');
+    if (!ui.data) return;
+    const { list } = view();
     const th = $('drTimeHead'); if (th) { th.classList.toggle('on', ui.sortT); th.setAttribute('aria-sort', ui.sortT ? 'ascending' : 'none'); th.querySelector('i').textContent = ui.sortT ? '▲' : '⇅'; }
     if (!list.length) { tb.innerHTML = '<tr><td colspan="6" class="dr-empty">Không có đơn vị phù hợp.</td></tr>'; return; }
     tb.innerHTML = list.map(r => {
@@ -266,6 +317,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   btn.addEventListener('click', () => { ui.month = null; open(); });
   $('drMonth').addEventListener('change', e => { ui.month = e.target.value; refresh(); });
   $('drClose').addEventListener('click', close);
+  $('drImg').addEventListener('click', exportImage);
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   $('drSearch').addEventListener('input', e => { ui.q = e.target.value; renderRows(); });
   const toggleSortT = () => { ui.sortT = !ui.sortT; renderRows(); };
