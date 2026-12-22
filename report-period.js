@@ -95,11 +95,14 @@
     const p = await gvizTab('HOAN THANH SOM', 1);
     root.__firstDone = p ? ((p.table.rows || []).map(r => r.c || []).map(c => ({ month: cellText(c[0]), unit: cellText(c[1]), when: cellText(c[2]) })).filter(x => x.month && x.unit)) : null;
   }
+  /* người đã chuyển SH tạm thời: chỉ trừ khi họ còn nằm trong (2)+(3). Nếu (1) = (2)+(3)+(4) thì đã tách riêng, trừ nữa là trừ hai lần */
+  const chtOf = d => (d.chuyen > 0 && d.t === d.ct + d.tt + d.chuyen ? 0 : d.chuyen);
   const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 đảng viên) vào thu trong kỳ */ if (/^dang bo xa xuan quang$/.test(String(d.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim()) && d.ct > 0 && d.t > 0 && d.ct + d.tt - d.chuyen - d.mien > d.dn) { d.t -= 1; d.ct -= 1; } return d; };
   function parseDues(p) {
     const rows = ((p && p.table && p.table.rows) || []).map(r => r.c || [])
       .filter(c => /^\d+$/.test(cellText(c[0]).replace(/\.0$/, '')) && cellText(c[1]))
       .map(c => xqAdj({ name: cellText(c[1]), t: cellNum(c[2]), ct: cellNum(c[3]), tt: cellNum(c[4]), chuyen: cellNum(c[5]), mien: cellNum(c[6]), cd: cellNum(c[7]), dcn: cellNum(c[8]), dn: cellNum(c[9]), chua: cellNum(c[10]), kb: cellNum(c[11]), nop: cellNum(c[12]) }))
+      .map(d => { d.cht = chtOf(d); return d; })
       .filter(d => d.t > 0);
     return rows.length ? rows : null;
   }
@@ -124,7 +127,7 @@
   /* "Hoàn thành thu trong kỳ" của đảng phí: trang tính lại = tỷ lệ đảng viên đã nộp (8)÷((2)+(3)−(4)−(5)) của tháng
      (applyFeeRates); ảnh chụp chỉ có giá trị thô trên Sheet nên áp lại theo bảng đảng phí của tháng chứa ngày ảnh chụp. */
   const normName = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim().replace(/ tinh lao cai$/, ' tinh');
-  function feeRate(d) { const den = d.ct + d.tt - d.chuyen - d.mien; return (Math.round((den > 0 ? Math.min(100, d.dn / den * 100) : 0) * 100) / 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; }
+  function feeRate(d) { const den = d.ct + d.tt - chtOf(d) - d.mien; return (Math.round((den > 0 ? Math.min(100, d.dn / den * 100) : 0) * 100) / 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; }
   function procsFrom(snap, duesList) {
     const dues = duesList ? new Map(duesList.map(d => [normName(d.name), d])) : null;
     return data.procedures.map(p => {

@@ -40,7 +40,7 @@ const HEADER_ROWS = 2;                       // 2 dòng tiêu đề giữ nguyê
 const COLS = 14;                             // STT, Tên đơn vị, (1)…(9), tiền khai báo, tiền đã nộp, tỷ lệ
 const COLS_S02 = 17;                         // 14 cột trên + 3 cột sổ S02 (O, P, Q)
 const S02_HEADERS = ['Phải nộp cấp trên (đ)', 'Đã nộp cấp trên (đ)', 'Còn nợ cấp trên cuối kỳ (đ)'];
-const VERSION = 14; // v14: biểu B02/ĐP nhận số B03 cả quý (kỳ 'yyyy-Qn'). v13: thêm sổ S02 của 103 đơn vị theo quý (tab S02, gói type 's02'). v12: thêm biểu B02/ĐP (tab B02, số lấy từ report/b03 theo tháng). v11: thêm Theo dõi phân bổ đảng phí (tab PhanBo). v10: tự đọc Sheet các xã có site (SITES) và ghi hàng của xã đúng theo các đơn vị site xã hiển thị; sau mỗi lần đồng bộ cả tỉnh cũng chạy lại; hẹn giờ 10 phút (setupSiteSync). v9: unit-row nhận thêm unit.delta (= số cấp tỉnh − tổng các đơn vị hiển thị trên site xã); đồng bộ cả tỉnh trừ delta này để hàng của xã luôn khớp site xã. v8: thêm cập nhật MỘT hàng đơn vị (nút ĐP của xã, source 'unit-row', payload.unit) + doGet?action=unit. v7: ghi nhanh hơn (bỏ xóa-rồi-ghi, định dạng 1 lần), báo LAST_SYNC trước phần nhật ký/danh mục
+const VERSION = 15; // v15: phải nộp không trừ hai lần người đã chuyển SH tạm thời. v14: biểu B02/ĐP nhận số B03 cả quý (kỳ 'yyyy-Qn'). v13: thêm sổ S02 của 103 đơn vị theo quý (tab S02, gói type 's02'). v12: thêm biểu B02/ĐP (tab B02, số lấy từ report/b03 theo tháng). v11: thêm Theo dõi phân bổ đảng phí (tab PhanBo). v10: tự đọc Sheet các xã có site (SITES) và ghi hàng của xã đúng theo các đơn vị site xã hiển thị; sau mỗi lần đồng bộ cả tỉnh cũng chạy lại; hẹn giờ 10 phút (setupSiteSync). v9: unit-row nhận thêm unit.delta (= số cấp tỉnh − tổng các đơn vị hiển thị trên site xã); đồng bộ cả tỉnh trừ delta này để hàng của xã luôn khớp site xã. v8: thêm cập nhật MỘT hàng đơn vị (nút ĐP của xã, source 'unit-row', payload.unit) + doGet?action=unit. v7: ghi nhanh hơn (bỏ xóa-rồi-ghi, định dạng 1 lần), báo LAST_SYNC trước phần nhật ký/danh mục
 const TZ = 'Asia/Ho_Chi_Minh';
 
 /** Định dạng số chỉ để cho đẹp: nếu ô thuộc "bảng"/cột có kiểu dữ liệu cố định thì Sheets từ chối → bỏ qua, không làm hỏng đồng bộ. */
@@ -435,6 +435,9 @@ function readUnit_(p) {
 
 /** Số đảng viên phải nộp dùng để xét "đạt 100%". Khớp với xqAdj ở dues-ranking.js: Xuân Quang không tính Chi bộ thôn Cóc Mằn (1 đảng viên),
  *  nếu không số phải nộp thô lớn hơn đã nộp 1 người nên đơn vị không bao giờ được ghi giờ đạt 100%. */
+function rowNeed_(r) { const n = i => Number(r[i]) || 0; return n(3) + n(4) - movedCut_(n(2), n(3), n(4), n(5)) - n(6); }
+/* người đã chuyển SH tạm thời: chỉ trừ khi họ còn nằm trong (2)+(3). Nếu (1) = (2)+(3)+(4) thì đã tách riêng, trừ nữa là trừ hai lần */
+function movedCut_(t, ct, tt, moved) { return moved > 0 && t === ct + tt + moved ? 0 : moved; }
 function doneNeed_(name, den, dn) {
   const n = String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
   return (n === 'dang bo xa xuan quang' && den > dn) ? den - 1 : den;
@@ -461,7 +464,7 @@ function recordFirstDone_(ss, key, data, when) {
   data.forEach(r => {
     const dn = Number(r[9]) || 0;
     const name = String(r[1]).trim();
-    const den = doneNeed_(name, (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0), dn);
+    const den = doneNeed_(name, rowNeed_(r), dn);
     if (den > 0 && dn >= den && !seen[key + '|' + name]) add.push([key, name, when, den, dn]);
   });
   if (add.length) sh.getRange(sh.getLastRow() + 1, 1, 1, 5).setValues([add[0]]);   // chỉ đơn vị đầu danh sách khi nhiều đơn vị cùng đạt trong một lần
@@ -494,7 +497,7 @@ function recordAllDone_(ss, key, data, when) {
   }
   data.forEach(r => {
     const dn = Number(r[9]) || 0, name = String(r[1]).trim();
-    const den = doneNeed_(name, (Number(r[3]) || 0) + (Number(r[4]) || 0) - (Number(r[5]) || 0) - (Number(r[6]) || 0), dn);
+    const den = doneNeed_(name, rowNeed_(r), dn);
     if (!name || !(den > 0 && dn >= den) || have[key + '|' + name]) return;
     have[key + '|' + name] = true;
     add.push([key, name, fresh ? '' : when, den, dn]);
@@ -668,7 +671,7 @@ function siteVisibleRow_(site, d) {
   });
   if (!list.length) return null;
   if (site.tot) v[2] = Math.max(v[2], v[0] - v[1] - v[3]);   // site tính phải nộp theo tổng số (vd Si Ma Cai): phần chênh tổng − chính thức tính vào tạm thời
-  const need = Math.max(0, v[1] + v[2] - v[3] - v[4]);
+  const need = Math.max(0, v[1] + v[2] - movedCut_(v[0], v[1], v[2], v[3]) - v[4]);
   return [0, site.n].concat(v, [need ? Math.round(v[7] / need * 10000) / 100 : 0]);
 }
 

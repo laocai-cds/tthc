@@ -53,6 +53,8 @@
       sc.async = true; document.head.appendChild(sc);
     });
   }
+/* người đã chuyển SH tạm thời: chỉ trừ khi họ còn nằm trong (2)+(3). Nếu (1) = (2)+(3)+(4) thì đã tách riêng, trừ nữa là trừ hai lần */
+const chtOf = d => (d.chuyen > 0 && d.t === d.ct + d.tt + d.chuyen ? 0 : d.chuyen);
 const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 đảng viên) vào thu trong kỳ */ if (/^dang bo xa xuan quang$/.test(String(d.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim()) && d.ct > 0 && d.t > 0 && d.ct + d.tt - d.chuyen - d.mien > d.dn) { d.t -= 1; d.ct -= 1; } return d; };
   function parse(p) {
     const rows = ((p && p.table && p.table.rows) || []).map(r => r.c || [])
@@ -60,7 +62,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
       .map(c => {
         const d = { name: cellText(c[1]), t: cellNum(c[2]), ct: cellNum(c[3]), tt: cellNum(c[4]), chuyen: cellNum(c[5]), mien: cellNum(c[6]), dn: cellNum(c[9]), nop: cellNum(c[12]) };
         xqAdj(d);
-        d.need = Math.max(0, d.ct + d.tt - d.chuyen - d.mien);
+        d.need = Math.max(0, d.ct + d.tt - chtOf(d) - d.mien);
         d.rate = d.need > 0 ? Math.min(100, d.dn / d.need * 100) : 0;
         return d;
       }).filter(d => d.t > 0);
@@ -157,7 +159,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '<header class="dr-head"><div><h2 id="drTitle">🏆 ' + TITLE + ' <span id="drPeriod"></span></h2><div class="dr-sub" id="drSub">Đang tải dữ liệu…</div></div><span class="sp"></span><button type="button" class="dr-x" id="drClose" aria-label="Đóng">✕</button></header>' +
     '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-row"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div><button type="button" class="dr-chip dr-img" id="drImg" title="Xuất ảnh danh sách nhóm đang chọn">🖼️ Xuất ảnh</button></div></div>' +
     '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="c dr-hide-sm dr-sortable" id="drTimeHead" role="button" tabindex="0" aria-sort="none" title="Bấm để xếp theo thời gian đạt 100% (sớm nhất lên đầu)">Thời gian đạt 100% <i>⇅</i></th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
-    '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo thời gian đạt 100% (sớm hơn đứng trước), rồi số đảng viên đã nộp, rồi số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
+    '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5); không trừ (4) khi (1) = (2)+(3)+(4)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo thời gian đạt 100% (sớm hơn đứng trước), rồi số đảng viên đã nộp, rồi số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
   document.body.appendChild(ov);
 
   const $ = id => document.getElementById(id);
