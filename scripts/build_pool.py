@@ -132,7 +132,7 @@ BAD_RE = re.compile(
     r"đâm|chém|ẩu đả|đánh nhau|ném đá|tai nạn|va chạm giao thông|tử vong|thiệt mạng|đuối nước|"
     r"cháy|nổ|sập|sạt lở|lũ quét|lũ lụt|ngập lụt|thiệt hại|thiên tai|bão|động đất|rét hại|"
     r"dịch bệnh|ngộ độc|tham nhũng|tiêu cực|sai phạm|kỷ luật|bị bắt|hung thủ|nghi phạm|"
-    r"khai quật tử thi|mất tích|tự tử|tự sát|buôn lậu|hàng giả|hàng lậu|phá rừng|mưa đá|dông lốc|lốc xoáy|mất trắng|đánh bạn|vào cuộc điều tra|công an vào cuộc|bị thương|thương vong|sụt lún|đứt gãy|sương muối|băng giá|hạn hán|ô nhiễm|dịch tả|sốt xuất huyết|ngập úng|vỡ đập|cứu hộ|cứu nạn|bạo lực|quấy rối|khiếu kiện|biểu tình|bức xúc|đình chỉ|xuống cấp|hư hỏng|ùn tắc|kẹt xe|thất thoát|nợ đọng|chậm tiến độ|tín dụng đen|cho vay nặng lãi|mại dâm|tàng trữ|lạm quyền|trộm|khai thác trái phép)(?!\w)",
+    r"khai quật tử thi|mất tích|tự tử|tự sát|buôn lậu|hàng giả|hàng lậu|phá rừng|mất liên lạc|lạc trong rừng|lạc đường|thi thể|lạng lách|đánh võng|bị phạt|mức phạt|phạt tiền|phạt \d[\d.,]*\s*(?:triệu|tỷ|đồng)|chở quá tải|xe quá tải|đá rơi|mưa đá|dông lốc|lốc xoáy|mất trắng|đánh bạn|vào cuộc điều tra|công an vào cuộc|bị thương|thương vong|sụt lún|đứt gãy|sương muối|băng giá|hạn hán|ô nhiễm|dịch tả|sốt xuất huyết|ngập úng|vỡ đập|cứu hộ|cứu nạn|bạo lực|quấy rối|khiếu kiện|biểu tình|bức xúc|đình chỉ|xuống cấp|hư hỏng|ùn tắc|kẹt xe|thất thoát|nợ đọng|chậm tiến độ|tín dụng đen|cho vay nặng lãi|mại dâm|tàng trữ|lạm quyền|trộm|khai thác trái phép)(?!\w)",
     re.IGNORECASE,
 )
 
@@ -552,6 +552,23 @@ def relevant(i):
     return "lào cai" in t or any(" " + u.lower() + " " in t.replace(",", " ").replace(".", " ") for u in UNITS)
 
 
+# Tên tuyến đường sắt, cao tốc, tàu khách ("Lào Cai - Hà Nội - Hải Phòng", "Nội Bài - Lào Cai") chỉ là tên dự án,
+# không tính là bài viết về Lào Cai.
+_PLACE = r"(?:Lào Cai|Yên Bái|Hà Nội|Hải Phòng|Nội Bài|Vĩnh Yên|Vĩnh Phúc|Việt Trì|Quảng Ninh)"
+ROUTE_RE = re.compile(_PLACE + r"(?:\s*[-–—]\s*" + _PLACE + r")+", re.I)
+_OUTSIDE_RE = re.compile(r"Hà Nội|Hải Phòng|Nội Bài|Vĩnh Yên|Vĩnh Phúc|Việt Trì|Quảng Ninh", re.I)
+
+
+def route_only(i):
+    """True nếu bài của báo ngoài tỉnh chỉ nhắc Lào Cai/Yên Bái trong tên tuyến."""
+    if local_source(i.get("source")):
+        return False
+    import unicodedata
+    t = unicodedata.normalize("NFC", (i.get("title") or "") + " . " + (i.get("desc") or "")[:400])
+    rest = ROUTE_RE.sub(lambda m: " " if _OUTSIDE_RE.search(m.group(0)) else m.group(0), t)
+    return rest != t and not relevant({"title": rest})
+
+
 def norm_key(s):
     return re.sub(r"[^\w]+", " ", (s or "").lower()).strip()
 
@@ -878,6 +895,9 @@ def main():
         if (i.get("desc") or norm_name(i.get("source")) in BROAD_SOURCES) \
                 and not local_source(i.get("source")) and not relevant(i):
             dropped["(không liên quan Lào Cai)"] += 1
+            continue
+        if route_only(i):
+            dropped["(chỉ nhắc tên tuyến đường)"] += 1
             continue
         if re.match(r"^\s*từ khóa\s*:", i.get("title") or "", re.I):  # trang thẻ (tag) của báo, không phải bài viết
             continue
