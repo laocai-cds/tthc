@@ -436,8 +436,8 @@ function readUnit_(p) {
 /** Số đảng viên phải nộp dùng để xét "đạt 100%". Khớp với xqAdj ở dues-ranking.js: Xuân Quang không tính Chi bộ thôn Cóc Mằn (1 đảng viên),
  *  nếu không số phải nộp thô lớn hơn đã nộp 1 người nên đơn vị không bao giờ được ghi giờ đạt 100%. */
 function rowNeed_(r) { const n = i => Number(r[i]) || 0; return n(3) + n(4) - movedCut_(n(2), n(3), n(4), n(5)) - n(6); }
-/* người đã chuyển SH tạm thời: chỉ trừ khi họ còn nằm trong (2)+(3). Nếu (1) = (2)+(3)+(4) thì đã tách riêng, trừ nữa là trừ hai lần */
-function movedCut_(t, ct, tt, moved) { return moved > 0 && t === ct + tt + moved ? 0 : moved; }
+/* người đã chuyển SH tạm thời: chỉ trừ khi họ còn nằm trong (2)+(3). Nếu (1) ≥ (2)+(3)+(4) thì đã tách riêng, trừ nữa là trừ hai lần */
+function movedCut_(t, ct, tt, moved) { return moved > 0 && t >= ct + tt + moved ? 0 : moved; }
 function doneNeed_(name, den, dn) {
   const n = String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
   return (n === 'dang bo xa xuan quang' && den > dn) ? den - 1 : den;
