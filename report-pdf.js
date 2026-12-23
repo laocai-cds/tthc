@@ -8,16 +8,19 @@
   const GREEN = '#1e8e3e', RED = '#8a1c1c', HEAD = '#e6edf7', CW = 453;   // bề rộng vùng chữ A4 (lề trái 3 cm, phải 2 cm)
   const runs = t => { const out = []; String(t == null ? '' : t).split(/(«[^»]*»)/).forEach(s => { if (!s) return; out.push(s[0] === '«' && s.length > 1 ? { text: s.slice(1, -1), bold: true } : { text: s.replace(/[«»]/g, '') }); }); return out.length ? out : [{ text: '' }]; };
   const para = (t, o) => Object.assign({ text: runs(t), alignment: 'justify', margin: [0, 0, 0, 4] }, o || {});
-  const h2 = t => ({ text: t, bold: true, color: RED, fontSize: 12, margin: [0, 10, 0, 4], keepWithNext: true });
-  const h3 = t => ({ text: t, bold: true, margin: [0, 4, 0, 3], keepWithNext: true });
+  const h2 = t => ({ text: t, bold: true, color: RED, fontSize: 12, margin: [0, 10, 0, 4] });
+  const h3 = t => ({ text: t, bold: true, margin: [0, 4, 0, 3] });
+
+  /* đề mục đi liền đoạn đầu tiên: không để đề mục rơi lẻ ở cuối trang */
+  const sect = (heads, items) => [{ stack: heads.concat(items.slice(0, 1)), unbreakable: true }].concat(items.slice(1));
 
   function table(head, rows) {
-    const n = head.length, wide = n > 8, w = wide ? [1700, 750, 800, 850, 850, 850, 850, 1400, 700, 1000] : [1900, 800, 1000, 1000, 1000, 1700, 800, 1100], sum = w.reduce((a, b) => a + b, 0);
+    const n = head.length, wide = n > 8, w = head[0] === 'Tháng' ? [1300, 900, 900, 900, 950, 950, 950, 1300] : wide ? [1700, 750, 800, 850, 850, 850, 850, 1400, 700, 1000] : [1900, 800, 1000, 1000, 1000, 1700, 800, 1100], sum = w.reduce((a, b) => a + b, 0);
     const fs = wide ? 7 : 8, cell = (v, hd, i) => ({ text: String(v == null ? '' : v).replace(/[«»]/g, ''), bold: !!hd, fontSize: fs, alignment: i === 0 ? 'left' : (hd ? 'center' : 'right'), fillColor: hd ? HEAD : undefined });
     const body = [head.map((h, i) => cell(h, true, i))].concat(rows.map(r => r.map((v, i) => cell(v, false, i))));
     // cột chữ (cán bộ phụ trách, trạng thái) căn trái
     body.slice(1).forEach(r => r.forEach((c, i) => { if (/[A-Za-zÀ-ỹ]/.test(c.text) && !/^[\d.,%+−\-—\s]+$/.test(c.text) && i > 0) c.alignment = 'left'; }));
-    return { table: { headerRows: 1, widths: w.slice(0, n).map(x => Math.round(x / sum * CW * 10) / 10), body }, layout: { hLineColor: () => '#888', vLineColor: () => '#888', hLineWidth: () => .5, vLineWidth: () => .5, paddingLeft: () => 3, paddingRight: () => 3, paddingTop: () => 2, paddingBottom: () => 2 }, margin: [0, 2, 0, 6] };
+    return { table: { headerRows: 1, widths: w.slice(0, n).map(x => Math.floor(x / sum * (CW - n * 6 - (n + 1) * .5) * 10) / 10), body }, layout: { hLineColor: () => '#888', vLineColor: () => '#888', hLineWidth: () => .5, vLineWidth: () => .5, paddingLeft: () => 3, paddingRight: () => 3, paddingTop: () => 2, paddingBottom: () => 2 }, margin: [0, 2, 0, 6] };
   }
 
   root.rptUnitPdfDoc = function (c, o) {
@@ -34,12 +37,12 @@
     if (o.range) content.push({ text: '(' + o.range + ')', italics: true, alignment: 'center', fontSize: 10 });
     content.push({ text: '-----', alignment: 'center' }, { text: 'Xuất báo cáo lúc ' + (o.stamp || ''), italics: true, alignment: 'center', fontSize: 9, color: '#555', margin: [0, 0, 0, 4] });
     content.push(h2('I. TÌNH HÌNH CHUNG'), ...c.paras.map(t => para(t)));
-    content.push({ text: 'Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + (c.name.length > 30 ? 'đơn vị' : c.name), bold: true, margin: [0, 4, 0, 2], keepWithNext: true }, table(c.head, c.rows));
-    if (c.mon) content.push({ text: c.mon.cap, bold: true, margin: [0, 4, 0, 2], keepWithNext: true }, table(c.mon.head, c.mon.rows));
-    content.push(h2('II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC'));
-    c.secs.forEach((x, i) => { content.push(h3((i + 1) + '. ' + x.title), ...x.paras.map(t => para(t))); });
-    content.push(h2('III. ĐÁNH GIÁ CHUNG'), h3('1. Ưu điểm'), ...c.good.map(t => para('- ' + t)), h3('2. Tồn tại, hạn chế'), ...c.weak.map(t => para('- ' + t)));
-    content.push(h2('IV. ĐỀ XUẤT, KIẾN NGHỊ'), ...c.rec.map(t => para('- ' + t)));
+    const box = (cap, t) => ({ stack: [{ text: cap, bold: true, margin: [0, 4, 0, 2] }, t], unbreakable: true });
+    content.push(box('Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + (c.name.length > 30 ? 'đơn vị' : c.name), table(c.head, c.rows)));
+    if (c.mon) content.push(box(c.mon.cap, table(c.mon.head, c.mon.rows)));
+    c.secs.forEach((x, i) => { content.push(...sect((i ? [] : [h2('II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC')]).concat(h3((i + 1) + '. ' + x.title)), x.paras.map(t => para(t)))); });
+    content.push(...sect([h2('III. ĐÁNH GIÁ CHUNG'), h3('1. Ưu điểm')], c.good.map(t => para('- ' + t))), ...sect([h3('2. Tồn tại, hạn chế')], c.weak.map(t => para('- ' + t))));
+    content.push(...sect([h2('IV. ĐỀ XUẤT, KIẾN NGHỊ')], c.rec.map(t => para('- ' + t))));
     content.push({ columns: [{ width: '*', stack: [{ text: 'Nơi nhận:', bold: true, decoration: 'underline', fontSize: 10 }, { text: '- Thường trực Tỉnh ủy (b/c);\n- Văn phòng Tỉnh ủy;\n- ' + c.name + ';\n- Lưu.', fontSize: 9.5 }] }, { width: 170, stack: [stamp] }], margin: [0, 14, 0, 0], unbreakable: true });
     return {
       pageSize: 'A4', pageMargins: [85, 57, 57, 57], defaultStyle: { font: 'Roboto', fontSize: 10.5, lineHeight: 1.15 }, info: { title: 'Báo cáo ' + c.name, author: 'Hệ thống theo dõi TTHC – Tỉnh ủy Lào Cai' },

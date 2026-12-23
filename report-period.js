@@ -316,7 +316,7 @@
   const headOf = m => m.period && m.period.monthTab ? HEAD_M_F(m.period.wd) : HEAD;
   const hasCmp = m => m.procs.some(x => x.delta && x.base);   // không có kỳ trước thì bỏ bảng so sánh (các cột đều trống)
   const capOf = m => (m.period.monthly && m.period.monthly.length ? 'Bảng 1b. ' : 'Bảng 1a. ') + (m.period.monthTab ? 'Kết quả hồ sơ trong ' + m.period.label + (m.period.prevTab ? ' (so với ' + m.period.prevLabel + ')' : ' (chưa có số liệu ' + m.period.wd + ' trước để so sánh)') : 'Kết quả phát sinh trong ' + m.period.label);
-  const WID = [450, 2671, 1000, 1000, 900, 1000, 1000, 1050];
+  const WID = [600, 2521, 1000, 1000, 900, 1000, 1000, 1050];
   const periodRows = m => { const MT = m.period.monthTab, cnt = v => MT ? fmt(v) : signed(v); return m.procs.filter(x => x.delta).map((x, i) => [i + 1, x.p.short, x.base ? rptPct(x.base.average) : '—', rptPct(x.t.average), x.delta.avg == null ? '—' : pts(x.delta.avg).replace(' điểm %', ''),
     x.p.kind === 'fee' ? '—' : cnt(x.delta.received), x.p.kind === 'fee' ? '—' : cnt(x.delta.done), sg(x.delta.doneUnits)]); };
 
@@ -344,7 +344,7 @@
   const PICKER_CSS = '.per{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:10px;background:rgba(255,255,255,.14)}.per label{font-weight:700;font-size:12px}.per input{height:30px;width:150px;border:0;border-radius:7px;padding:0 8px;font:600 12.5px "Segoe UI",Arial,sans-serif;color:#1f2f45;background:#fff}.per select{height:30px;border:0;border-radius:7px;padding:0 8px;font:600 12.5px "Segoe UI",Arial,sans-serif;color:#1f2f45;background:#fff;cursor:pointer}.bar .per button,.per button{height:30px;padding:0 15px;border:0;border-radius:9px;font:700 12.5px "Segoe UI",Arial,sans-serif;background:#ffd76a;color:#5a3a00;cursor:pointer}@media print{.per{display:none}}';
   function htmlTable(head, rows, widths) {
     const tw = widths.reduce((a, c) => a + c, 0);
-    return '<table class="tb"><colgroup>' + widths.map(w => '<col style="width:' + (w / tw * 100).toFixed(2) + '%">').join('') + '</colgroup><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+    return '<table class="tb' + (rptSmall(rows) ? ' kt' : '') + '"><colgroup>' + widths.map(w => '<col style="width:' + (w / tw * 100).toFixed(2) + '%">').join('') + '</colgroup><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
       rows.map(r => '<tr>' + r.map((t, i) => '<td' + (i === 1 ? '' : ' class="c"') + '>' + esc(t) + '</td>').join('') + '</tr>').join('') + '</tbody></table><p class="sp"></p>';
   }
   root.rptHTML = function (m) {
@@ -365,11 +365,11 @@
   const wRun = (t, o = {}) => '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + '<w:sz w:val="' + (o.sz || 26) + '"/></w:rPr><w:t xml:space="preserve">' + X(t) + '</w:t></w:r>';
   const wPara = (t, o = {}) => '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '"/><w:jc w:val="' + (o.jc || 'left') + '"/></w:pPr>' + wRun(t, o) + '</w:p>';
   function wTable(head, rows, widths) {
-    const cell = (t, w, o = {}) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + '<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20"/><w:jc w:val="' + (o.jc || 'center') + '"/></w:pPr>' + wRun(t, { b: o.b, color: o.color, sz: o.sz || 20 }) + '</w:p></w:tc>';
+    const cell = (t, w, o = {}) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + '<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr>' + (o.kn ? '<w:keepNext/>' : '') + '<w:spacing w:before="20" w:after="20"/><w:jc w:val="' + (o.jc || 'center') + '"/></w:pPr>' + wRun(t, { b: o.b, color: o.color, sz: o.sz || 20 }) + '</w:p></w:tc>';
     const bd = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => '<w:' + k + ' w:val="single" w:sz="4" w:color="B8C0CC"/>').join('') + '</w:tblBorders>';
     return '<w:tbl><w:tblPr><w:tblW w:w="' + widths.reduce((a, c) => a + c, 0) + '" w:type="dxa"/>' + bd + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
-      '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + head.map((t, i) => cell(t, widths[i], { b: true, fill: '8F0B12', color: 'FFFFFF', sz: 19 })).join('') + '</w:tr>' +
-      rows.map((r, ri) => '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map((t, i) => cell(t, widths[i], { jc: i === 1 ? 'left' : 'center', fill: ri % 2 ? 'F4F6FA' : '' })).join('') + '</w:tr>').join('') + '</w:tbl>' + wPara('', {});
+      '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + head.map((t, i) => cell(t, widths[i], { b: true, fill: '8F0B12', color: 'FFFFFF', sz: 19, kn: true })).join('') + '</w:tr>' +
+      rows.map((r, ri) => '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map((t, i) => cell(t, widths[i], { jc: i === 1 ? 'left' : 'center', fill: ri % 2 ? 'F4F6FA' : '', kn: ri < rows.length - 1 && rptSmall(rows) })).join('') + '</w:tr>').join('') + '</w:tbl>' + wPara('', {});
   }
   function patchDocXml(doc, m) {
     const P = m.period;
@@ -548,10 +548,37 @@
     const base = root.rptHTML(m), pre = base.slice(0, base.indexOf('<section class="page">'));
     return { c, page: pre + unitSection(m, c) + '\n</body></html>' };
   }
+  /* Word từng đơn vị: Word không hiểu grid/nth-child/@media, nên dựng khung hai cột bằng bảng và ghi kiểu thẳng vào từng ô */
+  const WORD_CSS = '@page{size:A4;margin:2cm 2cm 2cm 3cm}@page Section1{size:21cm 29.7cm;margin:2cm 2cm 2cm 3cm;mso-footer-margin:1cm;mso-footer:f1}div.Section1{page:Section1}' +
+    'body{font-family:"Times New Roman",Times,serif;font-size:13pt;line-height:120%;color:#000}p{margin:0 0 3pt}h2{margin:8pt 0 4pt;font-size:13.5pt;font-weight:bold;color:#8f0b12;page-break-after:avoid}h3{margin:4pt 0 3pt;font-size:13pt;font-weight:bold;page-break-after:avoid}' +
+    'p.t1{margin:12pt 0 1pt;text-align:center;font-weight:bold;font-size:15pt}p.t2{margin:0 0 1pt;text-align:center;font-weight:bold}p.meta{margin:0 0 8pt;text-align:center;font-style:italic;font-size:11pt;color:#4a5566}p.i{text-indent:1cm;text-align:justify}p.cap{margin:4pt 0 3pt;font-weight:bold;font-size:12pt;page-break-after:avoid}p.sp{margin:0 0 3pt;font-size:6pt}';
+  function wordBody(html) {
+    const d = new DOMParser().parseFromString(html, 'text/html'), two = (a, b, w) => '<table width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><td width="' + w + '%" valign="top" style="width:' + w + '%">' + a + '</td><td width="' + (100 - w) + '%" valign="top" style="width:' + (100 - w) + '%">' + b + '</td></tr></table>';
+    const hd = d.querySelector('.hd'), sg = d.querySelector('.sign');
+    if (hd) {
+      const dt = hd.querySelector('i'), P0 = (t, st) => '<p style="margin:0;text-align:center;' + (st || '') + '">' + t + '</p>';
+      hd.outerHTML = two(P0('TỈNH ỦY LÀO CAI', 'font-weight:bold;font-size:14pt') + P0('HỆ THỐNG THEO DÕI TTHC') + P0('*'), P0('<u>ĐẢNG CỘNG SẢN VIỆT NAM</u>', 'font-weight:bold;font-size:15pt') + P0('<i>' + esc(dt ? dt.textContent : '') + '</i>', 'margin-top:4pt'), 42);
+    }
+    if (sg) sg.outerHTML = two(sg.children[0].innerHTML, '<div style="text-align:center">' + sg.children[1].innerHTML + '</div>', 50);
+    d.querySelectorAll('table.tb').forEach(t => {
+      const n = t.querySelectorAll('col'), keep = t.classList.contains('kt'), rs = t.querySelectorAll('tr');
+      t.setAttribute('border', '1'); t.setAttribute('cellspacing', '0'); t.setAttribute('cellpadding', '3'); t.setAttribute('width', '100%');
+      t.setAttribute('style', 'width:100%;border-collapse:collapse;border:.5pt solid #b8c0cc');
+      rs.forEach((tr, ri) => {
+        tr.setAttribute('style', 'page-break-inside:avoid');
+        [...tr.children].forEach((c, i) => {
+          const th = c.tagName === 'TH', w = n[i] && n[i].style.width; if (w) c.setAttribute('width', w);
+          c.setAttribute('valign', 'middle'); if (th) c.setAttribute('bgcolor', '#8f0b12'); else if (ri % 2 === 0) c.setAttribute('bgcolor', '#f4f6fa');
+          c.setAttribute('style', (w ? 'width:' + w + ';' : '') + 'border:.5pt solid #b8c0cc;padding:1pt 3pt;' + (th ? 'background:#8f0b12' : ri % 2 === 0 ? 'background:#f4f6fa' : ''));
+          c.innerHTML = '<p style="margin:0;text-align:center;line-height:110%;font-size:' + (th ? '9.5pt;color:#ffffff;font-weight:bold' : '10pt') + (keep && ri < rs.length - 1 ? ';page-break-after:avoid' : '') + '">' + c.innerHTML + '</p>';
+        });
+      });
+    });
+    return d.body.innerHTML;
+  }
   function wordHtml(m, c) {
-    const base = baseHtml(m), style = (base.match(/<style>[\s\S]*?<\/style>/) || [''])[0].replace('</style>', '.page{width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}.bar{display:none}@page{size:A4;margin:2cm 2cm 2cm 3cm}@page Section1{size:21cm 29.7cm;margin:2cm 2cm 2cm 3cm;mso-footer-margin:1cm;mso-footer:f1}div.Section1{page:Section1}</style>');
-    const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Báo cáo ' + esc(c.name) + '</title>' + style + '</head><body><div class="Section1">' + unitSection(m, c, true) + '</div>' + root.rptWordFoot() + '</body></html>';
-    return '\uFEFF' + html.replace(/<svg[\s\S]*?<\/svg>/g, () => "<div style=\"font:bold 14pt Arial;color:#1e8e3e;text-align:center\">✔ Signature Valid</div><div style=\"font-size:10pt;text-align:center\">Ký bởi: <b style=\"color:#c00000\">HỆ THỐNG TỰ ĐỘNG</b></div><div style=\"font-size:10pt;text-align:center\">Ngày ký: " + rptStampTime() + "</div>");
+    const sec = unitSection(m, c, true).replace(/<svg[\s\S]*?<\/svg>/g, () => "<p style=\"margin:0;font:bold 14pt Arial;color:#1e8e3e;text-align:center\">✔ Signature Valid</p><p style=\"margin:0;font-size:10pt;text-align:center\">Ký bởi: <b style=\"color:#c00000\">HỆ THỐNG TỰ ĐỘNG</b></p><p style=\"margin:0;font-size:10pt;text-align:center\">Ngày ký: " + rptStampTime() + "</p>");
+    return '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Báo cáo ' + esc(c.name) + '</title><style>' + WORD_CSS + '</style></head><body><div class="Section1">' + wordBody(sec) + '</div>' + root.rptWordFoot() + '</body></html>';
   }
   function unitWord(m, c, win) {
     root.rptDownload(new Blob([wordHtml(m, c)], { type: 'application/msword' }), 'bao-cao-' + unitSlug(c.name) + '_' + m.fileStamp + '.doc', win);
@@ -597,7 +624,7 @@
   const ASSET = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : location.href;
   const loadJs = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = new URL(u, ASSET).href; e.onload = ok; e.onerror = () => no(new Error('Không tải được ' + u)); document.head.appendChild(e); });
   let pdfLib = null;
-  const needPdfLib = () => pdfLib || (pdfLib = (async () => { if (!root.pdfMake) { await loadJs('vendor/pdfmake/pdfmake.min.js'); await loadJs('vendor/pdfmake/vfs_fonts.js'); } if (!root.rptUnitPdfDoc) await loadJs('report-pdf.js?v=20261223b'); })().catch(e => { pdfLib = null; throw e; }));
+  const needPdfLib = () => pdfLib || (pdfLib = (async () => { if (!root.pdfMake) { await loadJs('vendor/pdfmake/pdfmake.min.js'); await loadJs('vendor/pdfmake/vfs_fonts.js'); } if (!root.rptUnitPdfDoc) await loadJs('report-pdf.js?v=20261223c'); })().catch(e => { pdfLib = null; throw e; }));
   const pdfBytes = def => new Promise((ok, no) => { try { root.pdfMake.createPdf(def).getBuffer(b => ok(b instanceof Uint8Array ? b : new Uint8Array(b))); } catch (e) { no(e); } });
   async function allUnitsPdfZip(m, win, btn) {
     const names = m.ranking.map(r => r.unit).filter(Boolean), entries = [], used = new Set(), label = btn.textContent;
