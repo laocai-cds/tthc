@@ -61,6 +61,16 @@
   window.hlInfo = function (u) { var o = S.by[fold(u)]; return o && o.n ? o : null; };
   window.hlScore = function (u) { var o = window.hlInfo(u); return o ? o.avg : -1; };
   window.hlText = function (u) { var o = window.hlInfo(u); return o ? f2(o.avg) + ' ★ (' + o.n + ' phiếu)' : '—'; };
+  /* cho báo cáo: số liệu hài lòng đúng tháng (all=false) hoặc cộng dồn (all=true); null nếu không đọc được */
+  window.hlFetch = function (month) {
+    return new Promise(function (ok) {
+      var cb = '__hlr' + Date.now() + Math.random().toString(36).slice(2), sc = document.createElement('script'), to = setTimeout(function () { fin(null); }, 12000);
+      function fin(v) { clearTimeout(to); window[cb] = function () { }; sc.remove(); ok(v); }
+      window[cb] = function (j) { fin(j && j.ok && j.month === month ? j : null); };
+      sc.onerror = function () { fin(null); }; sc.src = API + '?action=hl_get&month=' + month + '&callback=' + cb + '&_=' + Date.now(); document.head.appendChild(sc);
+    });
+  };
+  window.hlTextOf = function (j, all) { var by = {}; ((j && (all ? j.all : j.rows)) || []).forEach(function (r) { by[fold(r[0])] = r; }); return function (u) { var r = by[fold(u)]; return r && +r[2] > 0 ? f2(+r[1]) + ' ★ (' + r[2] + ' phiếu)' : '—'; }; };
   window.hlNum = function (u) { var o = window.hlInfo(u); return o ? o.n : 0; };
   window.hlAvgText = function (list) {
     var s = 0, n = 0; (list || []).forEach(function (u) { var o = window.hlInfo(u); if (o) { s += o.avg * o.n; n += o.n; } });

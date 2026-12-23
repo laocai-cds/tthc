@@ -35,6 +35,7 @@
     content.push({ text: '-----', alignment: 'center' }, { text: 'Xuất báo cáo lúc ' + (o.stamp || ''), italics: true, alignment: 'center', fontSize: 9, color: '#555', margin: [0, 0, 0, 4] });
     content.push(h2('I. TÌNH HÌNH CHUNG'), ...c.paras.map(t => para(t)));
     content.push({ text: 'Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + c.name, bold: true, margin: [0, 4, 0, 2], keepWithNext: true }, table(c.head, c.rows));
+    if (c.mon) content.push({ text: c.mon.cap, bold: true, margin: [0, 4, 0, 2], keepWithNext: true }, table(c.mon.head, c.mon.rows));
     content.push(h2('II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC'));
     c.secs.forEach((x, i) => { content.push(h3((i + 1) + '. ' + x.title), ...x.paras.map(t => para(t))); });
     content.push(h2('III. ĐÁNH GIÁ CHUNG'), h3('1. Ưu điểm'), ...c.good.map(t => para('- ' + t)), h3('2. Tồn tại, hạn chế'), ...c.weak.map(t => para('- ' + t)));
