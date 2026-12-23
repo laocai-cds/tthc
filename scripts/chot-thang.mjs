@@ -25,7 +25,7 @@ async function build(key) {
   if (String(t.cols[0].label || t.cols[0].id).trim() !== 'TEN DON VI') throw new Error('Chưa có tab hồ sơ của tháng ' + key);
   const m03 = {};
   t.rows.forEach(r => { const c = r.c || []; if (!txt(c[0])) return; COL.forEach(([p, i]) => { if (c[i] || c[i + 1] || c[i + 2]) (m03[p] ||= []).push([txt(c[0]), ...[0, 1, 2].map(k => Number(c[i + k]?.v) || 0)]); }); });
-  const dues = (await tab(DUES, txt(reg[1]), 2)).rows.map(r => r.c || []).filter(c => /^\d+$/.test(txt(c[0]).replace(/\.0$/, '')) && txt(c[1])).map(c => [txt(c[1]), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => num(c[i]))]);
+  const dues = (await tab(DUES, txt(reg[1]), 2)).rows.map(r => r.c || []).filter(c => /^\d+$/.test(txt(c[0]).replace(/\.0$/, '')) && txt(c[1])).map(c => [txt(c[1]), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => num(c[i]))]).filter(r => r[1] > 0);   // dòng không có đảng viên: báo cáo cũng bỏ
   for (const [p] of COL) if (new Set((m03[p] || []).map(r => r[0])).size !== UNITS) throw new Error(`${key} ${p}: ${(m03[p] || []).length} đơn vị, cần ${UNITS}`);
   if (new Set(dues.map(r => r[0])).size !== UNITS || dues.length !== UNITS) throw new Error(`${key} đảng phí: ${dues.length} đơn vị, cần ${UNITS}`);
   if (!dues.some(r => r[11] > 0)) throw new Error(key + ': chưa có tiền đảng phí');
