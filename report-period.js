@@ -331,9 +331,9 @@
     let h = orig.html(m);
     h = h.replace('</style>', PICKER_CSS + '</style>').replace('<span class="sp"></span>', PICKER + '<span class="sp"></span>');
     const P = m.period;
-    if (!P || P.type === 'all') h = h.replace('môi trường điện tử</p><p class="t2">-----</p>', 'môi trường điện tử (Lũy kế đến thời điểm hiện tại)</p>' + (P && P.scope ? '<p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.scope) + ')</p>' : '') + '<p class="t2">-----</p>');
+    if (!P || P.type === 'all') h = h.replace('môi trường điện tử</p><p class="t2">-----</p>', 'môi trường điện tử<br>(Lũy kế đến thời điểm hiện tại)</p>' + (P && P.scope ? '<p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.scope) + ')</p>' : '') + '<p class="t2">-----</p>');
     if (!P) return h;
-    h = h.replace('môi trường điện tử</p><p class="t2">-----</p>', 'môi trường điện tử ' + esc(P.label) + '</p><p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.range) + (P.scope ? '; ' + esc(P.scope) : '') + ')</p><p class="t2">-----</p>');
+    h = h.replace('môi trường điện tử</p><p class="t2">-----</p>', 'môi trường điện tử<br>' + esc(P.label) + '</p><p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.range) + (P.scope ? ';<br>' + esc(P.scope) : '') + ')</p><p class="t2">-----</p>');
     h = h.replace('Bảng 1. Tổng hợp tiến độ theo thủ tục', 'Bảng 1. Tổng hợp tiến độ theo thủ tục (' + (P.monthTab ? 'số liệu hồ sơ ' + esc(P.label) : 'lũy kế đến ' + esc(m.asOf)) + ')');
     { const mt = monthlyTable(m); if (mt) h = h.replace('<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>', '<p class="cap">' + esc(mt.cap) + '</p>' + htmlTable(mt.head, mt.rows, mt.w) + '<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>'); }
     if (P.hasBase && hasCmp(m)) h = h.replace('<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>', '<p class="cap">' + esc(capOf(m)) + '</p>' + htmlTable(headOf(m), periodRows(m), WID) + '<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>');
@@ -354,7 +354,7 @@
   function patchDocXml(doc, m) {
     const P = m.period;
     const title = '>tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</w:t></w:r></w:p>';
-    doc = doc.replace(title, P.type === 'all' ? '>tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử (Lũy kế đến thời điểm hiện tại)</w:t></w:r></w:p>' + (P.scope ? wPara('(' + P.scope + ')', { i: true, sz: 24, jc: 'center', after: 20 }) : '') : '>tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử ' + X(P.label) + '</w:t></w:r></w:p>' + wPara('(' + P.range + (P.scope ? '; ' + P.scope : '') + ')', { i: true, sz: 24, jc: 'center', after: 20 }));
+    doc = doc.replace(title, P.type === 'all' ? '>tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</w:t><w:br/><w:t xml:space="preserve">(Lũy kế đến thời điểm hiện tại)</w:t></w:r></w:p>' + (P.scope ? wPara('(' + P.scope + ')', { i: true, sz: 24, jc: 'center', after: 20 }) : '') : '>tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</w:t><w:br/><w:t xml:space="preserve">' + X(P.label) + '</w:t></w:r></w:p>' + (P.scope ? wPara('(' + P.range + ';', { i: true, sz: 24, jc: 'center', after: 0 }) + wPara(P.scope + ')', { i: true, sz: 24, jc: 'center', after: 20 }) : wPara('(' + P.range + ')', { i: true, sz: 24, jc: 'center', after: 20 })));
     doc = doc.replace('>Bảng 1. Tổng hợp tiến độ theo thủ tục<', '>Bảng 1. Tổng hợp tiến độ theo thủ tục (' + (P.monthTab ? 'số liệu hồ sơ ' + X(P.label) : 'lũy kế đến ' + X(m.asOf)) + ')<');
     { const mt = monthlyTable(m); if (mt) { const at = doc.indexOf('>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC<'), p0 = at < 0 ? -1 : doc.lastIndexOf('<w:p>', at); if (p0 >= 0) doc = doc.slice(0, p0) + wPara(mt.cap, { b: true, sz: 24, keep: true, before: 80 }) + wTable(mt.head, mt.rows, mt.w) + doc.slice(p0); } }
     if (P.hasBase && hasCmp(m)) {
@@ -511,7 +511,7 @@
     const hd = base.slice(base.indexOf('<div class="hd">'), base.indexOf('<div class="gap">'));
     const widths = c.head.length > 8 ? [1700, 750, 800, 850, 850, 850, 850, 1400, 700, 1000] : [1900, 800, 1000, 1000, 1000, 1700, 800, 1100];
     const num = n => String(n);
-    const html = '<section class="page">\n' + hd + '<div class="gap"></div>\n<p class="t1">BÁO CÁO</p><p class="t2">tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</p>' + (forDoc ? '<p class="t2"><b>' + esc(c.name) + '</b></p>' : '<h1 class="t2" style="font-size:inherit;line-height:inherit">' + esc(c.name) + '</h1>') + '<p class="t2">' + esc(c.when) + '</p>' + (P && P.range ? '<p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.range) + (P.scope ? '; ' + esc(P.scope) : '') + ')</p>' : '') + '<p class="t2">-----</p>' + '<p class="meta" style="text-align:center">Xuất báo cáo lúc <span id="rptStamp">' + nowStamp() + '</span></p>' +
+    const html = '<section class="page">\n' + hd + '<div class="gap"></div>\n<p class="t1">BÁO CÁO</p><p class="t2">tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</p>' + (forDoc ? '<p class="t2"><b>' + esc(c.name) + '</b></p>' : '<h1 class="t2" style="font-size:inherit;line-height:inherit">' + esc(c.name) + '</h1>') + '<p class="t2">' + esc(c.when) + '</p>' + (P && P.range ? '<p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.range) + (P.scope ? ';<br>' + esc(P.scope) : '') + ')</p>' : '') + '<p class="t2">-----</p>' + '<p class="meta" style="text-align:center">Xuất báo cáo lúc <span id="rptStamp">' + nowStamp() + '</span></p>' +
       '<h2>I. TÌNH HÌNH CHUNG</h2>' + c.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('') +
       '<p class="cap">Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + esc(c.name) + '</p>' + htmlTable(c.head, c.rows, widths) + (c.mon ? '<p class="cap">' + esc(c.mon.cap) + '</p>' + htmlTable(c.mon.head, c.mon.rows.map(r => r), [1300, 900, 900, 900, 950, 950, 950, 1300]).replace(/<td>/g, '<td class="c">') : '') +
       '<h2>II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC</h2>' + c.secs.map((x, i) => '<h3>' + (i + 1) + '. ' + esc(x.title) + '</h3>' + x.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('')).join('') +
@@ -584,7 +584,7 @@
     try {
       await needPdfLib();
       const base = baseHtml(m), dl = (base.match(/<p><i>([^<]*)<\/i><\/p>/) || [])[1] || '', P = m.period;
-      const o = { dateLine: dl.replace(/&amp;/g, '&'), range: P && P.range ? P.range + (P.scope ? '; ' + P.scope : '') : '', stamp: nowStamp(), signTime: rptStampTime() };
+      const o = { dateLine: dl.replace(/&amp;/g, '&'), range: P && P.range ? P.range + (P.scope ? ';\n' + P.scope : '') : '', stamp: nowStamp(), signTime: rptStampTime() };
       for (let i = 0; i < names.length; i++) {
         if (win.closed) return;
         const c = unitContent(m, names[i]); if (!c) continue;
