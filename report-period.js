@@ -513,7 +513,7 @@
     const num = n => String(n);
     const html = '<section class="page">\n' + hd + '<div class="gap"></div>\n<p class="t1">BÁO CÁO</p><p class="t2">tình hình thực hiện 04 thủ tục hành chính của Đảng trên môi trường điện tử</p>' + (forDoc ? '<p class="t2"><b>' + esc(c.name) + '</b></p>' : '<h1 class="t2" style="font-size:inherit;line-height:inherit">' + esc(c.name) + '</h1>') + '<p class="t2">' + esc(c.when) + '</p>' + (P && P.range ? '<p class="meta" style="margin:0 0 1pt;font-size:12pt;color:#000">(' + esc(P.range) + (P.scope ? ';<br>' + esc(P.scope) : '') + ')</p>' : '') + '<p class="t2">-----</p>' + '<p class="meta" style="text-align:center">Xuất báo cáo lúc <span id="rptStamp">' + nowStamp() + '</span></p>' +
       '<h2>I. TÌNH HÌNH CHUNG</h2>' + c.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('') +
-      '<p class="cap">Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + esc(c.name) + '</p>' + htmlTable(c.head, c.rows, widths) + (c.mon ? '<p class="cap">' + esc(c.mon.cap) + '</p>' + htmlTable(c.mon.head, c.mon.rows.map(r => r), [1300, 900, 900, 900, 950, 950, 950, 1300]).replace(/<td>/g, '<td class="c">') : '') +
+      '<p class="cap">Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + esc(c.name.length > 30 ? 'đơn vị' : c.name) + '</p>' + htmlTable(c.head, c.rows, widths) + (c.mon ? '<p class="cap">' + esc(c.mon.cap) + '</p>' + htmlTable(c.mon.head, c.mon.rows.map(r => r), [1300, 900, 900, 900, 950, 950, 950, 1300]).replace(/<td>/g, '<td class="c">') : '') +
       '<h2>II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC</h2>' + c.secs.map((x, i) => '<h3>' + (i + 1) + '. ' + esc(x.title) + '</h3>' + x.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('')).join('') +
       '<h2>III. ĐÁNH GIÁ CHUNG</h2><h3>1. Ưu điểm</h3>' + c.good.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + '<h3>2. Tồn tại, hạn chế</h3>' + c.weak.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
       '<h2>IV. ĐỀ XUẤT, KIẾN NGHỊ</h2>' + c.rec.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
@@ -576,7 +576,7 @@
   const ASSET = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : location.href;
   const loadJs = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = new URL(u, ASSET).href; e.onload = ok; e.onerror = () => no(new Error('Không tải được ' + u)); document.head.appendChild(e); });
   let pdfLib = null;
-  const needPdfLib = () => pdfLib || (pdfLib = (async () => { if (!root.pdfMake) { await loadJs('vendor/pdfmake/pdfmake.min.js'); await loadJs('vendor/pdfmake/vfs_fonts.js'); } if (!root.rptUnitPdfDoc) await loadJs('report-pdf.js?v=20261223a'); })().catch(e => { pdfLib = null; throw e; }));
+  const needPdfLib = () => pdfLib || (pdfLib = (async () => { if (!root.pdfMake) { await loadJs('vendor/pdfmake/pdfmake.min.js'); await loadJs('vendor/pdfmake/vfs_fonts.js'); } if (!root.rptUnitPdfDoc) await loadJs('report-pdf.js?v=20261223b'); })().catch(e => { pdfLib = null; throw e; }));
   const pdfBytes = def => new Promise((ok, no) => { try { root.pdfMake.createPdf(def).getBuffer(b => ok(b instanceof Uint8Array ? b : new Uint8Array(b))); } catch (e) { no(e); } });
   async function allUnitsPdfZip(m, win, btn) {
     const names = m.ranking.map(r => r.unit).filter(Boolean), entries = [], used = new Set(), label = btn.textContent;

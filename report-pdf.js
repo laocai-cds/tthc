@@ -34,7 +34,7 @@
     if (o.range) content.push({ text: '(' + o.range + ')', italics: true, alignment: 'center', fontSize: 10 });
     content.push({ text: '-----', alignment: 'center' }, { text: 'Xuất báo cáo lúc ' + (o.stamp || ''), italics: true, alignment: 'center', fontSize: 9, color: '#555', margin: [0, 0, 0, 4] });
     content.push(h2('I. TÌNH HÌNH CHUNG'), ...c.paras.map(t => para(t)));
-    content.push({ text: 'Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + c.name, bold: true, margin: [0, 4, 0, 2], keepWithNext: true }, table(c.head, c.rows));
+    content.push({ text: 'Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + (c.name.length > 30 ? 'đơn vị' : c.name), bold: true, margin: [0, 4, 0, 2], keepWithNext: true }, table(c.head, c.rows));
     if (c.mon) content.push({ text: c.mon.cap, bold: true, margin: [0, 4, 0, 2], keepWithNext: true }, table(c.mon.head, c.mon.rows));
     content.push(h2('II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC'));
     c.secs.forEach((x, i) => { content.push(h3((i + 1) + '. ' + x.title), ...x.paras.map(t => para(t))); });
