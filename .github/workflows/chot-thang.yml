@@ -13,9 +13,6 @@ on:
         description: "Chốt lại, thay bản đã chốt"
         type: boolean
         default: false
-  push:
-    branches: [preview-so-chot]
-    paths: [scripts/chot-thang.mjs]
 
 permissions:
   contents: write
@@ -32,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Đọc Google Sheets và ghi bản chốt
         env:
-          MONTHS: ${{ github.event_name == 'push' && '2026-10,2026-11' || inputs.months }}
+          MONTHS: ${{ inputs.months }}
           FORCE: ${{ inputs.force && '1' || '0' }}
         run: node scripts/chot-thang.mjs
       - name: Lưu bản chốt
