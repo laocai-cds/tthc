@@ -71,7 +71,23 @@
   /* ---------- Số liệu hồ sơ theo tháng: tab "03 THANG mm-yyyy" (cột: tên đơn vị; [đang chờ, đang xử lý, hoàn thành] × Chuyển chính thức, Chuyển tạm thời, Nhận xét) ---------- */
   const SH03 = '1zWKZy2rMCsahX-f96bk9tMJuLcDp13OfKNcQq3T5oXA', M03COL = [['chinh-thuc', 1], ['tam-thoi', 4], ['nhan-xet', 7]];
   const nf03 = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  /* ---------- Bản chốt tháng (chot/yyyy-mm.json): tháng đã qua dùng số đã chốt, đồng bộ lại Sheet không làm đổi báo cáo cũ ---------- */
+  const CHOT = (document.currentScript && document.currentScript.src) ? new URL('chot/', document.currentScript.src).href : 'chot/';
+  let chotIdx = null, chotAt = 0; const chotMem = new Map();
+  const getJson = u => fetch(u, { cache: 'no-store' }).then(z => z.ok ? z.json() : null).catch(() => null);
+  async function frozen(y, m) {
+    const k = y + '-' + String(m).padStart(2, '0'), n = new Date();
+    if (y > n.getFullYear() || (y === n.getFullYear() && m > n.getMonth())) return null;   // tháng đang chạy: luôn lấy số trực tiếp
+    if (!chotIdx || Date.now() - chotAt > 300000) { chotAt = Date.now(); chotIdx = getJson(CHOT + 'index.json'); }
+    const at = ((await chotIdx) || {}).months; if (!at || !at[k]) return null;
+    const id = k + '|' + at[k];
+    if (!chotMem.has(id)) chotMem.set(id, getJson(CHOT + k + '.json?v=' + encodeURIComponent(at[k])).then(o => o && o.month === k && o.m03 && Array.isArray(o.dues) ? o : null));
+    const o = await chotMem.get(id); if (!o) chotMem.delete(id);
+    return o;
+  }
   async function loadMonth03(y, m) {
+    const z = await frozen(y, m);
+    if (z) { const q = {}; Object.keys(z.m03).forEach(p => { q[p] = new Map(z.m03[p].map(a => [nf03(a[0]), a.slice(1, 4)])); }); return q; }
     const p = await gvizTab('03 THANG ' + String(m).padStart(2, '0') + '-' + y, 1, SH03);
     const c0 = p && (p.table.cols || [])[0];
     if (!c0 || String(c0.label || c0.id).trim() !== 'TEN DON VI') return null;   // tab chưa có: gviz trả về trang đầu tiên
@@ -107,6 +123,8 @@
     return rows.length ? rows : null;
   }
   async function duesRows(y, m) {
+    const z = await frozen(y, m);
+    if (z) return z.dues.map(a => xqAdj({ name: a[0], t: a[1], ct: a[2], tt: a[3], chuyen: a[4], mien: a[5], cd: a[6], dcn: a[7], dn: a[8], chua: a[9], kb: a[10], nop: a[11] })).map(d => { d.cht = chtOf(d); return d; }).filter(d => d.t > 0);
     const k = y + '-' + String(m).padStart(2, '0'), dm = root.DuesMonth;
     let tab = 'Thang' + m + (y === 2026 ? '' : '_' + y);
     try { if (dm && dm.hasData(k)) tab = dm.sourceFor(k).spec.tab || tab; } catch (e) { /* dùng tên tab mặc định */ }
@@ -201,7 +219,8 @@
     }
     let hl = null;
     if (root.hlFetch) { const nw = new Date(), cm = nw.getFullYear() + '-' + String(nw.getMonth() + 1).padStart(2, '0'), want = isM ? per.y + '-' + String(per.n).padStart(2, '0') : cm; hl = await root.hlFetch(want).catch(() => null); }
-    return { hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
+    const frz = (await Promise.all((isM ? [per.n] : per.months).map(m => frozen(per.y, m).then(z => z && { m, at: dmy(ymd(new Date(z.at))) })))).filter(Boolean);
+    return { frz, hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
   }
 
   /* ---------- Mô hình báo cáo theo kỳ ---------- */
@@ -254,6 +273,7 @@
     if (ctx.hl && root.hlTextOf) m.hlText = root.hlTextOf(ctx.hl, ctx.hlAll); else if (per.type === 'month' && !ctx.live) m.hlText = () => '—';
     if (per.type === 'month' && ctx.live) m.period.scope = 'tính đến ngày ' + dmy(today0());
     if (per.type !== 'month') { const f = m.period.tabs.length ? m.period.tabs[0].split('-') : null, late = f && Number(f[0]) > per.months[0]; m.period.scope = [late ? 'số liệu có từ tháng ' + Number(f[0]) + '/' + f[1] : '', ctx.live ? 'tính đến ngày ' + dmy(today0()) : ''].filter(Boolean).join(', '); }
+    if (ctx.frz && ctx.frz.length) { const by = new Map(); ctx.frz.forEach(z => by.set(z.at, (by.get(z.at) || []).concat('tháng ' + z.m))); m.period.frozen = 'Số liệu hồ sơ và thu nộp đảng phí ' + [...by].map(([d, a]) => a.join(', ') + ' lấy theo bản chốt ngày ' + d).join('; ') + '.'; }
     m.fileStamp = per.tag + '_' + m.fileStamp;
     return m;
   }
@@ -308,7 +328,7 @@
       return out.concat(['Lũy kế đến nay, ba thủ tục về hồ sơ (' + nmT + ') ghi nhận ' + fmt(rc) + ' hồ sơ tiếp nhận; đã xử lý xong ' + fmt(dn) + ' hồ sơ' + (rc > 0 ? ', đạt ' + rptPct(dn / rc) + ' số hồ sơ tiếp nhận' : '') + '.']);
     }
     if (!m || !m.period) return out;
-    return (m.period.live ? out : out.map(t => t.replace(/^Tài khoản quản trị dịch vụ công:/, 'Tài khoản quản trị dịch vụ công (số tại thời điểm xuất báo cáo):'))).concat(periodText(m));
+    return (m.period.live ? out : out.map(t => t.replace(/^Tài khoản quản trị dịch vụ công:/, 'Tài khoản quản trị dịch vụ công (số tại thời điểm xuất báo cáo):'))).concat(periodText(m), m.period.frozen ? [m.period.frozen] : []);
   };
   root.rptProcText = function (x) {
     const s = orig.procText(x), d = x && x.delta; if (!d) return s;
@@ -439,6 +459,7 @@
     if (cs.some(noNeed)) paras.push('Thủ tục không có hồ sơ phải xử lý trong kỳ: ' + nq(cs.filter(noNeed)) + '; tiến độ các thủ tục này chỉ tính phần phân công cán bộ và hướng dẫn quy trình (tối đa 10%), không phản ánh việc chậm xử lý.');
     if (P && P.type === 'month' && P.scope) paras.push('Số liệu ' + P.label + ' ' + P.scope + '; tháng chưa kết thúc nên kết quả so với tháng trước chỉ là tạm tính.');
     if (f.dr) paras.push('Về thu nộp đảng phí ' + (f.D.multi ? f.D.multi.last : f.D.month) + ', có ' + bd(fmt(f.dr.need)) + ' đảng viên thuộc diện phải nộp; đã nộp ' + bd(fmt(f.dr.dn)) + ' đảng viên (' + bd(rptPctD(f.dr.r)) + '); số tiền đã nộp ' + (f.D.multi ? (P && P.type === 'all' ? 'lũy kế đến nay là ' : 'cộng các tháng trong ' + f.D.month + ' là ') : '') + bd(fmt(f.dr.nop) + ' đồng') + (num(f.dr.chua) ? '; còn ' + fmt(f.dr.chua) + ' đảng viên chưa có hồ sơ' : '') + '.' + (fee && fee.r && fee.r.u.dvctotal != null ? ' Tài khoản dịch vụ công ' + fmt(fee.r.u.dvccreated || 0) + '/' + fmt(fee.r.u.dvctotal || 0) + ', tài khoản ngân hàng ' + fmt(fee.r.u.bankcreated || 0) + '/' + fmt(fee.r.u.banktotal || 0) + '.' : ''));
+    if (P && P.frozen) paras.push(P.frozen);
     /* II. Kết quả từng thủ tục */
     const secs = f.procs.map((q, qi) => {
       const u = q.r ? q.r.u : {}, ps = [], sn = q.x.p.short;

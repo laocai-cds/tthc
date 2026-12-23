@@ -1,0 +1,49 @@
+name: Chốt số liệu tháng
+
+on:
+  schedule:
+    - cron: "7 1 5-8 * *"   # 8 giờ 07 sáng (giờ Việt Nam) ngày 5–8: chốt tháng trước, đã chốt rồi thì bỏ qua
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "Tháng cần chốt, vd 2026-11 (bỏ trống = tháng trước)"
+        type: string
+        default: ""
+      force:
+        description: "Chốt lại, thay bản đã chốt"
+        type: boolean
+        default: false
+  push:
+    branches: [preview-so-chot]
+    paths: [scripts/chot-thang.mjs]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chot-thang
+  cancel-in-progress: false
+
+jobs:
+  chot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đọc Google Sheets và ghi bản chốt
+        env:
+          MONTHS: ${{ github.event_name == 'push' && '2026-10,2026-11' || inputs.months }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+        run: node scripts/chot-thang.mjs
+      - name: Lưu bản chốt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chot
+          if git diff --cached --quiet; then
+            echo "Không có thay đổi."
+          else
+            git commit -m "Chốt số liệu tháng cho báo cáo"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
