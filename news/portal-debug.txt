@@ -1,3 +1,9 @@
-2026-12-23T03:42:43Z
-[xã Xuân Quang] lỗi: <urlopen error [Errno -3] Temporary failure in name resolution>
+2026-12-23T10:56:48Z
+[xã Xuân Quang] trang chủ 246 ký tự
+  RSS https://xuanquang.laocai.gov.vn/rss: lỗi mismatched tag: line 1, column 234
+  RSS https://xuanquang.laocai.gov.vn/rss.xml: lỗi mismatched tag: line 1, column 234
+  RSS https://xuanquang.laocai.gov.vn/feed: lỗi mismatched tag: line 1, column 234
+  RSS https://xuanquang.laocai.gov.vn/rss/tin-tuc.rss: lỗi mismatched tag: line 1, column 234
+  RSS https://xuanquang.laocai.gov.vn/rss/home.rss: lỗi mismatched tag: line 1, column 234
+  trang chủ: 0 bài, 0 chuyên mục tin
 [xã Xuân Quang] giữ 0/0 bài có ngày đăng
