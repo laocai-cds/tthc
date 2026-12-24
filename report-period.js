@@ -859,5 +859,5 @@
   }
   const btn = document.getElementById('buildReport');
   if (btn) btn.onclick = buildReport;
-  root.ReportPeriod = { period, context, render, buildReport };
+  root.ReportPeriod = { period, context, render, buildReport, yearData };
 })(window);
