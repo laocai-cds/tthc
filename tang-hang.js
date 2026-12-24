@@ -68,9 +68,19 @@
 
   /* ---------- Khung hiển thị ---------- */
   const CSS = `
-.th-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 16px}
+.th-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 16px 0}
+.ud-months .th-bar{margin:0 0 0 auto}
+.ud-months .th-bar .th-btn{min-height:32px;padding:0 12px;font-size:12.5px}
+html body #unitDetailOverlay .ud-dialog .ud-months{padding-left:18px!important;padding-right:18px!important}
+/* chữ % luôn nằm gọn trong vòng khi khung tự thu nhỏ */
+@media(min-width:761px){
+html body #unitDetailOverlay .ud-dialog.dense1 .ud-big-in strong{font-size:9.8px!important}
+html body #unitDetailOverlay .ud-dialog.dense1 .ud-total-ring .ud-tr-in strong{font-size:9.5px!important}
+html body #unitDetailOverlay .ud-dialog.dense2 .ud-big,html body #unitDetailOverlay .ud-dialog.dense2 .ud-big .ud-ring{width:52px!important;height:52px!important}
+html body #unitDetailOverlay .ud-dialog.dense2 .ud-big-in strong{font-size:9.5px!important}}
+@media(max-width:760px){.ud-months .th-bar{margin:0;width:100%}.ud-months .th-bar .th-btn{flex:1 1 auto}}
 .th-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid #d9e0ea;border-radius:10px;background:#fff;color:#172c4a;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}
-.th-btn.main{border-color:transparent;background:linear-gradient(110deg,#c51620,#e0432f);color:#fff}
+.th-btn.th-pri{border-color:transparent;background:linear-gradient(110deg,#c51620,#e0432f);color:#fff}
 .th-btn:hover{filter:brightness(1.06)}
 .th-ov{position:fixed;inset:0;z-index:10090;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(10,22,42,.62)}
 .th-dlg{display:flex;flex-direction:column;width:min(620px,100%);max-height:92vh;max-height:92dvh;overflow:hidden;border-radius:16px;background:#fff;color:#172c4a;font-family:"Segoe UI",Arial,sans-serif;box-shadow:0 30px 90px rgba(5,15,35,.5)}
@@ -95,7 +105,7 @@
     ov.innerHTML = '<section class="th-dlg" role="dialog" aria-modal="true"><header class="th-head"><div><h3>' + e(title) + '</h3><p>' + e(sub) + '</p></div><button type="button" class="th-x" aria-label="Đóng">×</button></header><div class="th-body">' + body + '</div><footer class="th-foot"></footer></section>';
     buttons.forEach(([label, fn, main]) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'th-btn' + (main ? ' main' : ''); b.textContent = label;
+      b.type = 'button'; b.className = 'th-btn' + (main ? ' th-pri' : ''); b.textContent = label;
       b.addEventListener('click', fn);
       ov.querySelector('.th-foot').appendChild(b);
     });
@@ -166,9 +176,10 @@
     /* Gợi ý chỉ tính cho tháng hiện tại; xem tháng cũ hoặc so sánh thì chỉ có mã QR */
     const current = sub.endsWith(monthText().replace('tháng', 'Tháng'));
     const bar = document.createElement('div'); bar.className = 'th-bar';
-    bar.innerHTML = (current ? '<button type="button" class="th-btn main" data-th="plan">🎯 Làm gì để tăng hạng?</button>' : '') + '<button type="button" class="th-btn" data-th="qr">▦ Mã QR đơn vị</button>';
+    bar.innerHTML = (current ? '<button type="button" class="th-btn th-pri" data-th="plan">🎯 Làm gì để tăng hạng?</button>' : '') + '<button type="button" class="th-btn" data-th="qr">▦ Mã QR đơn vị</button>';
     bar.addEventListener('click', ev => { const b = ev.target.closest('[data-th]'); if (!b) return; (b.dataset.th === 'plan' ? showPlan : showQR)(name); });
-    hero.after(bar);
+    const months = ov.querySelector('.ud-body .ud-months');
+    if (months) months.appendChild(bar); else hero.after(bar);
     window.dispatchEvent(new Event('resize')); /* để popup tự co lại cho vừa màn hình */
   }
 
