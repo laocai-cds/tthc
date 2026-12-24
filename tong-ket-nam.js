@@ -235,6 +235,51 @@
     ov.onclick = e => { const b = e.target.closest('[data-a]'), a = e.target === ov ? 'close' : b && b.dataset.a; if (a === 'close') close(); else if (a === 'xlsx' && list) rptDownload(tableXlsx(list, rows), 'bang-xep-hang-nam-' + list[0].y + '.xlsx'); else if (a === 'img' && list) openImage(list, rows); else if (a === 'print' && list) tablePrint(list, rows); };
     load();
   }
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#tpYear')) openTable(); });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#tpYear,#yrBar')) openTable(); });
+
+  /* ---------- Dải chạy "Xếp hạng cả năm" dưới dải Đánh giá mức độ hài lòng ----------
+     Lần lượt nháy 10 đơn vị đầu; bấm vào mở bảng. Nhớ kết quả 30 phút trên máy để không tải lại mỗi lần mở trang. */
+  const LK = 'tthc.xepHangNam.v1';
+  let tick = 0, items = null, flash = null;
+  function mountBar() {
+    const fab = document.getElementById('hlFab'); if (!fab || !fab.parentNode) return false;
+    let b = document.getElementById('yrBar');
+    if (!b) {
+      const st = document.createElement('style');
+      st.textContent = '#yrBar{display:flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;width:calc(100% - 52px);min-height:34px;margin:8px 26px 0;padding:5px 14px;border:1px solid #d99a16;border-radius:14px;background:linear-gradient(100deg,#ffe88a,#f4bd3a 55%,#e9a61a);color:#4a2400;font:800 13px "Segoe UI",Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(200,140,20,.28)}#yrBar:hover{filter:brightness(1.05)}#yrBar:focus-visible{outline:3px solid #1d4380;outline-offset:2px}#yrBar .t{flex:none}#yrBar .f{min-width:0;max-width:62%;padding:3px 12px;border-radius:8px;background:rgba(255,255,255,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#yrBar .f b{color:#a3121b;font-weight:900}#yrBar .f.go{animation:yrfl 3.2s both}@keyframes yrfl{0%{opacity:0;transform:translateY(7px);background:#b3111b;color:#fff}12%{opacity:1;transform:none;background:#b3111b;color:#fff}28%{background:rgba(255,255,255,.6);color:#4a2400}88%{opacity:1}100%{opacity:.15}}#yrBar .f.go b{animation:yrfb 3.2s both}@keyframes yrfb{0%,12%{color:#ffe88a}28%,100%{color:#a3121b}}@media(max-width:760px){#yrBar{width:calc(100% - 28px);margin:8px 14px 0;flex-direction:column;gap:4px}#yrBar .f{max-width:100%}}@media(prefers-reduced-motion:reduce){#yrBar .f,#yrBar .f b{animation:none!important}}@media print{#yrBar{display:none}}';
+      document.head.appendChild(st);
+      b = document.createElement('button'); b.type = 'button'; b.id = 'yrBar'; b.title = 'Bấm để xem bảng xếp hạng cả năm';
+      b.innerHTML = '<span class="t">🏆 Xếp hạng cả năm</span><span class="f" hidden></span>';
+    }
+    if (fab.nextSibling !== b) fab.parentNode.insertBefore(b, fab.nextSibling);
+    return true;
+  }
+  function showItem() {
+    const f = document.querySelector('#yrBar .f'); if (!f || !items || document.hidden) return;
+    const [u, a] = items.rows[tick % items.rows.length], n = tick % items.rows.length + 1; tick++;
+    f.hidden = false; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    f.innerHTML = (n <= 3 ? ['🥇', '🥈', '🥉'][n - 1] + ' ' : '') + '<b>Hạng ' + n + '</b> · ' + esc(u) + ' · ' + pc(a); f.title = u;
+  }
+  function useItems(o) {
+    items = o; document.querySelector('#yrBar .t').textContent = '🏆 Xếp hạng cả năm ' + o.y + (o.live ? ' (tạm tính)' : '');
+    showItem(); if (!flash) flash = setInterval(showItem, 3200);
+  }
+  async function loadItems() {
+    try { const o = JSON.parse(localStorage.getItem(LK)); if (o && o.y === new Date().getFullYear() && Date.now() - o.at < 1800000 && o.rows.length) return useItems(o); } catch (e) { /* không đọc được bộ nhớ máy */ }
+    const Y = new Date().getFullYear();
+    for (const y of [Y, Y - 1]) {   // đầu năm mới chưa có số liệu: hiện kết quả năm trước
+      if (y < 2026) continue;
+      const list = await window.ReportPeriod.yearData(y).catch(() => null); if (!list) continue;
+      const o = { y, at: Date.now(), live: list.some(x => x.live), rows: table(list).slice(0, 10).map(r => [r.unit, r.avg]) };
+      try { localStorage.setItem(LK, JSON.stringify(o)); } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
+      return useItems(o);
+    }
+  }
+  let tries = 0, got = false;
+  const boot = setInterval(() => {
+    tries++; const on = mountBar(), ready = window.ReportPeriod && typeof sheetsLastSyncedAt !== 'undefined' && sheetsLastSyncedAt && window.__m03cur;
+    if (on && ready && !got) { got = true; loadItems().catch(e => console.error(e)); }
+    if ((on && got) || tries > 120) { clearInterval(boot); setInterval(mountBar, 3000); }
+  }, 1000);
   root.YearSum = { cover, unit, unitSection, province, card, blob, table, openTable };
 })(window);
