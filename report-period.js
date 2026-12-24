@@ -688,7 +688,7 @@
     '<li><b>Bấm “Lập báo cáo”</b> để lập lại bằng số liệu mới nhất sau khi vừa đồng bộ dữ liệu.</li>' +
     '<li><b>Xuất báo cáo đang xem:</b> “In / Lưu PDF”, “Word” hoặc “Excel” ở hàng “Xuất báo cáo này”. Khi in PDF: chọn khổ A4 và tắt mục “Đầu trang và chân trang” để không in ngày giờ, đường dẫn trình duyệt.</li>' +
     '<li><b>Xuất cho tất cả đơn vị:</b> bấm nút vàng, chọn PDF gộp một file, PDF từng đơn vị (.zip) hoặc Word từng đơn vị (.zip). Việc này mất vài phút, đừng đóng cửa sổ khi đang tạo.</li>' +
-    '<li><b>Tổng kết năm:</b> chọn “Theo năm” rồi chọn năm. Báo cáo có thêm thứ hạng cao nhất, tháng tiến bộ nhất và số tháng đạt 100% đảng phí. Khi chọn một đơn vị, bấm “Ảnh tổng kết” để tải hoặc chép ảnh gửi Zalo.</li></ol>' +
+    '<li><b>Tổng kết năm:</b> chọn “Theo năm” rồi chọn năm. Báo cáo có thêm thứ hạng cao nhất, tháng tiến bộ nhất và số tháng đạt 100% đảng phí. Nút “Ảnh tổng kết năm” luôn có trên thanh: bấm vào, chọn năm và đơn vị để tải hoặc chép ảnh gửi Zalo.</li></ol>' +
     '<p class="hn">Lưu ý: báo cáo theo tháng lấy số liệu hồ sơ của chính tháng đó; ghi chú “Xuất báo cáo lúc” là thời điểm bạn mở báo cáo.</p>';
   const HELP_CSS = '.hbk{display:none;position:fixed;inset:0;z-index:50;background:rgba(15,25,40,.55);align-items:center;justify-content:center;padding:16px}.hbk.open{display:flex}.hbx{max-width:620px;max-height:86vh;overflow:auto;background:#fff;color:#1f2f45;border-radius:14px;padding:20px 26px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:14px/1.55 "Segoe UI",Arial,sans-serif}.hbx h3{margin:0 0 8px;font-size:17px;color:#8f0b12}.hbx ol{margin:0;padding-left:20px}.hbx li{margin:0 0 8px}.hbx .hn{margin:10px 0 0;font-size:12.5px;color:#5b6b80}.hbx button{margin-top:14px;height:34px;padding:0 18px;border:0;border-radius:9px;background:#8f0b12;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}@media print{.hbk{display:none!important}}';
   function addHelp(win) {
@@ -733,9 +733,41 @@
       d.body.appendChild(bk);
     } catch (e) { console.error(e); win.alert('Không tạo được ảnh: ' + ((e && e.message) || e)); }
   }
-  function addYearBtn(win, m, name) {
-    const d = win.document, at = d.getElementById('rptXlsx'); if (!m.period || !m.period.yearly || !at) return;
-    const b = d.createElement('button'); b.type = 'button'; b.id = 'rptYearImg'; b.textContent = '🖼 Ảnh tổng kết'; b.style.cssText = 'background:#ffd76a;color:#5a3a02'; b.onclick = () => yearCard(m, name, win); at.after(b);
+  /* Thứ hạng từng tháng của một năm, nhớ lại 5 phút để bấm nhiều đơn vị không phải tải lại */
+  const yearMem = new Map();
+  function yearData(y) {
+    const c = yearMem.get(y); if (c && Date.now() - c.at < 300000) return c.p;
+    const p = loadSum03(y, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).then(q => q.list.length ? yearRanks(q.list, ymd(new Date())) : null);
+    yearMem.set(y, { at: Date.now(), p }); p.then(v => { if (!v) yearMem.delete(y); }, () => yearMem.delete(y));
+    return p;
+  }
+  /* Nút luôn hiện ở mọi kỳ báo cáo: chọn năm, đơn vị rồi tạo ảnh; đang xem báo cáo năm của một đơn vị thì tạo luôn */
+  function addYearBtn(win, m) {
+    const d = win.document, at = d.getElementById('rptXlsx'); if (!root.YearSum || !at || d.getElementById('rptYearImg')) return;
+    const b = d.createElement('button'); b.type = 'button'; b.id = 'rptYearImg'; b.textContent = '🖼 Ảnh tổng kết năm'; b.style.cssText = 'background:#ffd76a;color:#5a3a02'; at.after(b);
+    b.onclick = () => {
+      const old = d.querySelector('.yask'); if (old) old.remove();
+      const P = m.period || {}, Y = new Date().getFullYear(), un = d.getElementById('rptUnit'), cur = un ? un.value : '', y0 = P.y || Y, names = unitNames(), bk = d.createElement('div');
+      if (P.yearly) yearMem.set(P.y, { at: Date.now(), p: Promise.resolve(P.yearly) });
+      bk.className = 'yask'; bk.style.cssText = 'position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,25,40,.6)';
+      bk.innerHTML = '<style>@media print{.yask{display:none!important}}.yask form{width:min(440px,100%);box-sizing:border-box;padding:20px 22px;border-radius:14px;background:#fff;color:#1f2f45;font:14px/1.5 "Segoe UI",Arial,sans-serif}.yask h3{margin:0 0 12px;font-size:17px;color:#8f0b12}.yask label{display:block;margin:0 0 10px;font-weight:600}.yask select,.yask input{display:block;box-sizing:border-box;width:100%;height:38px;margin-top:4px;padding:0 10px;border:1px solid #c6d0de;border-radius:8px;font:14px "Segoe UI",Arial,sans-serif;background:#fff;color:#1f2f45}.yask .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.yask button{height:38px;padding:0 16px;border:0;border-radius:9px;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer;background:#e9edf3;color:#243247}.yask button.p{background:#8f0b12;color:#fff}.yask button:disabled{opacity:.55;cursor:default}.yask .n{min-height:21px;margin:10px 0 0;font-size:13px;color:#5b6b80}</style>' +
+        '<form><h3>Ảnh tổng kết năm</h3><label>Năm<select data-f="y">' + Array.from({ length: Math.max(1, Y - 2025) }, (_, i) => Y - i).map(v => '<option' + (v === y0 ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><label>Đơn vị<input data-f="q" type="search" placeholder="Gõ tên để tìm, không cần dấu" autocomplete="off"><select data-f="u"></select></label><div class="r"><button class="p" type="submit">Tạo ảnh</button><button type="button" data-a="all">Tải ảnh tất cả ' + names.length + ' đơn vị (.zip)</button><button type="button" data-a="x">Đóng</button></div><p class="n" role="status"></p></form>';
+      const f = k => bk.querySelector('[data-f=' + k + ']'), note = bk.querySelector('.n'), go = bk.querySelector('.p'), all = bk.querySelector('[data-a=all]');
+      const fill = () => { const k = fold(f('q').value).trim(); f('u').innerHTML = names.filter(v => !k || fold(v).includes(k)).map(v => '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join(''); };
+      fill(); f('q').oninput = fill;
+      const run = async job => {
+        go.disabled = all.disabled = true; note.textContent = 'Đang tải số liệu các tháng, có thể mất khoảng 20 giây…';
+        try { const y = Number(f('y').value), yearly = await yearData(y); if (win.closed) return; if (!yearly) { note.textContent = 'Năm ' + y + ' chưa có tháng nào đủ số liệu.'; return; } await job({ period: { y, yearly }, ranking: names.map(unit => ({ unit })) }); note.textContent = ''; }
+        catch (e) { console.error(e); note.textContent = 'Không tạo được ảnh: ' + ((e && e.message) || e); }
+        finally { go.disabled = all.disabled = false; }
+      };
+      const one = () => { const u = f('u').value; if (!u) { note.textContent = 'Không tìm thấy đơn vị, hãy gõ lại tên.'; return; } run(q => yearCard(q, u, win)); };
+      bk.querySelector('form').onsubmit = e => { e.preventDefault(); one(); };
+      all.onclick = () => run(q => { note.textContent = 'Đang tạo ảnh, đừng đóng cửa sổ này.'; return allYearCards(q, win, all); });
+      bk.onclick = e => { if (e.target === bk || e.target.dataset.a === 'x') bk.remove(); };
+      d.body.appendChild(bk);
+      if (P.yearly && cur) one();
+    };
   }
   async function allYearCards(m, win, btn) {
     const names = m.ranking.map(r => r.unit), out = [], used = new Set(), label = btn.textContent; btn.disabled = true;
@@ -803,7 +835,7 @@
         dd.getElementById('rptPrint').onclick = () => { const e = dd.getElementById('rptStamp'); if (e) e.textContent = nowStamp(); win.print(); };
         dd.getElementById('rptXlsx').onclick = () => { try { unitXlsx(m, up.c, win); } catch (e) { console.error(e); win.alert('Không xuất được Excel: ' + ((e && e.message) || e)); } };
         dd.getElementById('rptDocx').onclick = () => { try { unitWord(m, up.c, win); } catch (e) { console.error(e); win.alert('Không xuất được Word: ' + ((e && e.message) || e)); } };
-        addYearBtn(win, m, unit); addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit); return;
+        addYearBtn(win, m); addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit); return;
       }
     }
     write(root.rptHTML(m));
@@ -811,7 +843,7 @@
     d.getElementById('rptPrint').onclick = () => win.print();
     d.getElementById('rptXlsx').onclick = () => { try { root.exportReportXlsx(m, win); } catch (e) { console.error(e); win.alert('Không xuất được Excel: ' + ((e && e.message) || e)); } };
     d.getElementById('rptDocx').onclick = () => { try { root.exportReportDocx(m, win); } catch (e) { console.error(e); win.alert('Không xuất được Word: ' + ((e && e.message) || e)); } };
-    addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit);
+    addYearBtn(win, m); addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit);
   }
   async function buildReport() {
     const win = window.open('', '_blank'); if (!win) { alert('Trình duyệt đang chặn cửa sổ báo cáo. Hãy cho phép cửa sổ bật lên rồi thử lại.'); return; }
