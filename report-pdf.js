@@ -15,7 +15,7 @@
   const sect = (heads, items) => [{ stack: heads.concat(items.slice(0, 1)), unbreakable: true }].concat(items.slice(1));
 
   function table(head, rows) {
-    const n = head.length, wide = n > 8, w = head[0] === 'Tháng' ? [1300, 900, 900, 900, 950, 950, 950, 1300] : wide ? [1700, 750, 800, 850, 850, 850, 850, 1400, 700, 1000] : [1900, 800, 1000, 1000, 1000, 1700, 800, 1100], sum = w.reduce((a, b) => a + b, 0);
+    const n = head.length, wide = n > 8, w = n === 6 ? [1300, 1000, 1200, 1400, 1300, 1200] : head[0] === 'Tháng' ? [1300, 900, 900, 900, 950, 950, 950, 1300] : wide ? [1700, 750, 800, 850, 850, 850, 850, 1400, 700, 1000] : [1900, 800, 1000, 1000, 1000, 1700, 800, 1100], sum = w.reduce((a, b) => a + b, 0);
     const fs = wide ? 7 : 8, cell = (v, hd, i) => ({ text: String(v == null ? '' : v).replace(/[«»]/g, ''), bold: !!hd, fontSize: fs, alignment: i === 0 ? 'left' : (hd ? 'center' : 'right'), fillColor: hd ? HEAD : undefined });
     const body = [head.map((h, i) => cell(h, true, i))].concat(rows.map(r => r.map((v, i) => cell(v, false, i))));
     // cột chữ (cán bộ phụ trách, trạng thái) căn trái
@@ -41,8 +41,9 @@
     content.push(box('Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + (c.name.length > 30 ? 'đơn vị' : c.name), table(c.head, c.rows)));
     if (c.mon) content.push(box(c.mon.cap, table(c.mon.head, c.mon.rows)));
     c.secs.forEach((x, i) => { content.push(...sect((i ? [] : [h2('II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC')]).concat(h3((i + 1) + '. ' + x.title)), x.paras.map(t => para(t)))); });
-    content.push(...sect([h2('III. ĐÁNH GIÁ CHUNG'), h3('1. Ưu điểm')], c.good.map(t => para('- ' + t))), ...sect([h3('2. Tồn tại, hạn chế')], c.weak.map(t => para('- ' + t))));
-    content.push(...sect([h2('IV. ĐỀ XUẤT, KIẾN NGHỊ')], c.rec.map(t => para('- ' + t))));
+    if (c.sum) content.push(...sect([h2('III. ' + c.sum.title)], c.sum.paras.map(t => para('- ' + t))), box(c.sum.cap, table(c.sum.head, c.sum.rows)));
+    content.push(...sect([h2((c.sum ? 'IV' : 'III') + '. ĐÁNH GIÁ CHUNG'), h3('1. Ưu điểm')], c.good.map(t => para('- ' + t))), ...sect([h3('2. Tồn tại, hạn chế')], c.weak.map(t => para('- ' + t))));
+    content.push(...sect([h2((c.sum ? 'V' : 'IV') + '. ĐỀ XUẤT, KIẾN NGHỊ')], c.rec.map(t => para('- ' + t))));
     content.push({ columns: [{ width: '*', stack: [{ text: 'Nơi nhận:', bold: true, decoration: 'underline', fontSize: 10 }, { text: '- Thường trực Tỉnh ủy (b/c);\n- Văn phòng Tỉnh ủy;\n- ' + c.name + ';\n- Lưu.', fontSize: 9.5 }] }, { width: 170, stack: [stamp] }], margin: [0, 14, 0, 0], unbreakable: true });
     return {
       pageSize: 'A4', pageMargins: [85, 57, 57, 57], defaultStyle: { font: 'Roboto', fontSize: 10.5, lineHeight: 1.15 }, info: { title: 'Báo cáo ' + c.name, author: 'Hệ thống theo dõi TTHC – Tỉnh ủy Lào Cai' },

@@ -187,6 +187,26 @@
     const r = await Promise.all(ms.map(m => loadMonth03(y, m).catch(() => null)));
     return { sum: sumMaps(r.filter(Boolean)), tabs: ms.filter((m, i) => r[i]).map(m => String(m).padStart(2, '0') + '-' + y), list: ms.map((m, i) => ({ m, y, mp: r[i] })).filter(x => x.mp) };
   }
+  /* Kỳ năm: xếp hạng riêng từng tháng, cùng cách tính với báo cáo tháng; tháng thiếu hồ sơ hoặc đảng phí thì bỏ qua */
+  async function yearRanks(list, today) {
+    const DR = root.DuesRanking, out = [];
+    const got = await Promise.all(list.map(async x => {
+      const q = period('month', x.y, x.m), k = x.y + '-' + String(x.m).padStart(2, '0');
+      const [snap, dues, t100] = await Promise.all([q.to >= today ? null : readHistory(q.from, q.to).then(z => z && z.end || null).catch(() => null), duesRows(x.y, x.m).catch(() => null), DR && DR.doneTimes ? DR.doneTimes(k).catch(() => null) : null]);
+      return { x, snap, dues, t100, live: q.to >= today };
+    }));
+    got.forEach(({ x, snap, dues, t100, live }) => {
+      if (!dues) return;
+      const by = new Map(dues.map(d => [normName(d.name), d])), at = u => { const t = t100 && DR.norm ? t100.get(DR.norm(u)) : 0; return t > 0 ? t : Infinity; };
+      const keepP = data.procedures, keepM = window.__m03cur; let rows;
+      try {
+        window.__m03cur = null; data.procedures = applyMonth03(snap ? procsFrom(snap, dues) : liveProcs(dues), x.mp);
+        rows = getOverallRankingRows().sort((a, b) => rankCmp(a, b, (p, q) => { const i = at(p), j = at(q); return i === j ? 0 : i < j ? -1 : 1; }, u => by.get(normName(u)) || { dn: 0, nop: 0 }));
+      } finally { data.procedures = keepP; window.__m03cur = keepM; }
+      out.push({ m: x.m, y: x.y, live, total: rows.length, by: new Map(rows.map((w, i) => { const d = by.get(normName(w.unit)), need = d ? Math.max(0, d.ct + d.tt - chtOf(d) - d.mien) : 0; return [w.unit, { rank: i + 1, avg: w.average, rate: need > 0 ? Math.min(1, d.dn / need) : 0, full: need > 0 && d.dn >= need }]; })) });
+    });
+    return out.length ? out : null;
+  }
   const WD = { month: 'tháng', quarter: 'quý', year: 'năm', all: 'kỳ' };
   async function context(per) {
     const today = ymd(new Date());
@@ -209,6 +229,7 @@
     const [endDues, baseDues] = await Promise.all([duesAt(endDate), base ? duesAt(base.date) : null]);
     let endProcs = live || !h.end ? liveProcs(endDues) : procsFrom(h.end, endDues), baseProcs = base ? procsFrom(base, baseDues) : null;
     let monthly = null;
+    const yearly = per.type === 'year' && root.YearSum && curS && curS.list.length ? await yearRanks(curS.list, today) : null;
     if (!isM && curS && curS.list.length > 1) {
       /* tháng đã qua: cán bộ phụ trách, hướng dẫn quy trình lấy theo ảnh chụp cuối tháng đó, để khớp với báo cáo của chính tháng */
       const snaps = await Promise.all(curS.list.map(x => { const q = period('month', x.y, x.m); return q.to >= today ? null : readHistory(q.from, q.to).then(z => z && z.end || null).catch(() => null); }));
@@ -220,7 +241,7 @@
     let hl = null;
     if (root.hlFetch) { const nw = new Date(), cm = nw.getFullYear() + '-' + String(nw.getMonth() + 1).padStart(2, '0'), want = isM ? per.y + '-' + String(per.n).padStart(2, '0') : cm; hl = await root.hlFetch(want).catch(() => null); }
     const frz = (await Promise.all((isM ? [per.n] : per.months).map(m => frozen(per.y, m).then(z => z && { m, at: dmy(ymd(new Date(z.at))) })))).filter(Boolean);
-    return { frz, hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
+    return { yearly, frz, hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
   }
 
   /* ---------- Mô hình báo cáo theo kỳ ---------- */
@@ -260,7 +281,7 @@
     const hasBase = m.procs.some(x => x.delta), cmp = m.procs.filter(x => x.delta && x.base && (!MT || x.p.kind === 'case')), mean = a => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
     m.period = Object.assign({}, per, {
       range: 'từ ngày ' + dmy(per.from) + ' đến ngày ' + dmy(per.to), live: ctx.live, endDate: ctx.endDate, first: ctx.first,
-      baseDate: ctx.base ? ctx.base.date : null, partial: !MT && !!(ctx.base && ctx.base.date >= per.from), hasBase: per.type === 'all' ? false : hasBase, wd: WD[per.type] || 'kỳ', monthly: ctx.monthly || null, tabs: ctx.tabs || [], prevTabs: ctx.prevTabs || [],
+      baseDate: ctx.base ? ctx.base.date : null, partial: !MT && !!(ctx.base && ctx.base.date >= per.from), hasBase: per.type === 'all' ? false : hasBase, wd: WD[per.type] || 'kỳ', monthly: ctx.monthly || null, yearly: ctx.yearly || null, tabs: ctx.tabs || [], prevTabs: ctx.prevTabs || [],
       monthTab: MT, prevTab: ctx.prevTab, prevLabel: ctx.prevLabel ? ctx.prevLabel : ctx.prevTab ? 'tháng ' + ctx.prevTab.n + ' năm ' + ctx.prevTab.y : (MT ? 'tháng ' + (per.n === 1 ? 12 : per.n - 1) + ' năm ' + (per.n === 1 ? per.y - 1 : per.y) : ''),
       baseAvg: cmp.length ? mean(cmp.map(x => x.base.average)) : null, endAvg: cmp.length ? mean(cmp.map(x => x.t.average)) : null
     });
@@ -311,6 +332,7 @@
     const rows = L.map(x => { const rc = x.procs.reduce((a, p) => a + p.t.received, 0), dn = x.procs.reduce((a, p) => a + p.t.done, 0); return ['Tháng ' + x.m, fmt(rc), fmt(dn), rc > 0 ? rptPct(dn / rc) : '—', ...x.procs.map(p => rptPct(p.t.average))]; });
     return { cap: 'Bảng 1a. Số liệu hồ sơ theo từng tháng ' + inP(m.period), head, rows, w: [900, 1300, 1300, 1100, 1500, 1500, 1500].slice(0, head.length) };
   };
+  const yearOf = m => { const Y = m.period && m.period.yearly; return Y ? (m.yearSum || (m.yearSum = root.YearSum.province(Y, m.ranking))) : null; };
   const HEAD_M_F = w => ['Thứ tự', 'Thủ tục', 'Tiến độ ' + w + ' trước', 'Tiến độ trong ' + w, 'Tăng/giảm (điểm %)', 'Hồ sơ tiếp nhận', 'Hồ sơ hoàn thành', 'ĐV hoàn thành thay đổi'];
   const HEAD_M = HEAD_M_F('tháng');
   const headOf = m => m.period && m.period.monthTab ? HEAD_M_F(m.period.wd) : HEAD;
@@ -357,6 +379,11 @@
     h = h.replace('Bảng 1. Tổng hợp tiến độ theo thủ tục', 'Bảng 1. Tổng hợp tiến độ theo thủ tục (' + (P.monthTab ? 'số liệu hồ sơ ' + esc(P.label) : 'lũy kế đến ' + esc(m.asOf)) + ')');
     { const mt = monthlyTable(m); if (mt) h = h.replace('<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>', '<p class="cap">' + esc(mt.cap) + '</p>' + htmlTable(mt.head, mt.rows, mt.w) + '<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>'); }
     if (P.hasBase && hasCmp(m)) h = h.replace('<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>', '<p class="cap">' + esc(capOf(m)) + '</p>' + htmlTable(headOf(m), periodRows(m), WID) + '<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>');
+    { const ys = yearOf(m); if (ys) {   // tổng kết năm: nêu nổi bật sau bảng xếp hạng, bảng đầy đủ ở phụ lục cuối
+      const no = '0' + (Math.max(1, ...[...h.matchAll(/<h2>Phụ lục 0(\d)/g)].map(z => +z[1])) + 1), at = h.indexOf('</h2>', h.indexOf('TỔNG TIẾN ĐỘ BÌNH QUÂN</h2>')), nx = at < 0 ? -1 : h.indexOf('<h2>', at + 5);
+      if (nx > 0) h = h.slice(0, nx) + '<h3>Tổng kết năm ' + P.y + '</h3>' + ys.lines.concat('Kết quả của từng đơn vị tại Phụ lục ' + no + '.').map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + h.slice(nx);
+      h = h.replace('</body>', () => '<section class="page land"><h2>Phụ lục ' + no + '. ' + esc(ys.title) + '</h2>' + htmlTable(ys.head, ys.rows, ys.w) + '</section></body>');
+    } }
     return h;
   };
 
@@ -381,6 +408,12 @@
       const at = doc.indexOf('>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC<'), p0 = at < 0 ? -1 : doc.lastIndexOf('<w:p>', at);
       if (p0 >= 0) doc = doc.slice(0, p0) + wPara(capOf(m), { b: true, sz: 24, keep: true, before: 80 }) + wTable(headOf(m), periodRows(m), WID) + doc.slice(p0);
     }
+    { const ys = yearOf(m), q = doc.indexOf('TỔNG TIẾN ĐỘ BÌNH QUÂN<'); if (ys) {
+      const no = '0' + (Math.max(1, ...[...doc.matchAll(/>Phụ lục 0(\d)\. /g)].map(z => +z[1])) + 1), end = doc.lastIndexOf('<w:sectPr>');
+      if (end > 0) doc = doc.slice(0, end) + wPara('Phụ lục ' + no + '. ' + ys.title, { b: true, sz: 27, color: '8F0B12', keep: true, before: 160 }) + wTable(ys.head, ys.rows, ys.w) + doc.slice(end);
+      const nx = q < 0 ? null : /<w:t[^>]*>[IVX]+\. /.exec(doc.slice(q)), p0 = nx ? doc.lastIndexOf('<w:p>', q + nx.index) : -1;
+      if (p0 > q) doc = doc.slice(0, p0) + wPara('Tổng kết năm ' + P.y, { b: true, keep: true, before: 80 }) + ys.lines.concat('Kết quả của từng đơn vị tại Phụ lục ' + no + '.').map(t => wPara('- ' + nb(t), { jc: 'both' })).join('') + doc.slice(p0);
+    } }
     return doc;
   }
   root.exportReportDocx = function (m, w) {
@@ -415,6 +448,7 @@
         if (r[2] && r[2][0] && typeof r[2][0].v === 'string' && /^Lập lúc/.test(r[2][0].v)) r[2][0].v = r[2][0].v.replace(' · Nguồn số liệu', ' · Kỳ báo cáo: ' + P.label + ' (' + P.range + ') · Nguồn số liệu');
       });
       if (P.hasBase && sheets && sheets.length) sheets.splice(1, 0, periodSheet(m));
+      { const ys = yearOf(m); if (ys && sheets && sheets.length) sheets.splice(1, 0, { name: 'Tổng kết năm', cols: [7, 44, 13, 16, 16, 18, 18, 18], freeze: 3, filter: 'A3:H' + (3 + ys.rows.length), merges: ['A1:H1'], heights: { 0: 30, 2: 36 }, rows: [[{ v: ys.title.toUpperCase(), s: 1 }], [], ys.head.map(v => ({ v, s: 3 })), ...ys.rows.map(w => w.map((v, i) => i === 0 || i === 2 ? { v: Number(v), s: 5 } : { v: String(v), s: 4 }))] }); }
       return blob.apply(this, arguments);
     };
     try { return orig.xlsx(m, w); } finally { root.rptXlsxBlob = blob; }
@@ -522,7 +556,9 @@
       mon = { cap: 'Bảng 2. Kết quả theo từng tháng ' + inP(P), head: ['Tháng', 'Hồ sơ tiếp nhận', 'Hồ sơ phải xử lý', 'Hồ sơ xử lý xong', 'Đảng viên phải nộp', 'Đảng viên đã nộp', 'Tỷ lệ đã nộp đảng phí', 'Tiền đã nộp (đ)'],
         rows: P.monthly.map(x => { const S = k => x.procs.reduce((a, p) => { const u = p.units.find(z => z.unit === name); return a + num(u && u[k]); }, 0), q = L(x.m), d = q && q.by.get(name); return ['Tháng ' + x.m + (q && q.live ? ' (đến nay)' : ''), fmt(S('received')), fmt(S('need')), fmt(S('done')), d ? fmt(d.need) : '—', d ? fmt(d.dn) : '—', d ? rptPctD(d.r) : '—', d ? fmt(d.nop) : '—']; }) };
     }
-    return { mon, name, when, paras, secs, good, weak, head, rows, rec, f };
+    const sum = P && P.yearly ? root.YearSum.unitSection(P.yearly, name) : null;
+    if (sum) sum.cap = 'Bảng ' + (mon ? 3 : 2) + '. ' + sum.cap;
+    return { sum, mon, name, when, paras, secs, good, weak, head, rows, rec, f };
   }
   const bdh = t => esc(t).replace(/«/g, '<b>').replace(/»/g, '</b>'), nb = t => String(t).replace(/[«»]/g, '');
   const htmlCache = new WeakMap();
@@ -536,8 +572,9 @@
       '<h2>I. TÌNH HÌNH CHUNG</h2>' + c.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('') +
       '<p class="cap">Bảng 1. Kết quả thực hiện 04 thủ tục hành chính của ' + esc(c.name.length > 30 ? 'đơn vị' : c.name) + '</p>' + htmlTable(c.head, c.rows, widths) + (c.mon ? '<p class="cap">' + esc(c.mon.cap) + '</p>' + htmlTable(c.mon.head, c.mon.rows.map(r => r), [1300, 900, 900, 900, 950, 950, 950, 1300]).replace(/<td>/g, '<td class="c">') : '') +
       '<h2>II. KẾT QUẢ THỰC HIỆN TỪNG THỦ TỤC</h2>' + c.secs.map((x, i) => '<h3>' + (i + 1) + '. ' + esc(x.title) + '</h3>' + x.paras.map(t => '<p class="i">' + bdh(t) + '</p>').join('')).join('') +
-      '<h2>III. ĐÁNH GIÁ CHUNG</h2><h3>1. Ưu điểm</h3>' + c.good.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + '<h3>2. Tồn tại, hạn chế</h3>' + c.weak.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
-      '<h2>IV. ĐỀ XUẤT, KIẾN NGHỊ</h2>' + c.rec.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
+      (c.sum ? '<h2>III. ' + esc(c.sum.title) + '</h2>' + c.sum.paras.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + '<p class="cap">' + esc(c.sum.cap) + '</p>' + htmlTable(c.sum.head, c.sum.rows, [1300, 1000, 1200, 1400, 1300, 1200]).replace(/<td>/g, '<td class="c">') : '') +
+      '<h2>' + (c.sum ? 'IV' : 'III') + '. ĐÁNH GIÁ CHUNG</h2><h3>1. Ưu điểm</h3>' + c.good.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + '<h3>2. Tồn tại, hạn chế</h3>' + c.weak.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
+      '<h2>' + (c.sum ? 'V' : 'IV') + '. ĐỀ XUẤT, KIẾN NGHỊ</h2>' + c.rec.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') +
       '<div class="sign"><div class="l"><u>Nơi nhận:</u><br><span>- Thường trực Tỉnh ủy (b/c);<br>- Văn phòng Tỉnh ủy;<br>- ' + esc(c.name) + ';<br>- Lưu.</span></div><div class="r"><div class="stamp">' + rptStampSvg() + '</div></div></div>' + (forDoc ? '' : root.rptWebFoot()) + '</section>';
     return forDoc ? html : html.replace(/<h([23])>/g, '<h$1 role="presentation">');
   }
@@ -624,7 +661,7 @@
   const ASSET = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : location.href;
   const loadJs = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = new URL(u, ASSET).href; e.onload = ok; e.onerror = () => no(new Error('Không tải được ' + u)); document.head.appendChild(e); });
   let pdfLib = null;
-  const needPdfLib = () => pdfLib || (pdfLib = (async () => { if (!root.pdfMake) { await loadJs('vendor/pdfmake/pdfmake.min.js'); await loadJs('vendor/pdfmake/vfs_fonts.js'); } if (!root.rptUnitPdfDoc) await loadJs('report-pdf.js?v=20261223c'); })().catch(e => { pdfLib = null; throw e; }));
+  const needPdfLib = () => pdfLib || (pdfLib = (async () => { if (!root.pdfMake) { await loadJs('vendor/pdfmake/pdfmake.min.js'); await loadJs('vendor/pdfmake/vfs_fonts.js'); } if (!root.rptUnitPdfDoc) await loadJs('report-pdf.js?v=20261224a'); })().catch(e => { pdfLib = null; throw e; }));
   const pdfBytes = def => new Promise((ok, no) => { try { root.pdfMake.createPdf(def).getBuffer(b => ok(b instanceof Uint8Array ? b : new Uint8Array(b))); } catch (e) { no(e); } });
   async function allUnitsPdfZip(m, win, btn) {
     const names = m.ranking.map(r => r.unit).filter(Boolean), entries = [], used = new Set(), label = btn.textContent;
@@ -650,7 +687,8 @@
     '<li><b>Báo cáo toàn tỉnh hoặc một đơn vị:</b> để “Toàn tỉnh (tất cả đơn vị)” cho báo cáo chung. Muốn báo cáo riêng một đơn vị, gõ tên vào ô “Tìm đơn vị…” (không cần gõ dấu) rồi nhấn Enter, hoặc chọn trong danh sách.</li>' +
     '<li><b>Bấm “Lập báo cáo”</b> để lập lại bằng số liệu mới nhất sau khi vừa đồng bộ dữ liệu.</li>' +
     '<li><b>Xuất báo cáo đang xem:</b> “In / Lưu PDF”, “Word” hoặc “Excel” ở hàng “Xuất báo cáo này”. Khi in PDF: chọn khổ A4 và tắt mục “Đầu trang và chân trang” để không in ngày giờ, đường dẫn trình duyệt.</li>' +
-    '<li><b>Xuất cho tất cả đơn vị:</b> bấm nút vàng, chọn PDF gộp một file, PDF từng đơn vị (.zip) hoặc Word từng đơn vị (.zip). Việc này mất vài phút, đừng đóng cửa sổ khi đang tạo.</li></ol>' +
+    '<li><b>Xuất cho tất cả đơn vị:</b> bấm nút vàng, chọn PDF gộp một file, PDF từng đơn vị (.zip) hoặc Word từng đơn vị (.zip). Việc này mất vài phút, đừng đóng cửa sổ khi đang tạo.</li>' +
+    '<li><b>Tổng kết năm:</b> chọn “Theo năm” rồi chọn năm. Báo cáo có thêm thứ hạng cao nhất, tháng tiến bộ nhất và số tháng đạt 100% đảng phí. Khi chọn một đơn vị, bấm “Ảnh tổng kết” để tải hoặc chép ảnh gửi Zalo.</li></ol>' +
     '<p class="hn">Lưu ý: báo cáo theo tháng lấy số liệu hồ sơ của chính tháng đó; ghi chú “Xuất báo cáo lúc” là thời điểm bạn mở báo cáo.</p>';
   const HELP_CSS = '.hbk{display:none;position:fixed;inset:0;z-index:50;background:rgba(15,25,40,.55);align-items:center;justify-content:center;padding:16px}.hbk.open{display:flex}.hbx{max-width:620px;max-height:86vh;overflow:auto;background:#fff;color:#1f2f45;border-radius:14px;padding:20px 26px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:14px/1.55 "Segoe UI",Arial,sans-serif}.hbx h3{margin:0 0 8px;font-size:17px;color:#8f0b12}.hbx ol{margin:0;padding-left:20px}.hbx li{margin:0 0 8px}.hbx .hn{margin:10px 0 0;font-size:12.5px;color:#5b6b80}.hbx button{margin-top:14px;height:34px;padding:0 18px;border:0;border-radius:9px;background:#8f0b12;color:#fff;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}@media print{.hbk{display:none!important}}';
   function addHelp(win) {
@@ -674,13 +712,49 @@
     menu.appendChild(mk('rptPdfAll', '🖨 PDF gộp một file (mỗi đơn vị một trang)', 'Gộp báo cáo của toàn bộ ' + n + ' đơn vị thành một file PDF, mỗi đơn vị một trang mới', x => allUnitsPdf(m, win, x)));
     menu.appendChild(mk('rptPdfZip', '⬇ PDF từng đơn vị (.zip)', 'Mỗi đơn vị một file PDF riêng, gộp trong một file nén; tên file theo tên đơn vị', x => allUnitsPdfZip(m, win, x)));
     menu.appendChild(mk('rptZipAll', '⬇ Word từng đơn vị (.zip)', 'Mỗi đơn vị một file Word riêng, gộp trong một file nén', x => allUnitsZip(m, win, x)));
+    if (m.period && m.period.yearly) menu.appendChild(mk('rptYearZip', '🖼 Ảnh tổng kết năm từng đơn vị (.zip)', 'Mỗi đơn vị một ảnh tổng kết để gửi Zalo, gộp trong một file nén', x => allYearCards(m, win, x)));
     main.onclick = e => { e.stopPropagation(); box.classList.toggle('open'); };
     d.addEventListener('click', e => { if (!box.contains(e.target)) box.classList.remove('open'); });
     box.appendChild(main); box.appendChild(menu); row.appendChild(sep); row.appendChild(box);
   }
+  /* Ảnh tổng kết năm của đơn vị: xem trước, tải về hoặc chép để dán vào Zalo */
+  async function yearCard(m, name, win) {
+    const d = win.document;
+    try {
+      const b = await root.YearSum.blob(await root.YearSum.card(m.period.yearly, name)), u = win.URL.createObjectURL(b), bk = d.createElement('div');
+      bk.className = 'ycard'; bk.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;background:rgba(15,25,40,.75)';
+      bk.innerHTML = '<style>@media print{.ycard{display:none!important}}.ycard button{height:38px;padding:0 16px;border:0;border-radius:9px;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer;background:#fff;color:#243247}</style><img alt="Ảnh tổng kết năm" src="' + u + '" style="max-width:100%;max-height:calc(100vh - 90px);border-radius:10px;min-height:0"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button data-a="save">⬇ Tải ảnh</button><button data-a="copy">📋 Chép ảnh</button><button data-a="x">Đóng</button></div>';
+      bk.onclick = e => {
+        const a = e.target === bk ? 'x' : e.target.dataset.a;
+        if (a === 'x') { bk.remove(); win.URL.revokeObjectURL(u); }
+        if (a === 'save') root.rptDownload(b, 'tong-ket-nam-' + m.period.y + '_' + unitSlug(name) + '.png', win);
+        if (a === 'copy') { const no = () => { e.target.textContent = 'Không chép được, hãy tải ảnh'; }; try { win.navigator.clipboard.write([new win.ClipboardItem({ 'image/png': b })]).then(() => { e.target.textContent = '✔ Đã chép'; }, no); } catch (_) { no(); } }
+      };
+      d.body.appendChild(bk);
+    } catch (e) { console.error(e); win.alert('Không tạo được ảnh: ' + ((e && e.message) || e)); }
+  }
+  function addYearBtn(win, m, name) {
+    const d = win.document, at = d.getElementById('rptXlsx'); if (!m.period || !m.period.yearly || !at) return;
+    const b = d.createElement('button'); b.type = 'button'; b.id = 'rptYearImg'; b.textContent = '🖼 Ảnh tổng kết'; b.style.cssText = 'background:#ffd76a;color:#5a3a02'; b.onclick = () => yearCard(m, name, win); at.after(b);
+  }
+  async function allYearCards(m, win, btn) {
+    const names = m.ranking.map(r => r.unit), out = [], used = new Set(), label = btn.textContent; btn.disabled = true;
+    try {
+      if (!root.rptZipBytes) await loadJs('report-pdf.js?v=20261224a');
+      for (let i = 0; i < names.length; i++) {
+        if (win.closed) return;
+        if (!root.YearSum.unit(m.period.yearly, names[i])) continue;
+        let fn = unitSlug(names[i]) || 'don-vi-' + (i + 1); while (used.has(fn)) fn += '-' + (i + 1); used.add(fn);
+        out.push({ name: 'tong-ket-nam-' + m.period.y + '_' + fn + '.jpg', data: new Uint8Array(await (await root.YearSum.blob(await root.YearSum.card(m.period.yearly, names[i]), 'image/jpeg')).arrayBuffer()) });
+        btn.textContent = 'Đang tạo ảnh ' + (i + 1) + '/' + names.length + '…';
+      }
+      root.rptDownload(root.rptZipBytes(out), 'anh-tong-ket-nam-' + m.period.y + '.zip', win);
+    } catch (e) { console.error(e); win.alert('Không tạo được ảnh: ' + ((e && e.message) || e)); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  }
   function unitXlsx(m, c, win) {
     const T = v => ({ v, s: 4 }), H = v => ({ v, s: 3 }), L = String.fromCharCode(64 + c.head.length);
-    const rows = [[{ v: 'BÁO CÁO TÌNH HÌNH THỰC HIỆN 04 THỦ TỤC HÀNH CHÍNH — ' + c.name.toUpperCase(), s: 1 }], [{ v: c.when + (m.period && m.period.range ? ' (' + m.period.range + (m.period.scope ? '; ' + m.period.scope : '') + ')' : ''), s: 2 }], [{ v: 'Nguồn số liệu: ' + m.source + ' · Xuất báo cáo lúc ' + nowStamp(), s: 8 }], [], c.head.map(H), ...c.rows.map(r => r.map(T)), [], ...(c.mon ? [[{ v: c.mon.cap, s: 7 }], c.mon.head.map(H), ...c.mon.rows.map(r => r.map(T)), []] : []), ...c.paras.map(t => [{ v: nb(t), s: 8 }]), [], [{ v: 'Kết quả từng thủ tục', s: 7 }], ...[].concat(...c.secs.map(x => [[{ v: x.title, s: 7 }], ...x.paras.map(t => [{ v: nb(t), s: 8 }])])), [], [{ v: 'Ưu điểm', s: 7 }], ...c.good.map(t => [{ v: '- ' + nb(t), s: 8 }]), [{ v: 'Tồn tại, hạn chế', s: 7 }], ...c.weak.map(t => [{ v: '- ' + nb(t), s: 8 }]), [], [{ v: 'Đề xuất, kiến nghị', s: 7 }], ...c.rec.map(t => [{ v: '- ' + nb(t), s: 8 }])];
+    const rows = [[{ v: 'BÁO CÁO TÌNH HÌNH THỰC HIỆN 04 THỦ TỤC HÀNH CHÍNH — ' + c.name.toUpperCase(), s: 1 }], [{ v: c.when + (m.period && m.period.range ? ' (' + m.period.range + (m.period.scope ? '; ' + m.period.scope : '') + ')' : ''), s: 2 }], [{ v: 'Nguồn số liệu: ' + m.source + ' · Xuất báo cáo lúc ' + nowStamp(), s: 8 }], [], c.head.map(H), ...c.rows.map(r => r.map(T)), [], ...(c.mon ? [[{ v: c.mon.cap, s: 7 }], c.mon.head.map(H), ...c.mon.rows.map(r => r.map(T)), []] : []), ...(c.sum ? [[{ v: c.sum.title, s: 7 }], ...c.sum.paras.map(t => [{ v: '- ' + nb(t), s: 8 }]), c.sum.head.map(H), ...c.sum.rows.map(r => r.map(T)), []] : []), ...c.paras.map(t => [{ v: nb(t), s: 8 }]), [], [{ v: 'Kết quả từng thủ tục', s: 7 }], ...[].concat(...c.secs.map(x => [[{ v: x.title, s: 7 }], ...x.paras.map(t => [{ v: nb(t), s: 8 }])])), [], [{ v: 'Ưu điểm', s: 7 }], ...c.good.map(t => [{ v: '- ' + nb(t), s: 8 }]), [{ v: 'Tồn tại, hạn chế', s: 7 }], ...c.weak.map(t => [{ v: '- ' + nb(t), s: 8 }]), [], [{ v: 'Đề xuất, kiến nghị', s: 7 }], ...c.rec.map(t => [{ v: '- ' + nb(t), s: 8 }])];
     const sheet = { name: 'Báo cáo đơn vị', rows, cols: c.head.length > 8 ? [30, 12, 14, 14, 16, 16, 16, 26, 14, 18] : [30, 12, 16, 16, 16, 26, 14, 18], freeze: 5, filter: 'A5:' + L + (5 + c.rows.length), merges: ['A1:' + L + '1', 'A2:' + L + '2', 'A3:' + L + '3'], heights: { 0: 30, 4: 36 } };
     root.rptDownload(root.rptXlsxBlob([sheet]), 'bao-cao-' + unitSlug(c.name) + '_' + m.fileStamp + '.xlsx', win);
   }
@@ -694,7 +768,7 @@
     const d = win.document, t = d.getElementById('rptType'), n = d.getElementById('rptNum'), y = d.getElementById('rptYear'), go = d.getElementById('rptApply'), un = d.getElementById('rptUnit');
     if (!t) return;
     const now = new Date(), Y = now.getFullYear(), cur = ty => ty === 'quarter' ? Math.floor(now.getMonth() / 3) + 1 : now.getMonth() + 1;
-    y.innerHTML = [Y, Y - 1].map(v => '<option value="' + v + '">Năm ' + v + '</option>').join('');
+    y.innerHTML = Array.from({ length: Math.max(1, Y - 2025) }, (_, i) => Y - i).map(v => '<option value="' + v + '">Năm ' + v + '</option>').join('');
     const fill = () => {
       const ty = t.value; y.style.display = ty === 'all' ? 'none' : ''; n.style.display = ty === 'all' || ty === 'year' ? 'none' : '';
       n.innerHTML = ty === 'quarter' ? [1, 2, 3, 4].map(q => '<option value="' + q + '">Quý ' + ROMAN[q - 1] + '</option>').join('') : Array.from({ length: 12 }, (_, i) => '<option value="' + (i + 1) + '">Tháng ' + (i + 1) + '</option>').join('');
@@ -729,7 +803,7 @@
         dd.getElementById('rptPrint').onclick = () => { const e = dd.getElementById('rptStamp'); if (e) e.textContent = nowStamp(); win.print(); };
         dd.getElementById('rptXlsx').onclick = () => { try { unitXlsx(m, up.c, win); } catch (e) { console.error(e); win.alert('Không xuất được Excel: ' + ((e && e.message) || e)); } };
         dd.getElementById('rptDocx').onclick = () => { try { unitWord(m, up.c, win); } catch (e) { console.error(e); win.alert('Không xuất được Word: ' + ((e && e.message) || e)); } };
-        addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit); return;
+        addYearBtn(win, m, unit); addZipBtn(win, m); addHelp(win); bindPicker(win, per, unit); return;
       }
     }
     write(root.rptHTML(m));

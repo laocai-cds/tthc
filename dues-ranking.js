@@ -346,7 +346,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const rows = parse(await fetchTab(tabFor(k)));
     return rows ? new Map(rows.map(r => [norm(r.name), { rate: r.rate, dn: r.dn, nop: r.nop }])) : null;
   }
-  root.DuesRanking = { open, refresh, rates, load, doneTimes, lastSync, stats };
+  root.DuesRanking = { open, refresh, rates, load, doneTimes, lastSync, stats, norm };
   /* Mở thẳng bảng xếp hạng khi vào từ liên kết 'Xếp hạng toàn tỉnh' của site xã (?xephang=1) */
   if (/[?&]xephang=1(?:&|$)/.test(root.location.search)) setTimeout(() => { try { open(); } catch (e) { /* bỏ qua */ } }, 900);
   /* Bản đồ giờ 100% của tháng đang xem, cho các nơi khác (Top 03 04 thủ tục) dùng làm tiêu chí phụ khi bằng điểm */
