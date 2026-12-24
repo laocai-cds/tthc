@@ -74,7 +74,7 @@
     const bg = g.createLinearGradient(0, 0, W, 520); bg.addColorStop(0, '#6f0c13'); bg.addColorStop(1, '#b3111b');
     g.fillStyle = '#fbf6ec'; g.fillRect(0, 0, W, H); g.fillStyle = bg; g.fillRect(0, 0, W, 430); g.fillStyle = '#e8b93c'; g.fillRect(0, 430, W, 8);
     if (img) { const k = Math.min(110 / img.width, 110 / img.height); g.drawImage(img, 60, 50, img.width * k, img.height * k); }
-    F(600, 26); T('HỆ THỐNG THEO DÕI THỦ TỤC HÀNH CHÍNH', 195, 92, '#ffe9b8'); T('TRONG ĐẢNG · TỈNH ỦY LÀO CAI', 195, 128, '#ffe9b8');
+    F(600, 26); T('HỆ THỐNG THEO DÕI THỦ TỤC HÀNH CHÍNH', 195, 92, '#ffe9b8'); T('TRONG ĐẢNG', 195, 128, '#ffe9b8');
     F(800, 68); T('TỔNG KẾT NĂM ' + list[0].y, 60, 250, '#ffd76a');
     const lines = []; let z = 50; F(700, z);
     if (g.measureText(name).width > 960) { let l = ''; z = 40; F(700, z); name.split(' ').forEach(w => { if (g.measureText(l + ' ' + w).width > 960) { lines.push(l); l = w; } else l = l ? l + ' ' + w : w; }); lines.push(l); } else lines.push(name);
