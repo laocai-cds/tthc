@@ -149,7 +149,7 @@
       });
       const tv = u => { const v = t100 && t100.get(NF(u)); return v > 0 ? v : Infinity; }, tc = (a, b) => { const x = tv(a), y = tv(b); return x === y ? 0 : x < y ? -1 : 1; };
       /* Xếp hạng: tiến độ (so theo số hiển thị) → đạt 100% đảng phí sớm hơn → nhiều đảng viên đã nộp hơn → nhiều tiền hơn; bằng hết thì đồng hạng */
-      const sOf = u => (st && st.get(NF(u))) || { dn: 0, nop: 0 }, q = r => Math.floor(r.avg * 1e4 + 1e-6);
+      const sOf = u => (st && st.get(NF(u))) || { dn: 0, nop: 0 }, q = r => pctN(r.avg * 100);
       const cmp = (a, b) => q(b) - q(a) || tc(a.unit, b.unit) || sOf(b.unit).dn - sOf(a.unit).dn || sOf(b.unit).nop - sOf(a.unit).nop;
       const list = [...rows.values()].map(r => ({ unit: r.unit, avg: r.n ? r.sum / r.n : 0 })).filter(r => r.avg > 0)
         .sort((a, b) => cmp(a, b) || a.unit.localeCompare(b.unit, 'vi'));
