@@ -1,0 +1,97 @@
+/*
+ * Điều khiển dải chạy trên Tổng quan (Quản trị → Nội dung & đơn vị → Điều khiển dải chạy).
+ * Cấu hình dùng chung cho mọi người xem, lưu cùng chỗ với cấu hình popup (Apps Script: popup_get / popup_set), dưới khóa "bars":
+ *   { nam:{on,title,n,sec,bg,fg,tam}, ton:{on,bg}, hl:{on,bg}, v }
+ * Lưu xong đọc lại để chắc máy chủ đã giữ; máy chủ bỏ khóa này thì báo rõ, không báo "Đã lưu".
+ */
+(function () {
+  'use strict';
+  const API = 'https://script.google.com/macros/s/AKfycbzM63_09XGNRPq8S6lcItzJRnb8BjwL4f-EBN-FZA_wbIbEUBQ7MBApN7GHwAdYH82kbw/exec', CK = 'popup.cfg';
+  const NAMES = { nam: '🏆 Xếp hạng cả năm', hl: '⭐ Đánh giá mức độ hài lòng', ton: '🔴 Cảnh báo hồ sơ tồn' };
+  const DEF = { nam: { on: true, title: '', n: 10, sec: 3.2, bg: '', fg: 'w', tam: true }, hl: { on: true, bg: '' }, ton: { on: true, bg: '' } };
+  const BASE = { nam: '#b06200', hl: '#0b4f8c', ton: '#d3242b' }, SEL = { nam: '#yrBar', hl: '#hlFab', ton: '#alertTonChip' };
+  const PAL = ['#b01218', '#c2185b', '#8f4d00', '#b06200', '#1f7a3a', '#0e7c7b', '#1c57a8', '#16255c', '#5b2a86', '#5a3418', '#263238', '#f4bd3a'];
+  const hex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '', num = (v, a, b, d) => { const n = Number(v); return isFinite(n) && n > 0 ? Math.min(b, Math.max(a, n)) : d; };
+  const shade = (c, k) => '#' + [1, 3, 5].map(i => Math.round(Math.max(0, Math.min(255, parseInt(c.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+  const grad = c => 'linear-gradient(100deg,' + shade(c, .72) + ',' + c + ' 50%,' + shade(c, .82) + ')';
+  function clean(b) {
+    b = b && typeof b === 'object' ? b : {}; const x = Object.assign({}, DEF.nam, b.nam);
+    const o = { nam: { on: x.on !== false, title: String(x.title || '').slice(0, 60), n: Math.round(num(x.n, 1, 103, 10)), sec: num(x.sec, 1.5, 15, 3.2), bg: hex(x.bg), fg: x.fg === 'd' ? 'd' : 'w', tam: x.tam !== false }, v: Number(b.v) || 0 };
+    ['hl', 'ton'].forEach(k => { const y = Object.assign({}, DEF[k], b[k]); o[k] = { on: y.on !== false, bg: hex(y.bg) }; });
+    return o;
+  }
+  /* ---------- áp dụng lên trang ---------- */
+  function apply(b) {
+    const o = clean(b); let st = document.getElementById('daiChayCss');
+    if (!st) { st = document.createElement('style'); st.id = 'daiChayCss'; document.head.appendChild(st); }
+    st.textContent = Object.keys(SEL).map(k => 'html body ' + SEL[k] + '{' + (o[k].on ? '' : 'display:none!important;') + (o[k].bg ? 'background:' + grad(o[k].bg) + '!important;' : '') + '}').join('') +
+      (o.nam.fg === 'd' ? 'html body #yrBar{color:#2b1700!important}html body #yrBar .f{color:#2b1700;background:rgba(255,255,255,.6)}html body #yrBar .f b{color:#2b1700}html body #yrBar .f.go{animation-name:yrfd}@keyframes yrfd{0%{opacity:0;transform:translateY(7px);background:#fff}12%{opacity:1;transform:none;background:#fff}28%{background:rgba(255,255,255,.6)}88%{opacity:1}100%{opacity:.15}}' : '');
+    if (window.YearSum && YearSum.setBar) YearSum.setBar(o.nam);
+  }
+  const jsonp = q => new Promise((ok, no) => {
+    const cb = '__dc' + Date.now() + Math.random().toString(36).slice(2, 6), s = document.createElement('script');
+    const end = (f, v) => { clearTimeout(t); window[cb] = () => { }; s.remove(); f(v); }, t = setTimeout(() => end(no, new Error('Máy chủ không trả lời')), 20000);
+    window[cb] = d => end(ok, d); s.onerror = () => end(no, new Error('Không kết nối được máy chủ')); s.src = API + q + '&callback=' + cb; document.head.appendChild(s);
+  });
+  const remember = c => { try { localStorage.setItem(CK, JSON.stringify(c)); } catch (e) { /* bộ nhớ bị chặn */ } };
+  try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.bars) apply(c.bars); } catch (e) { /* bản nhớ hỏng: chờ máy chủ */ }
+  setTimeout(() => jsonp('?action=popup_get').then(d => { if (d && d.ok && !document.getElementById('dcOv')) { remember(d.cfg || {}); apply((d.cfg || {}).bars); } }, () => { }), 1500);
+
+  /* ---------- cửa sổ điều khiển ---------- */
+  const CSS = '#dcOv{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(15,25,40,.5)}#dcBox{box-sizing:border-box;width:min(680px,100%);max-height:96vh;max-height:96dvh;overflow:auto;padding:16px 20px 0;border-radius:16px;background:#fff;color:#26354d;font:14px/1.45 "Segoe UI",Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)}#dcBox h3{margin:0 0 4px;font-size:18px}#dcBox p{margin:0 0 10px;font-size:13px;color:#5d6b82}#dcBox label.l,#dcBox div.l{display:block;margin:0 0 10px;font-size:13px;font-weight:600}#dcBox .l>select,#dcBox .l>input:not([type=checkbox]){display:block;box-sizing:border-box;width:100%;height:36px;margin-top:3px;padding:0 9px;border:1px solid #c9d3e0;border-radius:8px;font:14px "Segoe UI",Arial,sans-serif;background:#fff;color:#26354d}#dcBox .ck{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600}#dcBox .ck input{width:18px;height:18px;margin:0}#dcBox .g{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:560px){#dcBox .g{grid-template-columns:1fr}}' +
+    '#dcPal{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}#dcPal button,#dcPal label{box-sizing:border-box;width:30px;height:30px;padding:0;border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 1px #c9d3e0;cursor:pointer}#dcPal .on{box-shadow:0 0 0 3px #1c57a8}#dcPal .df{width:auto;padding:0 10px;background:#eef1f6;font:600 12px "Segoe UI",Arial,sans-serif;color:#26354d}#dcPal label{background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);overflow:hidden}#dcPal input{opacity:0;width:100%;height:100%;cursor:pointer}' +
+    '#dcPv{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;min-height:38px;margin:4px 0 12px;padding:6px 12px;box-sizing:border-box;border-radius:14px;font:800 13px "Segoe UI",Arial,sans-serif;text-align:center}#dcPv.off{opacity:.35;text-decoration:line-through}#dcPv span+span{padding:3px 12px;border-radius:8px}#dcBox .a{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 14px;border-top:1px solid #e3e9f1;background:#fff}#dcBox .a button{height:38px;padding:0 16px;border:1px solid #c9d3e0;border-radius:9px;background:#fff;color:#26354d;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}#dcBox .a .s{border-color:#14294a;background:#14294a;color:#fff}#dcBox button:disabled{opacity:.5}#dcMsg{flex:1 1 200px;font-size:13px;color:#0a6446}#dcMsg.bad{color:#b01218}';
+  function open() {
+    if (document.getElementById('dcOv')) return;
+    let cfg = null, o = clean(null), saved = o, k = 'nam', busy = false;
+    const ov = document.createElement('div'); ov.id = 'dcOv';
+    ov.innerHTML = '<style>' + CSS + '</style><div id="dcBox" role="dialog" aria-modal="true" aria-labelledby="dcT"><h3 id="dcT">🎞 Điều khiển dải chạy</h3><p>Ba dải ở đầu trang Tổng quan. Bấm Lưu để áp dụng cho mọi người truy cập (tải lại trang là thấy).</p>' +
+      '<label class="l">Dải cần chỉnh<select data-f="k">' + Object.keys(NAMES).map(x => '<option value="' + x + '">' + NAMES[x] + '</option>').join('') + '</select></label><div id="dcPv" aria-hidden="true"></div><label class="ck"><input type="checkbox" data-f="on"> Hiện dải này trên trang</label>' +
+      '<div class="l">Màu nền<div id="dcPal"><button type="button" class="df" data-c="">Mặc định</button>' + PAL.map(c => '<button type="button" data-c="' + c + '" style="background:' + c + '" title="' + c + '" aria-label="Màu ' + c + '"></button>').join('') + '<label title="Chọn màu khác"><input type="color" value="#b06200" aria-label="Chọn màu khác"></label></div></div>' +
+      '<div class="g" data-nam><label class="l">Màu chữ<select data-f="fg"><option value="w">Trắng (hợp nền đậm)</option><option value="d">Nâu đậm (hợp nền sáng)</option></select></label><label class="l">Số đơn vị chạy<select data-f="n">' + [3, 5, 10, 20, 30, 50, 103].map(n => '<option value="' + n + '">' + (n === 103 ? 'Tất cả 103 đơn vị' : 'Top ' + n) + '</option>').join('') + '</select></label><label class="l">Tốc độ đổi đơn vị<select data-f="sec"><option value="2">Nhanh (2 giây)</option><option value="3.2">Vừa (3 giây)</option><option value="5">Chậm (5 giây)</option><option value="8">Rất chậm (8 giây)</option></select></label><label class="l">Tiêu đề dải<input type="text" maxlength="60" data-f="title" placeholder="Để trống: Xếp hạng cả năm + năm"></label></div>' +
+      '<label class="ck" data-nam><input type="checkbox" data-f="tam"> Hiện chữ “(tạm tính)” khi tháng cuối chưa hết</label><div class="a"><button type="button" class="s" data-a="save">💾 Lưu</button><button type="button" data-a="reset">Về mặc định</button><button type="button" data-a="x">Đóng</button><span id="dcMsg" role="status"></span></div></div>';
+    document.body.appendChild(ov);
+    const f = n => ov.querySelector('[data-f=' + n + ']'), msg = (t, bad) => { const m = ov.querySelector('#dcMsg'); m.textContent = t; m.className = bad ? 'bad' : ''; }, save = ov.querySelector('[data-a=save]'), pick = ov.querySelector('#dcPal input');
+    const near = (el, v) => { const L = [...el.options].map(x => Number(x.value)); el.value = String(L.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a)); };
+    function paint() {
+      const c = o[k], pv = ov.querySelector('#dcPv'), dark = k === 'nam' && c.fg === 'd';
+      pv.style.background = grad(c.bg || BASE[k]); pv.style.color = dark ? '#2b1700' : '#fff'; pv.className = c.on ? '' : 'off';
+      pv.innerHTML = '<span></span><span style="background:rgba(255,255,255,' + (dark ? '.6' : '.16') + ')"></span>';
+      pv.children[0].textContent = k === 'nam' ? '🏆 ' + (c.title || 'Xếp hạng cả năm ' + new Date().getFullYear()) + (c.tam ? ' (tạm tính)' : '') : NAMES[k];
+      pv.children[1].textContent = k === 'nam' ? '🥇 Hạng 1 · Tên đơn vị · 62,50%' : k === 'hl' ? '⭐ 5,00 · Tên đơn vị · 1 phiếu' : 'Tên đơn vị – chưa xong 15 hồ sơ';
+      ov.querySelectorAll('#dcPal button').forEach(b => b.classList.toggle('on', b.dataset.c === c.bg)); pick.parentNode.classList.toggle('on', !!c.bg && !PAL.includes(c.bg));
+      apply(o);   // xem trước ngay trên trang phía sau; đóng mà chưa lưu thì trả lại như cũ
+    }
+    function fill() {
+      const c = o[k]; f('on').checked = c.on; ov.querySelectorAll('[data-nam]').forEach(e => { e.style.display = k === 'nam' ? '' : 'none'; });
+      if (k === 'nam') { f('fg').value = c.fg; near(f('n'), c.n); near(f('sec'), c.sec); f('title').value = c.title; f('tam').checked = c.tam; } if (c.bg) pick.value = c.bg; paint();
+    }
+    const read = () => { const c = o[k]; c.on = f('on').checked; if (k === 'nam') { c.fg = f('fg').value; c.n = Number(f('n').value); c.sec = Number(f('sec').value); c.title = f('title').value.trim(); c.tam = f('tam').checked; } paint(); msg('Chưa lưu'); };
+    const close = () => { if (busy) return; apply(saved); ov.remove(); document.removeEventListener('keydown', key); }, key = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', key);
+    f('k').onchange = () => { k = f('k').value; fill(); };
+    ['on', 'fg', 'n', 'sec', 'tam'].forEach(n => { f(n).onchange = read; }); f('title').oninput = read;
+    pick.oninput = () => { o[k].bg = pick.value; paint(); msg('Chưa lưu'); };
+    async function doSave() {
+      busy = true; save.disabled = true; msg('Đang lưu…');
+      try {
+        const tk = window.AUTH && AUTH.fresh ? await AUTH.fresh() : ''; if (!tk) throw new Error('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.');
+        const cur = await jsonp('?action=popup_get'); if (!cur || !cur.ok) throw new Error('Không đọc được cấu hình hiện tại nên chưa lưu.');
+        cfg = Object.assign({}, cur.cfg); cfg.bars = Object.assign(clean(o), { v: Date.now() });
+        const r = await jsonp('?action=popup_set&idToken=' + encodeURIComponent(tk) + '&cfg=' + encodeURIComponent(JSON.stringify(cfg)));
+        if (!r || !r.ok) throw new Error(r && r.error === 'forbidden' ? 'Tài khoản chưa đủ quyền.' : 'Máy chủ báo lỗi: ' + ((r && r.error) || 'không rõ'));
+        const chk = await jsonp('?action=popup_get');
+        if (!(chk && chk.cfg && chk.cfg.bars && chk.cfg.bars.v === cfg.bars.v)) throw new Error('Máy chủ chưa nhận mục “dải chạy”, cần cập nhật Apps Script “Input DangPhi”. Chưa lưu được cho mọi người.');
+        remember(chk.cfg); saved = clean(chk.cfg.bars); o = clean(chk.cfg.bars); fill(); msg('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN'));
+      } catch (e) { msg(String((e && e.message) || e), true); }
+      finally { busy = false; save.disabled = false; }
+    }
+    ov.addEventListener('click', e => {
+      const c = e.target.closest('#dcPal button'), a = e.target.closest('[data-a]');
+      if (c) { o[k].bg = c.dataset.c; paint(); msg('Chưa lưu'); } else if (e.target === ov || (a && a.dataset.a === 'x')) close(); else if (a && a.dataset.a === 'reset') { o[k] = Object.assign({}, DEF[k]); fill(); msg('Đã đưa về mặc định, bấm Lưu để áp dụng'); } else if (a && a.dataset.a === 'save') doSave();
+    });
+    save.disabled = true; fill(); msg('Đang tải cấu hình…');
+    jsonp('?action=popup_get').then(d => { if (!d || !d.ok) throw new Error('Không tải được cấu hình.'); saved = clean((d.cfg || {}).bars); o = clean((d.cfg || {}).bars); fill(); msg(''); save.disabled = false; }).catch(e => msg(String(e.message || e) + ' Đóng rồi mở lại để thử.', true));
+  }
+  const b = document.getElementById('barCtlOpen'); if (b) b.addEventListener('click', open);
+})();
