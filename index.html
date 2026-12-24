@@ -2105,7 +2105,7 @@ tbody tr:hover{filter:brightness(1.04);background:linear-gradient(90deg,#fff1ee,
 @media(hover:none){.panel:hover,.card:hover,.leaderboard:hover,.mini:hover{transform:none}}
 </style>
 
-<script src="dues-month.js?v=20261119a"></script><script src="dues-report.js?v=20261222b" defer></script><script src="tong-ket-nam.js?v=20261224h" defer></script><script src="dai-chay.js?v=20261224b" defer></script><script src="report-period.js?v=20261224c" defer></script><script src="dues-ranking.js?v=20261224a" defer></script>
+<script src="dues-month.js?v=20261119a"></script><script src="dues-report.js?v=20261222b" defer></script><script src="tong-ket-nam.js?v=20261224h" defer></script><script src="dai-chay.js?v=20261224c" defer></script><script src="report-period.js?v=20261224c" defer></script><script src="dues-ranking.js?v=20261224a" defer></script>
 <script id="top3-dues-script">
 (function(){const sheetId='1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g',gid='193289320',list=document.getElementById('top3DuesList'),status=document.getElementById('top3DuesStatus'),button=document.getElementById('top3DuesRefresh');const number=value=>{if(typeof value==='number')return value;const parsed=Number(String(value??'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'));return Number.isFinite(parsed)?parsed:0};function sync(){if(button)button.disabled=true;status.classList.remove('error');status.textContent='Đang tải dữ liệu mới nhất từ Google Sheets…';const callback='__top3Dues_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');let finished=false;const timer=setTimeout(()=>finish(new Error('Google Sheets không phản hồi.')),20000);function finish(error,payload){if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();if(button)button.disabled=false;if(error){status.classList.add('error');status.textContent='Chưa tải được dữ liệu Google Sheets. Hãy kiểm tra quyền xem của bảng rồi đồng bộ lại.';return}try{const rows=payload?.table?.rows||[],records=rows.map(row=>{const cells=row.c||[],unit=String(cells[1]?.f??cells[1]?.v??'').trim(),rawRate=cells[13]?.f??cells[13]?.v;let rate=number(rawRate);return{unit,rate,hasRate:rawRate!==undefined&&rawRate!==null&&rawRate!==''}}).filter(r=>r.unit&&r.hasRate&&Number.isFinite(r.rate)&&!/^(tổng|cộng|grand total)$/i.test(r.unit));records.sort((a,b)=>b.rate-a.rate||a.unit.localeCompare(b.unit,'vi'));const top=records.slice(0,3);list.replaceChildren();if(!top.length){status.textContent='Google Sheets chưa có đơn vị có dữ liệu ở cột “Tỉ lệ”.';return}top.forEach((record,index)=>{const item=document.createElement('div'),medal=document.createElement('span'),copy=document.createElement('div'),name=document.createElement('span'),score=document.createElement('span');item.className='top3-dues-item';medal.className='top3-dues-medal';medal.textContent=String(index+1).padStart(2,'0');copy.className='top3-dues-copy';name.className='top3-dues-name';name.textContent=record.unit;name.title=record.unit;score.className='top3-dues-score';score.textContent=pctF(record.rate).replace('%','')+'% hoàn thành';copy.append(name,score);item.append(medal,copy);list.appendChild(item)});status.textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' · Nguồn: Google Sheets'}catch(error){status.classList.add('error');status.textContent='Dữ liệu Google Sheets chưa đúng định dạng dự kiến.'}}window[callback]=payload=>finish(null,payload);script.onerror=()=>finish(new Error('Không tải được Google Sheets.'));DuesMonth.attach(script,callback,'main');script.async=true;document.head.appendChild(script)}button?.addEventListener('click',sync)})();
 </script><script id="top3-dues-sheet-loader">
@@ -6867,7 +6867,9 @@ document.addEventListener('keydown',function(e){const o=ov();if(e.key==='Escape'
  /* Chỉ hiển thị các site chạy trên Cloudflare Pages (*.pages.dev). Thêm xã mới: thêm 1 dòng [tên, tên-miền-con] vào SITES */
  const PAL=[['#2f3a8f','#6a5fc1'],['#b3261e','#e0703a'],['#1565c0','#42a5f5'],['#0f7b5f','#4cc29a'],['#a5121f','#e2574c'],['#8a5a00','#e0a82e'],['#5b2a86','#a56bd6'],['#0b6e8a','#4fb8d4']];
  const SITES=[['Khánh Hòa','khanhhoa'],['Bảo Yên','baoyen'],['Xuân Quang','xuanquang'],['Dền Sáng','densang'],['Phúc Khánh','phuckhanh'],['Nghĩa Đô','nghiado'],['Lương Thịnh','luongthinh'],['Võ Lao','xavolao'],['Si Ma Cai','xasimacai'],['Trạm Tấu','tramtau'],['Phình Hồ','phinhho'],['Văn Bàn','vanban'],['Xuân Hòa','xuanhoa'],['Púng Luông','pungluong'],['Bảo Thắng','baothang']];
- const list=()=>SITES.map((x,i)=>[x[0],'https://'+x[1]+'.pages.dev/',PAL[i%PAL.length][0],PAL[i%PAL.length][1]]);
+ /* Quản trị → Điều khiển dải chạy (dai-chay.js) đặt tốc độ, chiều chạy, xã ẩn */
+ const CFG=window.__xaCfg={speed:34,dir:'r',hide:[],sites:SITES};
+ const list=()=>SITES.map((x,i)=>[x[0],'https://'+x[1]+'.pages.dev/',PAL[i%PAL.length][0],PAL[i%PAL.length][1],x[1]]).filter(x=>!CFG.hide.includes(x[4]));
  let XA=[];
  /* Ảnh chụp trang chủ thật của xã, kèm ?shot=1 để trang xã ẩn dải thông báo; dịch vụ WordPress mShots, ảnh đầu có thể chậm vài giây */
  /* VER: đổi số khi ảnh của 1 xã bị kẹt ảnh lỗi 404 trong cache mShots (chỉ xã đó chụp lại) */
@@ -6880,12 +6882,12 @@ document.addEventListener('keydown',function(e){const o=ov();if(e.key==='Escape'
   track.querySelectorAll('img').forEach(i=>{i.addEventListener('error',()=>i.remove());let n=0;const base=i.src;i.addEventListener('load',()=>{if(i.naturalWidth<200&&n<5){n++;setTimeout(()=>{i.src=base+'&r='+n},4000*n)}})});
   track.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));measure()};
  /* Chạy bằng JS: luôn tự chạy, vuốt/kéo được hai chiều, bấm vào trang vẫn không dừng */
- let off=0,period=1,vel=0,drag=null,moved=false,last=0;const SPEED=34;
+ let off=0,period=1,vel=0,drag=null,moved=false,last=0;
  function measure(){const n=track.children.length/2;period=n>0&&track.children[n]?track.children[n].offsetLeft-track.children[0].offsetLeft:1;if(period<1)period=1}
  const wrap=()=>{off=((off%period)+period)%period};
  const paint=()=>{track.style.transform='translate3d('+(-off).toFixed(2)+'px,0,0)'};
  function tick(t){const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
-  if(!drag){off+=-SPEED*dt+vel*dt;vel*=Math.pow(.05,dt);if(Math.abs(vel)<1)vel=0}
+  if(!drag){off+=(CFG.dir==='l'?1:-1)*CFG.speed*dt+vel*dt;vel*=Math.pow(.05,dt);if(Math.abs(vel)<1)vel=0}
   wrap();paint();requestAnimationFrame(tick)}
  box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag={x:e.clientX,o:off,t:performance.now(),lx:e.clientX,lt:performance.now()};moved=false;vel=0});
  window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;
@@ -6897,7 +6899,7 @@ document.addEventListener('keydown',function(e){const o=ov();if(e.key==='Escape'
  box.addEventListener('dragstart',e=>e.preventDefault());
  box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){off-=130;e.preventDefault()}else if(e.key==='ArrowRight'){off+=130;e.preventDefault()}});
  requestAnimationFrame(tick);
- strip.before(box);fill();let sig=JSON.stringify(XA.map(x=>x[1]));setInterval(()=>{const n=JSON.stringify(list().map(x=>x[1]));if(n!==sig){sig=n;fill()}},3000);let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const k0=track.children.length;fill()},300)});
+ strip.before(box);fill();let sig=JSON.stringify(XA.map(x=>x[1]));setInterval(()=>{const n=JSON.stringify(list().map(x=>x[1]));if(n!==sig){sig=n;fill()}},1000);let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const k0=track.children.length;fill()},300)});
 })();
 </script>
 <style id="authCss">
