@@ -6875,7 +6875,7 @@ document.addEventListener('keydown',function(e){const o=ov();if(e.key==='Escape'
  /* Ảnh chụp trang chủ thật của xã, kèm ?shot=1 để trang xã ẩn dải thông báo; dịch vụ WordPress mShots, ảnh đầu có thể chậm vài giây */
  /* VER: đổi số khi ảnh của 1 xã bị kẹt ảnh lỗi 404 trong cache mShots (chỉ xã đó chụp lại) */
  const VER={luongthinh:3,vanban:3,baoyen:4};
- const shot=(u,key)=>'https://s0.wp.com/mshots/v1/'+encodeURIComponent(u+'?shot=1&v='+(CFG.ver[key]||VER[key]||2))+'?w=360&h=225';
+ const shot=(u,key)=>'https://s0.wp.com/mshots/v1/'+encodeURIComponent(u+'?shot=1&v='+(CFG.ver[key]||VER[key]||2)+(CFG.ver[key]||key==='luongthinh'?'&popup=0':''))+'?w=360&h=225';/* popup=0: tắt popup ngày lễ trên trang xã để không che ảnh */
  /* mShots đang chụp thì trả ảnh tạm 400x300, chụp xong mới đúng 360x225: giấu ảnh tạm (hiện ô màu + tên xã), hỏi lại cách quãng tới khi có ảnh thật */
  const watch=(i,done)=>{let n=0;const base=i.src;i.style.opacity=0;i.addEventListener('load',()=>{if(i.naturalWidth===360){i.style.opacity=1;done&&done(true);return}if(n<9&&i.isConnected){n++;setTimeout(()=>{if(i.isConnected)i.src=base+'&r='+n},Math.min(8000,3000+1000*n))}else done&&done(false)});i.addEventListener('error',()=>{done&&done(false);if(!done)i.remove()})};
  CFG.shot=shot;CFG.watch=watch;
