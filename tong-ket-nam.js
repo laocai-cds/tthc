@@ -120,11 +120,69 @@
   const scope = list => (list.length === 12 ? 'Số liệu cả năm' : 'Số liệu ' + cover(list)) + (list.some(x => x.live) ? ', tháng ' + list.find(x => x.live).m + ' là số tạm tính' : '');
   /* Màu hạng trong tháng: 1–3 huy chương, 4–10 xanh lá, nửa trên xanh dương, nửa dưới xám, 10 đơn vị cuối đỏ */
   const rkCls = (k, n) => k <= 3 ? 'k' + k : k <= 10 ? 'kt' : k > n - 10 ? 'kl' : k <= n / 2 ? 'ku' : 'kd';
-  const RK_CSS = '.rk{display:inline-block!important;margin-top:2px;padding:1px 8px;border-radius:999px;font-weight:700;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rk.k1{background:#f5c842!important;color:#4a2f00!important}.rk.k2{background:#c9d2de!important;color:#26364d!important}.rk.k3{background:#eab08a!important;color:#54260b!important}.rk.kt{background:#d6f2e4!important;color:#0a6446!important}.rk.ku{background:#e0eaff!important;color:#1d4699!important}.rk.kd{background:#eceff4!important;color:#4a586d!important}.rk.kl{background:#fde0de!important;color:#a81d27!important}';
+  const PAL = { k1: ['#ffe88a', '#e9a61a', '#4a2f00'], k2: ['#f4f7fb', '#a9b9cc', '#22344d'], k3: ['#f9cfae', '#cf8450', '#4a1f06'], kt: ['#1fa873', '#087050', '#ffffff'], ku: ['#e4edff', '#c9dcff', '#17439b'], kd: ['#f1f4f8', '#e3e8f0', '#4a586d'], kl: ['#e8534f', '#b81f28', '#ffffff'] };
+  /* cùng thang màu tiến độ của bảng xếp hạng tháng: dưới 25% đỏ, 25–50 cam, 50–80 vàng, từ 80 xanh */
+  const lvCol = v => v >= .8 ? ['#0a7d55', '#35c48d'] : v >= .5 ? ['#a86f00', '#f2b632'] : v >= .25 ? ['#c4560c', '#f5924a'] : ['#c4262e', '#ee6a66'];
+  const TOP = ['#fff6d6', '#eff3f8', '#fdeee2'];
+  const RK_CSS = '.rk{display:inline-block!important;margin-top:3px;padding:2px 9px;border-radius:999px;font-weight:800;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(20,40,75,.08)}' + Object.keys(PAL).map(k => '.rk.' + k + '{background:linear-gradient(160deg,' + PAL[k][0] + ',' + PAL[k][1] + ')!important;color:' + PAL[k][2] + '!important}').join('') +
+    '.yb-t *,.yb-lg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.yb-t tbody tr:nth-child(even) td{background:#f7f9fc!important}.yb-t tbody tr:nth-child(odd) td{background:#fff!important}' + TOP.map((c, i) => '.yb-t tbody tr.t' + (i + 1) + ' td{background:' + c + '!important}').join('') +
+    '.yb-t .rk.no{min-width:28px;height:28px;line-height:28px;margin:0;padding:0 4px;box-sizing:border-box;text-align:center}.yb-t .bar{display:block;width:86px;max-width:100%;height:6px;margin:4px auto 0;border-radius:6px;background:#e6ebf2;overflow:hidden}.yb-t .bar i{display:block;height:100%;border-radius:6px}.yb-t .full{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;background:#eef1f6;color:#4a586d}.yb-t .full.f{background:#d3f3e3;color:#07623f}';
   const LEGEND = '<span class="yb-lg">Màu hạng tháng: <small class="rk k1">1</small> <small class="rk k2">2</small> <small class="rk k3">3</small> <small class="rk kt">4–10</small> <small class="rk ku">nửa trên</small> <small class="rk kd">nửa dưới</small> <small class="rk kl">10 đơn vị cuối</small></span>';
   function tableHtml(list, rows) {
     return '<table class="yb-t"><thead><tr><th>Hạng</th><th class="l">Đơn vị</th><th>Tiến độ cả năm</th>' + list.map(x => '<th>Tháng ' + x.m + (x.live ? '<br><small>tạm tính</small>' : '') + '</th>').join('') + '<th>Số tháng đạt 100% đảng phí</th><th>Hạng tháng cao nhất</th></tr></thead><tbody>' +
-      rows.map(r => '<tr data-n="' + esc(normalizeRankingSearch(r.unit)) + '"><td><b>' + r.rank + '</b></td><td class="l">' + esc(r.unit) + '</td><td class="s">' + pc(r.avg) + '</td>' + r.rs.map((q, i) => '<td>' + (q ? pc(q.avg) + '<br><small class="rk ' + rkCls(q.rank, list[i].total) + '">hạng ' + q.rank + '</small>' : '—') + '</td>').join('') + '<td>' + r.full + '/' + r.n + '</td><td>' + r.best + '</td></tr>').join('') + '</tbody></table>';
+      rows.map(r => {
+        const n = rows.length, c = lvCol(r.avg);
+        return '<tr class="t' + r.rank + '" data-n="' + esc(normalizeRankingSearch(r.unit)) + '"><td><b class="rk no ' + rkCls(r.rank, n) + '">' + r.rank + '</b></td><td class="l"><b>' + esc(r.unit) + '</b></td><td class="s"><b style="color:' + c[0] + '">' + pc(r.avg) + '</b><span class="bar"><i style="width:' + Math.min(100, r.avg * 100).toFixed(1) + '%;background:linear-gradient(90deg,' + c[1] + ',' + c[0] + ')"></i></span></td>' +
+          r.rs.map((q, i) => '<td>' + (q ? '<b style="color:' + lvCol(q.avg)[0] + '">' + pc(q.avg) + '</b><br><small class="rk ' + rkCls(q.rank, list[i].total) + '">hạng ' + q.rank + '</small>' : '—') + '</td>').join('') +
+          '<td><span class="full' + (r.full === r.n ? ' f' : '') + '">' + (r.full === r.n ? '★ ' : '') + r.full + '/' + r.n + '</span></td><td><b class="rk no ' + rkCls(r.best, n) + '">' + r.best + '</b></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  /* ---------- Ảnh bảng xếp hạng cả năm: vẽ thẳng bằng canvas, đầy đủ n đơn vị đầu ---------- */
+  async function tableImage(list, rows, n) {
+    const img = await logo(), R = rows.slice(0, n), cw = 128, X0 = 40, wNo = 80, wN = 430, wA = 170, wF = 150, W = X0 * 2 + wNo + wN + wA + cw * list.length + wF, hh = 66, rh = 62, top = 190, H = top + hh + rh * R.length + 110;
+    const c = document.createElement('canvas'), k = Math.min(1.5, 16000 / H, 4096 / W); c.width = Math.round(W * k); c.height = Math.round(H * k);
+    const g = c.getContext('2d'); g.scale(k, k); g.textBaseline = 'middle';
+    const F = (w, z) => { g.font = w + ' ' + z + 'px "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif'; };
+    const T = (t, x, y, col, al) => { g.fillStyle = col; g.textAlign = al || 'center'; g.fillText(t, x, y); };
+    const grad = (x, y, w, h, a, b, hz) => { const q = hz ? g.createLinearGradient(x, y, x + w, y) : g.createLinearGradient(x, y, x, y + h); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+    const pill = (x, y, w, h, fill) => { const q = Math.min(h, w) / 2; g.beginPath(); g.arc(x + q, y + h / 2, q, Math.PI / 2, Math.PI * 1.5); g.arc(x + w - q, y + h / 2, q, -Math.PI / 2, Math.PI / 2); g.closePath(); g.fillStyle = fill; g.fill(); };
+    const chip = (t, cx, cy, cls, z, h) => { const p = PAL[cls]; F(800, z); const w = Math.max(h, g.measureText(t).width + 18); pill(cx - w / 2, cy - h / 2, w, h, grad(0, cy - h / 2, 0, h, p[0], p[1])); T(t, cx, cy + 1, p[2]); };
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = grad(0, 0, W, top, '#6f0c13', '#c01a24', true); g.fillRect(0, 0, W, top - 6); g.fillStyle = grad(0, 0, W, 0, '#e9a61a', '#ffe88a', true); g.fillRect(0, top - 6, W, 6);
+    let tx = X0; if (img) { const q = Math.min(120 / img.width, 100 / img.height); g.drawImage(img, X0, 40, img.width * q, img.height * q); tx = X0 + img.width * q + 24; }
+    F(800, 38); T('BẢNG XẾP HẠNG CẢ NĂM ' + list[0].y, tx, 58, '#ffd76a', 'left');
+    F(600, 20); T('Tiến độ 04 thủ tục hành chính của Đảng trên môi trường điện tử', tx, 100, '#ffffff', 'left');
+    F(500, 18); T(scope(list) + (n < rows.length ? ' · ' + R.length + ' đơn vị dẫn đầu trên ' + rows.length : ' · ' + rows.length + ' đơn vị'), tx, 134, '#ffdfd8', 'left');
+    g.fillStyle = '#14294a'; g.fillRect(X0, top + 14, W - X0 * 2, hh - 14);
+    const cx = [X0 + wNo / 2, X0 + wNo + 12, X0 + wNo + wN + wA / 2], mx = i => X0 + wNo + wN + wA + cw * (i + .5), fx = X0 + wNo + wN + wA + cw * list.length + wF / 2, hy = top + 14 + (hh - 14) / 2;
+    F(700, 17); T('Hạng', cx[0], hy, '#fff'); T('Đơn vị', cx[1], hy, '#fff', 'left'); T('Tiến độ cả năm', cx[2], hy, '#fff');
+    list.forEach((x, i) => { F(700, 17); T('Tháng ' + x.m, mx(i), x.live ? hy - 9 : hy, '#fff'); if (x.live) { F(500, 13); T('tạm tính', mx(i), hy + 12, '#ffd76a'); } });
+    F(700, 15); T('Số tháng đạt', fx, hy - 9, '#fff'); T('100% đảng phí', fx, hy + 11, '#fff');
+    R.forEach((r, i) => {
+      const y = top + hh + i * rh, m = y + rh / 2, lc = lvCol(r.avg);
+      g.fillStyle = i < 3 ? TOP[i] : i % 2 ? '#f7f9fc' : '#ffffff'; g.fillRect(X0, y, W - X0 * 2, rh); g.fillStyle = '#e1e7f0'; g.fillRect(X0, y + rh - 1, W - X0 * 2, 1);
+      chip(String(r.rank), cx[0], m, rkCls(r.rank, rows.length), 18, 36);
+      let z = 20; do F(700, z); while (g.measureText(r.unit).width > wN - 24 && --z > 12); T(r.unit, cx[1], m, '#172c4a', 'left');
+      F(800, 22); T(pc(r.avg), cx[2], m - 8, lc[0]); pill(cx[2] - 60, m + 12, 120, 7, '#e6ebf2'); if (r.avg > .03) pill(cx[2] - 60, m + 12, 120 * Math.min(1, r.avg), 7, grad(cx[2] - 60, 0, 120, 0, lc[1], lc[0], true));
+      r.rs.forEach((q, j) => { if (!q) { F(500, 16); T('—', mx(j), m, '#6b7a90'); return; } F(700, 17); T(pc(q.avg), mx(j), m - 13, lvCol(q.avg)[0]); chip('hạng ' + q.rank, mx(j), m + 13, rkCls(q.rank, list[j].total), 13, 21); });
+      const f = r.full === r.n; F(800, 17); const t = (f ? '★ ' : '') + r.full + '/' + r.n, w = g.measureText(t).width + 24; pill(fx - w / 2, m - 14, w, 28, f ? '#d3f3e3' : '#eef1f6'); T(t, fx, m + 1, f ? '#07623f' : '#4a586d');
+    });
+    const fy = top + hh + rh * R.length; F(400, 14); T('Điểm cả năm là trung bình cộng tiến độ bình quân 04 thủ tục của các tháng có số liệu.', W / 2, fy + 34, '#5b6b80');
+    F(600, 15); T('Hệ thống tự động tổng hợp · laocai-tthc.pages.dev · ' + stamp(), W / 2, fy + 66, '#5b6b80');
+    return c;
+  }
+  function openImage(list, rows) {
+    const bk = document.createElement('div'); bk.className = 'yb-img';
+    const opts = [10, 20, 50].filter(v => v < rows.length).concat(rows.length);
+    bk.innerHTML = '<div class="yb-ib"><label>Số đơn vị <select>' + opts.map(v => '<option value="' + v + '">' + (v === rows.length ? 'Tất cả ' + v + ' đơn vị' : 'Top ' + v) + '</option>').join('') + '</select></label><button type="button" data-i="save">⬇ Tải ảnh</button><button type="button" data-i="copy">📋 Chép ảnh</button><button type="button" data-i="x">Đóng</button></div><div class="yb-iv"><img alt="Ảnh bảng xếp hạng cả năm"></div>';
+    let b = null, url = '', seq = 0; const sel = bk.querySelector('select'), im = bk.querySelector('img'), cp = bk.querySelector('[data-i=copy]'), sv = bk.querySelector('[data-i=save]');
+    const draw = async () => { const id = ++seq; b = null; sv.disabled = cp.disabled = true; cp.textContent = '📋 Chép ảnh'; try { const q = await blob(await tableImage(list, rows, Number(sel.value))); if (id !== seq) return; b = q; if (url) URL.revokeObjectURL(url); im.src = url = URL.createObjectURL(q); sv.disabled = cp.disabled = false; } catch (e) { console.error(e); alert('Không tạo được ảnh, hãy thử chọn ít đơn vị hơn.'); } };
+    sel.onchange = draw;
+    bk.onclick = e => { e.stopPropagation(); const a = e.target.dataset && e.target.dataset.i;
+      if (a === 'x') { seq++; if (url) URL.revokeObjectURL(url); bk.remove(); }
+      if (a === 'save' && b) rptDownload(b, 'bang-xep-hang-nam-' + list[0].y + (Number(sel.value) < rows.length ? '-top' + sel.value : '') + '.png');
+      if (a === 'copy' && b) { const no = () => { cp.textContent = 'Không chép được, hãy tải ảnh'; }; try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => { cp.textContent = '✔ Đã chép'; }, no); } catch (_) { no(); } } };
+    document.getElementById('ybOv').appendChild(bk); draw();
   }
   function tableXlsx(list, rows) {
     const H = v => ({ v, s: 3 }), T = v => ({ v, s: 4 }), N = v => ({ v, s: 5 }), y = list[0].y, nc = 5 + list.length * 2;
@@ -144,19 +202,21 @@
 .yb-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;background:linear-gradient(120deg,#6f0c13,#b3111b);color:#fff}
 .yb-h>div{flex:1 1 260px;min-width:0}.yb-h h2{margin:0;font-size:17px;color:#fff}.yb-h p{margin:2px 0 0;font-size:12px;color:#ffdfd8}
 .yb-h button,.yb-h select,.yb-h input{box-sizing:border-box;height:34px;padding:0 12px;border:0;border-radius:9px;font:700 12.5px "Segoe UI",Arial,sans-serif;background:#fff;color:#243247}.yb-h button{cursor:pointer}.yb-h input{width:170px;font-weight:500}
-.yb-h button.x{background:#12875f;color:#fff}.yb-h button:disabled{opacity:.5;cursor:default}
+.yb-h button.x{background:#12875f;color:#fff}.yb-h button.g{background:linear-gradient(110deg,#ffe88a,#e9a61a);color:#4a2f00}.yb-h button:disabled{opacity:.5;cursor:default}
 .yb-b{flex:1;min-height:120px;overflow:auto}.yb-m{padding:36px 16px;text-align:center;color:#5b6b80}.yb-n{margin:0;padding:8px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e7ebf2;font-size:12px;color:#5b6b80}
 .yb table.yb-t{width:100%;border-collapse:separate;border-spacing:0}.yb .yb-t th{position:sticky;top:0;z-index:1;padding:8px 6px;background:#14294a;color:#fff;font-size:11.5px;text-align:center}.yb .yb-t th small{font-weight:500;color:#ffd76a}
 .yb .yb-t td{padding:5px 6px;border-bottom:1px solid #e7ebf2;text-align:center;font-variant-numeric:tabular-nums}.yb .yb-t .l{text-align:left}.yb .yb-t td.l{font-weight:700}.yb .yb-t td.s{font-weight:800;color:#b3111b;font-size:14px}.yb .yb-t td small{display:block;font-size:11px;color:#6b7a90}
 .yb .yb-t tr[hidden]{display:none}
+.yb .yb-t td b{font-weight:800}
+.yb-img{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;gap:10px;padding:12px;background:rgba(10,18,34,.86)}.yb-ib{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;color:#fff;font:600 13px "Segoe UI",Arial,sans-serif}.yb-ib button,.yb-ib select{height:36px;padding:0 14px;border:0;border-radius:9px;font:700 13px "Segoe UI",Arial,sans-serif;background:#fff;color:#243247;cursor:pointer}.yb-ib button:disabled{opacity:.5}.yb-iv{flex:1;min-height:0;overflow:auto;text-align:center}.yb-iv img{max-width:min(1000px,100%);height:auto;border-radius:8px}
 @media(max-width:640px){.yb-ov{padding:0}.yb{height:100vh;height:100dvh;max-height:none;border-radius:0}.yb-h input{flex:1 1 120px;width:auto}}`;
   function openTable() {
     const old = document.getElementById('ybOv'); if (old) old.remove();
     if (!document.getElementById('ybCss')) { const s = document.createElement('style'); s.id = 'ybCss'; s.textContent = CSS + RK_CSS; document.head.appendChild(s); }
     const Y = new Date().getFullYear(), ov = document.createElement('div'); ov.className = 'yb-ov'; ov.id = 'ybOv';
-    ov.innerHTML = '<section class="yb" role="dialog" aria-modal="true" aria-label="Bảng xếp hạng cả năm"><header class="yb-h"><div><h2>🏆 Bảng xếp hạng cả năm</h2><p></p></div><input type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><select aria-label="Chọn năm">' + Array.from({ length: Math.max(1, Y - 2025) }, (_, i) => '<option value="' + (Y - i) + '">Năm ' + (Y - i) + '</option>').join('') + '</select><button type="button" class="x" data-a="xlsx">⬇ Xuất Excel</button><button type="button" data-a="print">🖨 In / Lưu PDF</button><button type="button" data-a="close" aria-label="Đóng">✕</button></header><div class="yb-b"></div><p class="yb-n">' + LEGEND + '<br>' + RULE + '</p></section>';
+    ov.innerHTML = '<section class="yb" role="dialog" aria-modal="true" aria-label="Bảng xếp hạng cả năm"><header class="yb-h"><div><h2>🏆 Bảng xếp hạng cả năm</h2><p></p></div><input type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><select aria-label="Chọn năm">' + Array.from({ length: Math.max(1, Y - 2025) }, (_, i) => '<option value="' + (Y - i) + '">Năm ' + (Y - i) + '</option>').join('') + '</select><button type="button" class="x" data-a="xlsx">⬇ Xuất Excel</button><button type="button" class="g" data-a="img">🖼 Xuất ảnh</button><button type="button" data-a="print">🖨 In / Lưu PDF</button><button type="button" data-a="close" aria-label="Đóng">✕</button></header><div class="yb-b"></div><p class="yb-n">' + LEGEND + '<br>' + RULE + '</p></section>';
     document.body.appendChild(ov);
-    const $ = q => ov.querySelector(q), body = $('.yb-b'), sub = $('.yb-h p'), sel = $('select'), inp = $('input'), acts = [$('[data-a=xlsx]'), $('[data-a=print]')];
+    const $ = q => ov.querySelector(q), body = $('.yb-b'), sub = $('.yb-h p'), sel = $('select'), inp = $('input'), acts = [$('[data-a=xlsx]'), $('[data-a=img]'), $('[data-a=print]')];
     let list = null, rows = null, seq = 0;
     const filter = () => { const k = normalizeRankingSearch(inp.value); body.querySelectorAll('tr[data-n]').forEach(t => { t.hidden = !!k && !t.dataset.n.includes(k); }); };
     const load = async () => {
@@ -169,10 +229,10 @@
       } catch (e) { console.error(e); if (id === seq) body.innerHTML = '<p class="yb-m">Không tải được số liệu, hãy đóng và mở lại.</p>'; }
     };
     const close = () => { seq++; ov.remove(); window.removeEventListener('keydown', key, true); };
-    const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } else if (e.key === '/') e.stopPropagation(); };
+    const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); const im = ov.querySelector('.yb-img [data-i=x]'); if (im) im.click(); else close(); } else if (e.key === '/') e.stopPropagation(); };
     window.addEventListener('keydown', key, true);
     sel.onchange = load; inp.oninput = filter;
-    ov.onclick = e => { const b = e.target.closest('[data-a]'), a = e.target === ov ? 'close' : b && b.dataset.a; if (a === 'close') close(); else if (a === 'xlsx' && list) rptDownload(tableXlsx(list, rows), 'bang-xep-hang-nam-' + list[0].y + '.xlsx'); else if (a === 'print' && list) tablePrint(list, rows); };
+    ov.onclick = e => { const b = e.target.closest('[data-a]'), a = e.target === ov ? 'close' : b && b.dataset.a; if (a === 'close') close(); else if (a === 'xlsx' && list) rptDownload(tableXlsx(list, rows), 'bang-xep-hang-nam-' + list[0].y + '.xlsx'); else if (a === 'img' && list) openImage(list, rows); else if (a === 'print' && list) tablePrint(list, rows); };
     load();
   }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#tpYear')) openTable(); });
