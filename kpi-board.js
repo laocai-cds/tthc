@@ -26,14 +26,14 @@
   cardsEl.before(board);
 
   /* ---------- tính số liệu ---------- */
-  var LOW = 0.2; /* chỉ số thấp: tiến độ một thủ tục dưới 20% */
+  var lowPct = function () { return typeof ng === 'function' ? ng('low') : 20; }; /* chỉ số thấp: tiến độ một thủ tục dưới mức này (Quản trị → Cấu hình trang) */
   function need() {
     var map = new Map();
     data.procedures.forEach(function (p) {
       p.units.forEach(function (u) {
         var name = String(u.unit || '').trim(); if (!name) return;
         var noOwner = !u.owner, noGuide = u.guided !== 'Có';
-        var pv = progressM(p, u), isLow = pv < LOW;
+        var pv = progressM(p, u), isLow = pv < lowPct() / 100;
         if (!noOwner && !noGuide && !isLow) return;
         var it = map.get(name) || { name: name, owner: [], guide: [], low: [] };
         var label = p.short || p.name || '';
@@ -92,7 +92,7 @@
       tile('prog', 'in-progress', 'Đang triển khai', nf(s.started), pc(sh.o) + ' số lượt đã phát sinh tiến độ') +
       tile('none', 'not-started', 'Chưa triển khai', nf(s.none), pc(sh.r) + ' số lượt chưa phát sinh') +
       tile('sum', 'sum', 'Tổng hợp', nf(s.dvc) + '<small>/' + nf(s.dvct) + '</small>', 'Tài khoản DVC đã tạo · hồ sơ · ngân hàng', true) +
-      tile('todo', 'need', 'Cần đôn đốc', nf(s.need.length), 'Chưa có cán bộ phụ trách, chưa hướng dẫn quy trình hoặc chỉ số thấp (&lt;20%)') +
+      tile('todo', 'need', 'Cần đôn đốc', nf(s.need.length), 'Chưa có cán bộ phụ trách, chưa hướng dẫn quy trình hoặc chỉ số thấp (&lt;' + lowPct() + '%)') +
       '</div>';
     document.documentElement.classList.add('kb-on');
   }

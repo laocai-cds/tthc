@@ -45,8 +45,22 @@
     window[cb] = d => end(ok, d); s.onerror = () => end(no, new Error('Không kết nối được máy chủ')); s.src = API + q + '&callback=' + cb; document.head.appendChild(s);
   });
   const remember = c => { try { localStorage.setItem(CK, JSON.stringify(c)); } catch (e) { /* bộ nhớ bị chặn */ } };
-  try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.bars) apply(c.bars); } catch (e) { /* bản nhớ hỏng: chờ máy chủ */ }
-  setTimeout(() => jsonp('?action=popup_get').then(d => { if (d && d.ok && !document.getElementById('dcOv')) { remember(d.cfg || {}); apply((d.cfg || {}).bars); } }, () => { }), 1500);
+  try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.bars) { apply(c.bars); if (window.SiteCfg) SiteCfg.apply(c.bars.site); } } catch (e) { /* bản nhớ hỏng: chờ máy chủ */ }
+  setTimeout(() => jsonp('?action=popup_get').then(d => { if (d && d.ok && !document.getElementById('dcOv') && !document.getElementById('scOv')) { const b = (d.cfg || {}).bars; remember(d.cfg || {}); apply(b); if (window.SiteCfg) SiteCfg.apply((b || {}).site); } }, () => { }), 1500);
+
+  /* Lưu dùng chung cho Điều khiển dải chạy và Cấu hình trang: đọc bản mới nhất trên máy chủ, chỉ sửa phần của mình, ghi rồi đọc lại để chắc */
+  async function store(edit) {
+    const tk = window.AUTH && AUTH.fresh ? await AUTH.fresh() : ''; if (!tk) throw new Error('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.');
+    const cur = await jsonp('?action=popup_get'); if (!cur || !cur.ok) throw new Error('Không đọc được cấu hình hiện tại nên chưa lưu.');
+    const cfg = Object.assign({}, cur.cfg), b = Object.assign({}, cfg.bars); edit(b); b.v = Date.now(); cfg.bars = b;
+    if (JSON.stringify(b).length > 2000) throw new Error('Cấu hình quá dài, hãy xóa bớt xã tự thêm trên slide rồi lưu lại.');
+    const r = await jsonp('?action=popup_set&idToken=' + encodeURIComponent(tk) + '&cfg=' + encodeURIComponent(JSON.stringify(cfg)));
+    if (!r || !r.ok) throw new Error(r && r.error === 'forbidden' ? 'Tài khoản chưa đủ quyền.' : 'Máy chủ báo lỗi: ' + ((r && r.error) || 'không rõ'));
+    const chk = await jsonp('?action=popup_get');
+    if (!(chk && chk.cfg && chk.cfg.bars && chk.cfg.bars.v === b.v)) throw new Error('Máy chủ chưa giữ cấu hình này, cần cập nhật Apps Script “Input DangPhi”. Chưa lưu được cho mọi người.');
+    remember(chk.cfg); return chk.cfg.bars;
+  }
+  window.BarStore = { save: store, load: () => jsonp('?action=popup_get').then(d => { if (!d || !d.ok) throw new Error('Không tải được cấu hình.'); return (d.cfg || {}).bars || {}; }) };
 
   /* ---------- cửa sổ điều khiển ---------- */
   const CSS = '#dcOv{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(15,25,40,.5)}#dcBox{box-sizing:border-box;width:min(680px,100%);max-height:96vh;max-height:96dvh;overflow:auto;padding:16px 20px 0;border-radius:16px;background:#fff;color:#26354d;font:14px/1.45 "Segoe UI",Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)}#dcBox h3{margin:0 0 4px;font-size:18px}#dcBox p{margin:0 0 10px;font-size:13px;color:#5d6b82}#dcBox label.l,#dcBox div.l{display:block;margin:0 0 10px;font-size:13px;font-weight:600}#dcBox .l>select,#dcBox .l>input:not([type=checkbox]){display:block;box-sizing:border-box;width:100%;height:36px;margin-top:3px;padding:0 9px;border:1px solid #c9d3e0;border-radius:8px;font:14px "Segoe UI",Arial,sans-serif;background:#fff;color:#26354d}#dcBox .ck{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600}#dcBox .ck input{width:18px;height:18px;margin:0}#dcBox .g{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:560px){#dcBox .g{grid-template-columns:1fr}}' +
@@ -54,7 +68,7 @@
     '#dcPv{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;min-height:38px;margin:4px 0 12px;padding:6px 12px;box-sizing:border-box;border-radius:14px;font:800 13px "Segoe UI",Arial,sans-serif;text-align:center}#dcPv.off{opacity:.35;text-decoration:line-through}#dcPv span+span{padding:3px 12px;border-radius:8px}#dcBox .a{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 14px;border-top:1px solid #e3e9f1;background:#fff}#dcBox .a button{height:38px;padding:0 16px;border:1px solid #c9d3e0;border-radius:9px;background:#fff;color:#26354d;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}#dcBox .a .s{border-color:#14294a;background:#14294a;color:#fff}#dcBox button:disabled{opacity:.5}#dcMsg{flex:1 1 200px;font-size:13px;color:#0a6446}#dcMsg.bad{color:#b01218}';
   function open() {
     if (document.getElementById('dcOv')) return;
-    let cfg = null, o = clean(null), saved = o, k = 'nam', busy = false;
+    let o = clean(null), saved = o, k = 'nam', busy = false;
     const ov = document.createElement('div'); ov.id = 'dcOv';
     ov.innerHTML = '<style>' + CSS + '</style><div id="dcBox" role="dialog" aria-modal="true" aria-labelledby="dcT"><h3 id="dcT">🎞 Điều khiển dải chạy</h3><p>Các dải ở đầu trang Tổng quan. Bấm Lưu để áp dụng cho mọi người truy cập (tải lại trang là thấy).</p>' +
       '<label class="l">Dải cần chỉnh<select data-f="k">' + Object.keys(NAMES).map(x => '<option value="' + x + '">' + NAMES[x] + '</option>').join('') + '</select></label><div id="dcPv" aria-hidden="true"></div><label class="ck"><input type="checkbox" data-f="on"> Hiện dải này trên trang</label>' +
@@ -115,14 +129,8 @@
     async function doSave() {
       busy = true; save.disabled = true; msg('Đang lưu…');
       try {
-        const tk = window.AUTH && AUTH.fresh ? await AUTH.fresh() : ''; if (!tk) throw new Error('Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.');
-        const cur = await jsonp('?action=popup_get'); if (!cur || !cur.ok) throw new Error('Không đọc được cấu hình hiện tại nên chưa lưu.');
-        cfg = Object.assign({}, cur.cfg); cfg.bars = Object.assign(clean(o), { v: Date.now() }); if (JSON.stringify(cfg.bars).length > 2000) throw new Error('Danh sách xã thêm quá dài, hãy xóa bớt rồi lưu lại.');
-        const r = await jsonp('?action=popup_set&idToken=' + encodeURIComponent(tk) + '&cfg=' + encodeURIComponent(JSON.stringify(cfg)));
-        if (!r || !r.ok) throw new Error(r && r.error === 'forbidden' ? 'Tài khoản chưa đủ quyền.' : 'Máy chủ báo lỗi: ' + ((r && r.error) || 'không rõ'));
-        const chk = await jsonp('?action=popup_get');
-        if (!(chk && chk.cfg && chk.cfg.bars && chk.cfg.bars.v === cfg.bars.v)) throw new Error('Máy chủ chưa nhận mục “dải chạy”, cần cập nhật Apps Script “Input DangPhi”. Chưa lưu được cho mọi người.');
-        remember(chk.cfg); saved = clean(chk.cfg.bars); o = clean(chk.cfg.bars); fill(); msg('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN'));
+        const nb = await store(b => Object.assign(b, clean(o)));
+        saved = clean(nb); o = clean(nb); fill(); msg('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN'));
       } catch (e) { msg(String((e && e.message) || e), true); }
       finally { busy = false; save.disabled = false; }
     }

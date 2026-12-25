@@ -3,11 +3,11 @@
  * Nguồn 2 (cần Apps Script HoSoChoXuLy.gs bản có action=hoso_ton): số hồ sơ chờ xử lý quá N ngày / quá hạn, chỉ là số đếm
  *   theo đơn vị, không có họ tên hay số định danh. Chưa có nguồn này thì popup chỉ hiện nguồn 1.
  * Ngưỡng chung cho mọi người: từ chối >= 1% với ít nhất 1 hồ sơ tiếp nhận; tồn quá 3 ngày; hoặc còn từ 10 hồ sơ chưa xong (cộng cả 3 thủ tục).
- * Đổi ở ô nhập rồi "Áp dụng" chỉ có tác dụng đến khi tải lại trang; muốn đổi cho mọi người phải sửa cfg bên dưới. */
+ * Đổi ở ô nhập rồi "Áp dụng" chỉ có tác dụng đến khi tải lại trang; đổi cho mọi người: Quản trị → Cấu hình trang → Cảnh báo tồn (cau-hinh.js gọi setCfg). */
 (function () {
   'use strict';
   var LSK = 'tthc.alertTon.cfg';
-  var cfg = { rate: 1, min: 1, days: 3, pend: 10 };
+  var cfg = Object.assign({ rate: 1, min: 1, days: 3, pend: 10 }, window.ALERT_CFG || {});
   try { localStorage.removeItem(LSK); } catch (e) {} /* bỏ ngưỡng riêng đã lưu trên máy từ bản cũ */
   var aged = null, agedAt = '', agedFor = 0, ov = null, chip = null, query = '';
 
@@ -318,5 +318,6 @@
   var tries = 0, iv = setInterval(function () { tries++; if (typeof data !== 'undefined' && typeof effU === 'function' && mountChip()) { clearInterval(iv); loadAged().then(refreshChip); refreshChip(); setInterval(autoRefresh, 120000); setInterval(function () { try { refreshChip(); } catch (e) {} }, 60000);  } else if (tries > 80) clearInterval(iv); }, 500);
   /* Mở thẳng popup khi vào bằng ?alert=1 (nút "Cảnh báo tồn" trong app Android) */
   try { if (/[?&]alert=1/.test(location.search)) setTimeout(function () { try { open(); } catch (e) {} }, 3000); } catch (e) {}
-  window.AlertTon = { compute: compute, text: zaloText, open: open, refresh: refreshChip };
+  window.AlertTon = { compute: compute, text: zaloText, open: open, refresh: refreshChip,
+    setCfg: function (c) { var d = cfg.days; cfg.rate = c.rate; cfg.min = c.min; cfg.days = c.days; cfg.pend = c.pend; var up = function () { try { refreshChip(); if (ov && ov.classList.contains('open')) render(); } catch (e) {} }; up(); if (d !== cfg.days) loadAged().then(up); } };
 })();
