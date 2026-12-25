@@ -60,7 +60,7 @@
     const z = document.querySelector('.adp-foot a.adp-btn:not(.pri)'), g = document.querySelector('.adp-foot a.adp-btn.pri');
     if (z) { z.hidden = !p; z.style.display = p ? '' : 'none'; z.href = 'https://zalo.me/' + p; } if (g) { g.hidden = !p; g.style.display = p ? '' : 'none'; g.href = 'tel:' + p; g.textContent = '📞 Gọi ' + pt; }
   }
-  window.SiteCfg = { apply };
+  window.SiteCfg = { apply, clean };
 
   /* ---------- cửa sổ cấu hình ---------- */
   const TABS = { al: '🔴 Cảnh báo tồn', bl: '🧩 Khối Tổng quan', ng: '🎯 Ngưỡng khen, nhắc', lh: '☎️ Liên hệ' };
@@ -73,7 +73,7 @@
     if (document.getElementById('scOv')) return;
     let o = clean(null), saved = o, t = 'al', busy = false, ready = false; const bad = new Set();
     const ov = document.createElement('div'); ov.id = 'scOv';
-    ov.innerHTML = '<style>' + CSS + '</style><div id="scBox" role="dialog" aria-modal="true" aria-labelledby="scT"><h3 id="scT">⚙️ Cấu hình trang</h3><div id="scTabs" role="tablist">' + Object.keys(TABS).map(k => '<button type="button" role="tab" data-t="' + k + '">' + TABS[k] + '</button>').join('') + '</div><p></p><div id="scBody"></div><div class="a"><button type="button" class="s" data-a="save" disabled>💾 Lưu</button><button type="button" data-a="reset">Thẻ này về mặc định</button><button type="button" data-a="x">Đóng</button><span id="scMsg" role="status">Đang tải cấu hình…</span></div></div>';
+    ov.innerHTML = '<style>' + CSS + '</style><div id="scBox" role="dialog" aria-modal="true" aria-labelledby="scT"><h3 id="scT">⚙️ Cấu hình trang</h3><div id="scTabs" role="tablist">' + Object.keys(TABS).map(k => '<button type="button" role="tab" data-t="' + k + '">' + TABS[k] + '</button>').join('') + '</div><p></p><div id="scBody"></div><div class="a"><button type="button" class="s" data-a="save" disabled>💾 Lưu</button><button type="button" data-a="reset">Thẻ này về mặc định</button><button type="button" data-a="hist">↩ Bản trước</button><button type="button" data-a="x">Đóng</button><span id="scMsg" role="status">Đang tải cấu hình…</span></div></div>';
     document.body.appendChild(ov);
     const body = ov.querySelector('#scBody'), save = ov.querySelector('[data-a=save]'), msg = (m, er) => { const e = ov.querySelector('#scMsg'); e.textContent = m; e.className = er ? 'bad' : ''; };
     const copy = x => JSON.parse(JSON.stringify(x)), touch = () => { apply(o); msg('Chưa lưu'); };
@@ -102,7 +102,7 @@
       if (e.target === ov) return close(); const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.t) { if (bad.size) return msg('Có ô chưa đúng, hãy sửa trước khi chuyển thẻ.', true); t = b.dataset.t; draw(); }
       else if (b.dataset.m) { const L = o.bl.ord, i = L.indexOf(b.dataset.k), j = i + Number(b.dataset.m); if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; draw(); touch(); const f = body.querySelector('[data-k="' + b.dataset.k + '"][data-m="' + b.dataset.m + '"]'); if (f && !f.disabled) f.focus(); }
-      else if (b.dataset.a === 'x') close(); else if (b.dataset.a === 'save') doSave(); else if (b.dataset.a === 'reset') { o[t] = copy(clean(null)[t]); draw(); apply(o); msg('Đã đưa thẻ này về mặc định, bấm Lưu để áp dụng'); }
+      else if (b.dataset.a === 'hist') { if (busy) return; if (JSON.stringify(o) !== JSON.stringify(saved)) return msg('Đang có chỗ chưa lưu. Hãy Lưu, hoặc Đóng rồi mở lại để bỏ, trước khi xem bản trước.', true); close(); window.BarStore.history(); } else if (b.dataset.a === 'x') close(); else if (b.dataset.a === 'save') doSave(); else if (b.dataset.a === 'reset') { o[t] = copy(clean(null)[t]); draw(); apply(o); msg('Đã đưa thẻ này về mặc định, bấm Lưu để áp dụng'); }
     });
     draw();
     window.BarStore.load().then(b => { saved = clean(b.site); o = copy(saved); draw(); apply(o); msg(''); ready = true; save.disabled = false; }).catch(e => msg(String(e.message || e) + ' Đóng rồi mở lại để thử.', true));
