@@ -1,7 +1,7 @@
 /* Service worker của DVC Lào Cai: trang và dữ liệu ưu tiên mạng (luôn lấy bản mới nhất), mất mạng mới dùng bản lưu.
    Tệp có ?v=... lấy thẳng bản đã lưu cho nhanh, nên SỬA TỆP NÀO PHẢI ĐỔI ?v= CỦA TỆP ĐÓ và tăng số CACHE bên dưới.
    Không bao giờ lưu yêu cầu tới Google Sheets / Apps Script / Firebase / gqtthc (khác nguồn gốc). */
-const CACHE = 'tthc-shell-v201';
+const CACHE = 'tthc-shell-v202';
 const SHELL = ['./app-mode.css', './app-mode.js', './status-popup.js', './alert-ton.js', './quan-tri-them.js', './panel-tiles.js', './panel-tiles.css','./kpi-board.js','./kpi-board.css', './', './manifest.webmanifest', './logo.png', './app-icons/icon-192.png', './app-icons/icon-512.png'];
 
 self.addEventListener('install', e => {
