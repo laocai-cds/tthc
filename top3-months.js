@@ -168,7 +168,7 @@
   }
 
   function wreath(num) {
-    return '<div class="tm-wr" aria-hidden="true"><img src="wreath-medal.png?v=1" alt="" width="338" height="301" decoding="async"><span class="lbl">THÁNG</span><span class="num">' + num + '</span></div>';
+    return '<div class="tm-wr" aria-hidden="true"><img src="wreath-medal.webp?v=1" alt="" width="338" height="301" decoding="async"><span class="lbl">THÁNG</span><span class="num">' + num + '</span></div>';
   }
 
   function pendHTML(k, first) {
