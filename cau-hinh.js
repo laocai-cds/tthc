@@ -11,7 +11,7 @@
     ng: { lead: [50, 1, 100, 'Đơn vị dẫn đầu, hai thủ tục chuyển sinh hoạt: từ (%)'], cu: [90, 1, 100, 'Đơn vị dẫn đầu, nhận xét nơi cư trú: từ (%)'], praise: [50, 1, 99, 'Biểu dương khi tiến độ bình quân trên (%)'], low: [20, 1, 100, 'Cần đôn đốc khi một thủ tục dưới (%)'], n: [10, 3, 15, 'Số đơn vị trong bảng tiến độ thấp nhất'] }
   };
   const LH = { sys: ['Hệ thống theo dõi thủ tục hành chính trong Đảng', 80, 'Tên hệ thống (chân trang)'], by: ['Mr. Dũng', 50, 'Người thiết kế, liên hệ'], org: ['Phòng CĐS-CY · Văn phòng Tỉnh ủy Lào Cai', 90, 'Đơn vị công tác (chân trang)'], phone: ['0826066007', 15, 'Điện thoại, Zalo (để trống thì ẩn nút gọi)'] };
-  const BLK = { hero: ['Khung đầu trang', '.content>.hero'], tm: ['Đơn vị tiêu biểu của tháng', '#tmRow'], mkb: ['Bảng điện tử tiến độ', '.content>.mkb'], cards: ['Các thẻ số liệu', '#cards,html body #kpiBoard'], hl: ['Mức độ hài lòng', '#hlCard'], tiles: ['Nút tiến độ theo thủ tục, tình hình tổng hợp', '#panelTiles'] };
+  const BLK = { hero: ['Khung đầu trang', '.content>.hero'], tm: ['Đơn vị tiêu biểu của tháng', '#tmRow'], mkb: ['Bảng điện tử tiến độ', '.content>.mkb'], cards: ['Các nút màu số liệu', '#cards,html body #kpiBoard,html body #panelTiles'], hl: ['Mức độ hài lòng', '#hlCard'] };
   const SUB = { map: ['Bản đồ tiến độ', '.hero>.hero-live'], low: ['Bảng đơn vị tiến độ thấp nhất', '#heroLow'], t1: ['Top 03 triển khai 04 thủ tục', '#leaderboard'], t2: ['Top 03 thu đảng phí', '#top3Dues'], t3: ['Top 03 thu tiền cao nhất', '#top3Money'] };
   const ORD = Object.keys(BLK), KEYS = ORD.concat(Object.keys(SUB));
   const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
