@@ -132,13 +132,15 @@
     function step() {
       if (!dg || !dg.on) return; const B = box.getBoundingClientRect(), foot = ov.querySelector('#scBox .a').offsetHeight;
       if (dg.y < B.top + 60) box.scrollTop -= 9; else if (dg.y > B.bottom - foot - 40) box.scrollTop = Math.min(dg.max, box.scrollTop + 9);   // không vượt chiều cao lúc đầu, vì mục đang kéo làm khung dài thêm
+      sort(); dg.raf = requestAnimationFrame(step);
+    }
+    function sort() {
       place(); const mid = e => { const q = e.getBoundingClientRect(); return q.top + q.height / 2; };
       for (let n = 0; n < 10; n++) {   // kéo nhanh có thể vượt qua nhiều mục một lúc
         const R = dg.it.getBoundingClientRect(), a = dg.it.previousElementSibling, z = dg.it.nextElementSibling;
         if (z && R.bottom > mid(z)) dg.it.parentNode.insertBefore(z, dg.it); else if (a && R.top < mid(a)) dg.it.parentNode.insertBefore(a, dg.it.nextSibling); else break;
         place();
       }
-      dg.raf = requestAnimationFrame(step);
     }
     function drop(ok) {
       if (!dg) return; const d = dg; dg = null; cancelAnimationFrame(d.raf); if (!d.on) return; vuaKeo = true; setTimeout(() => { vuaKeo = false; }, 60);
@@ -148,7 +150,7 @@
       const it = e.target.closest('.it'); if (dg || !it || e.button || e.target.closest('button,input') || (e.pointerType !== 'mouse' && !e.target.closest('.h'))) return;   // chạm: chỉ kéo ở tay nắm để còn cuộn được
       dg = { it, id: e.pointerId, y: e.clientY, y1: e.clientY, grab: e.clientY - it.getBoundingClientRect().top, dy: 0, on: false, max: box.scrollHeight - box.clientHeight };
     });
-    const mv = e => { if (!dg || e.pointerId !== dg.id) return; if (!ov.isConnected) { dg = null; return; } dg.y = e.clientY; if (!dg.on && Math.abs(dg.y - dg.y1) > 5) { dg.on = true; dg.it.classList.add('dg'); body.classList.add('dgs'); step(); } if (dg.on) e.preventDefault(); };
+    const mv = e => { if (!dg || e.pointerId !== dg.id) return; if (!ov.isConnected) { dg = null; return; } dg.y = e.clientY; if (!dg.on && Math.abs(dg.y - dg.y1) > 5) { dg.on = true; dg.it.classList.add('dg'); body.classList.add('dgs'); step(); } if (dg.on) { sort(); e.preventDefault(); } };
     ov.addEventListener('pointermove', mv); ov.addEventListener('pointerup', e => { if (dg && e.pointerId === dg.id) drop(true); }); ov.addEventListener('pointercancel', () => drop(false));
     ov.addEventListener('mouseleave', () => drop(true)); ov.addEventListener('click', e => { if (vuaKeo) { e.preventDefault(); e.stopPropagation(); } }, true);
     body.addEventListener('dragstart', e => e.preventDefault());
