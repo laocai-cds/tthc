@@ -1,9 +1,13 @@
-2026-12-26T07:15:44Z
-[xã Xuân Quang] trang chủ 246 ký tự
-  RSS https://xuanquang.laocai.gov.vn/rss: lỗi mismatched tag: line 1, column 234
-  RSS https://xuanquang.laocai.gov.vn/rss.xml: lỗi mismatched tag: line 1, column 234
-  RSS https://xuanquang.laocai.gov.vn/feed: lỗi mismatched tag: line 1, column 234
-  RSS https://xuanquang.laocai.gov.vn/rss/tin-tuc.rss: lỗi mismatched tag: line 1, column 234
-  RSS https://xuanquang.laocai.gov.vn/rss/home.rss: lỗi mismatched tag: line 1, column 234
-  trang chủ: 0 bài, 0 chuyên mục tin
-[xã Xuân Quang] giữ 0/0 bài có ngày đăng
+2026-12-26T14:14:10Z
+[xã Xuân Quang] trang chủ 302308 ký tự
+  RSS https://xuanquang.laocai.gov.vn/rss: lỗi mismatched tag: line 14, column 2
+  RSS https://xuanquang.laocai.gov.vn/rss.xml: lỗi HTTP Error 404: Not Found
+  RSS https://xuanquang.laocai.gov.vn/feed: lỗi mismatched tag: line 14, column 2
+  RSS https://xuanquang.laocai.gov.vn/rss/tin-tuc.rss: lỗi HTTP Error 404: Not Found
+  RSS https://xuanquang.laocai.gov.vn/rss/home.rss: lỗi HTTP Error 404: Not Found
+  trang chủ: 88 bài, 8 chuyên mục tin
+  chuyên mục https://xuanquang.laocai.gov.vn/tin-hoat-dong-xa: 11 bài
+  chuyên mục https://xuanquang.laocai.gov.vn/van-hoa-xa-hoi: 6 bài
+  chuyên mục https://xuanquang.laocai.gov.vn/lao-dong-viec-lam-phong-chong-dich-benh/thong-bao-tuyen-lao-dong-di-lam-viec-tai-nhat-ban-nam-2026-1625333: 14 bài
+  chuyên mục https://xuanquang.laocai.gov.vn/lao-dong-viec-lam-phong-chong-dich-benh/thong-bao-tuyen-dung-lao-dong-viet-nam-sang-lam-viec-tai-ha-khau-tinh-van-nam-trung-quoc-1619002: 14 bài
+[xã Xuân Quang] giữ 60/60 bài có ngày đăng
