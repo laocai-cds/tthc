@@ -233,6 +233,7 @@
 .yb-h button,.yb-h select,.yb-h input{box-sizing:border-box;height:34px;padding:0 12px;border:0;border-radius:9px;font:700 12.5px "Segoe UI",Arial,sans-serif;background:#fff;color:#243247}.yb-h button{cursor:pointer}.yb-h input{width:170px;font-weight:500}
 .yb-h button.x{background:#12875f;color:#fff}.yb-h button.g{background:linear-gradient(110deg,#ffe88a,#e9a61a);color:#4a2f00}.yb-h button:disabled{opacity:.5;cursor:default}
 .yb-f{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;background:#f3f6fb;border-bottom:1px solid #e1e7f0}.yb-f[hidden]{display:none}.yb-f button{height:32px;padding:0 14px;border:1px solid #cfd8e6;border-radius:999px;background:#fff;color:#243247;font:700 12.5px "Segoe UI",Arial,sans-serif;cursor:pointer}.yb-f button[aria-pressed=true]{background:#14294a;border-color:#14294a;color:#fff}
+.yb-w{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;color:#243247;font-size:15px}.yb-w i{flex:none;width:18px;height:18px;box-sizing:border-box;border:3px solid #f0d3d5;border-top-color:#b3111b;border-radius:50%;animation:ybspin .9s linear infinite}.yb-w b{color:#b3111b;font-variant-numeric:tabular-nums}.yb-sl{margin:8px 0 0;color:#6b5a1e}@keyframes ybspin{to{transform:rotate(360deg)}}
 .yb-b{flex:1;min-height:120px;overflow:auto}.yb-m{padding:36px 16px;text-align:center;color:#5b6b80}.yb-n{margin:0;padding:8px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e7ebf2;font-size:12px;color:#5b6b80}
 .yb table.yb-t{width:100%;border-collapse:separate;border-spacing:0}.yb .yb-t th{position:sticky;top:0;z-index:1;padding:8px 6px;background:#14294a;color:#fff;font-size:11.5px;text-align:center}.yb .yb-t th small{font-weight:500;color:#ffd76a}
 .yb .yb-t td{padding:5px 6px;border-bottom:1px solid #e7ebf2;text-align:center;font-variant-numeric:tabular-nums}.yb .yb-t .l{text-align:left}.yb .yb-t td.l{font-weight:700}.yb .yb-t td.s{font-weight:800;color:#b3111b;font-size:14px}.yb .yb-t td small{display:block;font-size:11px;color:#6b7a90}
@@ -259,7 +260,10 @@
     };
     const load = async () => {
       const id = ++seq, y = Number(sel.value); list = null; acts.forEach(b => { b.disabled = true; }); sub.textContent = ''; body.dataset.v = '';
-      body.innerHTML = '<p class="yb-m">Đang tải số liệu các tháng, có thể mất khoảng 20 giây…</p>';
+      bf.hidden = true; const t0 = Date.now();
+      body.innerHTML = '<div class="yb-m">Đang tải số liệu các tháng, có thể mất khoảng 20 giây…<p class="yb-w"><i></i><span>Đã chạy <b>0 giây</b></span></p><p class="yb-sl" hidden>Lâu hơn bình thường do mạng hoặc Google Sheets phản hồi chậm, vui lòng chờ thêm.</p></div>';
+      const sec = body.querySelector('.yb-w b'), slow = body.querySelector('.yb-sl');
+      const tm = setInterval(() => { if (!sec.isConnected) { clearInterval(tm); return; } const s = Math.floor((Date.now() - t0) / 1000); sec.textContent = s < 60 ? s + ' giây' : Math.floor(s / 60) + ' phút ' + s % 60 + ' giây'; if (s >= 30) slow.hidden = false; }, 250);
       try {
         const got = await window.ReportPeriod.yearData(y); if (id !== seq) return;
         if (!got) { body.innerHTML = '<p class="yb-m">Năm ' + y + ' chưa có tháng nào đủ số liệu.</p>'; return; }
