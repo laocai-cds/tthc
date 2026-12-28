@@ -123,7 +123,14 @@
     return rows.length ? rows : null;
   }
   const duesMiss = new Set();   // tháng không tải được số đảng phí ở lần đọc gần nhất
-  async function duesRows(y, m) {
+  /* mỗi báo cáo đọc số đảng phí của một tháng đúng một lần, để các mục không lệch nhau khi Sheet đang được đồng bộ */
+  const duesMemo = new Map();
+  function duesRows(y, m) {
+    const k = y + '-' + m, h = duesMemo.get(k);
+    if (!h || Date.now() - h.t > 120000) { const q = duesRead(y, m); duesMemo.set(k, { t: Date.now(), q }); const drop = () => { if ((duesMemo.get(k) || {}).q === q) duesMemo.delete(k); }; q.then(v => { if (!v) drop(); }, drop); }
+    return duesMemo.get(k).q.then(v => v && v.map(d => Object.assign({}, d)));
+  }
+  async function duesRead(y, m) {
     const z = await frozen(y, m);
     if (z) return z.dues.map(a => xqAdj({ name: a[0], t: a[1], ct: a[2], tt: a[3], chuyen: a[4], mien: a[5], cd: a[6], dcn: a[7], dn: a[8], chua: a[9], kb: a[10], nop: a[11] })).map(d => { d.cht = chtOf(d); return d; }).filter(d => d.t > 0);
     const k = y + '-' + String(m).padStart(2, '0'), dm = root.DuesMonth;
@@ -262,6 +269,7 @@
   }
   const WD = { month: 'tháng', quarter: 'quý', year: 'năm', all: 'kỳ' };
   async function context(per) {
+    duesMemo.clear();
     const today = ymd(new Date());
     if (per.from > today) throw new Error('Kỳ ' + per.label + ' chưa bắt đầu.');
     const live = per.to >= today, isM = per.type === 'month', pY = per.n === 1 ? per.y - 1 : per.y, pM = per.n === 1 ? 12 : per.n - 1;
