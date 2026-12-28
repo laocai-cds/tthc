@@ -159,7 +159,7 @@
     var sum = function (arr) { return arr.reduce(function (s, r) { return s + r.n; }, 0); };
     if (x.late.length) t = 'quá hạn ' + sum(x.late) + ' hồ sơ';
     else if (x.old.length) t = 'tồn quá ' + cfg.days + ' ngày: ' + sum(x.old) + ' hồ sơ';
-    else { var ps = x.pend.concat(x.prev).sort(function (a, b) { return b.n - a.n; }); t = 'chưa xong ' + sum(ps) + ' hồ sơ · ' + ps.map(function (r) { return r.p + (r.m ? ' tháng ' + r.m : '') + ' ' + r.n; }).join(', '); }
+    else { var ps = x.pend.concat(x.prev).sort(function (a, b) { return b.n - a.n; }); t = 'chưa xong ' + sum(ps) + ' hồ sơ · ' + ps.map(function (r) { return r.p + (r.m ? ' tháng ' + r.m : '') + ': ' + r.n; }).join(', '); }
     return nm + ' – ' + t;
   }
   function tkShow() {
@@ -255,7 +255,7 @@
     ov.querySelector('#atTop').innerHTML = topHtml();
     ov.querySelector('#atList').innerHTML = shown.length ? rowsHtml(shown) : q ? '<div class="at-row"><b>Không tìm thấy “' + esc(query.trim()) + '” trong danh sách cảnh báo.</b></div>' : '<div class="at-row" style="border-left-color:#1f9d63"><b style="color:#0d6e44">Không có đơn vị nào vượt ngưỡng.</b></div>';
     ov.querySelector('#atNote').textContent = noteText() + (aged ? (aged.length ? ' Số ngày chờ tính theo ngày nộp, cập nhật ' + (agedAt || 'chưa rõ') + '.' : ' Chưa có dữ liệu ngày nộp của từng hồ sơ nên chưa cảnh báo được tồn quá ' + cfg.days + ' ngày và quá hạn.') :
-      ' Chưa có dữ liệu ngày nộp hồ sơ nên mới cảnh báo theo tỷ lệ từ chối và số hồ sơ chưa xong. Cần cập nhật Apps Script Hồ sơ chờ xử lý (action=hoso_ton) để cảnh báo tồn quá ' + cfg.days + ' ngày.');
+      ' Chưa có dữ liệu ngày nộp hồ sơ nên mới cảnh báo theo tỷ lệ từ chối và số hồ sơ chưa xong. Chưa cảnh báo được tồn quá ' + cfg.days + ' ngày.');
   }
   function noteText() {
     return 'Hồ sơ tồn là hồ sơ chưa xử lý xong của ' + monthLabel() + (prevM.length ? ' và các tháng trước (' + prevM.map(function (q) { return 'tháng ' + q.m + ' theo lần đồng bộ ' + (q.at || 'chưa rõ'); }).join('; ') + ')' : '') + '.' + (prevErr.length ? ' Chưa tải được số liệu tháng ' + prevErr.join(', ') + ', bấm Làm mới để tải lại.' : '');
