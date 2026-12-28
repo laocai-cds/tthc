@@ -143,7 +143,7 @@
     '.yb-t .rk.no{min-width:28px;height:28px;line-height:28px;margin:0;padding:0 4px;box-sizing:border-box;text-align:center}.yb-t .bar{display:block;width:86px;max-width:100%;height:6px;margin:4px auto 0;border-radius:6px;background:#e6ebf2;overflow:hidden}.yb-t .bar i{display:block;height:100%;border-radius:6px}.yb-t .full{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;background:#eef1f6;color:#4a586d}.yb-t .full.f{background:#d3f3e3;color:#07623f}.yb-t tbody tr.g td{padding:7px 12px!important;text-align:left!important;font-weight:800!important;font-size:13px;color:#fff!important}.yb-t tbody tr.g.gt td{background:#087050!important}.yb-t tbody tr.g.gl td{background:#b81f28!important}';
   const LEGEND = '<span class="yb-lg">Màu hạng tháng: <small class="rk k1">1</small> <small class="rk k2">2</small> <small class="rk k3">3</small> <small class="rk kt">4–10</small> <small class="rk ku">nửa trên</small> <small class="rk kd">nửa dưới</small> <small class="rk kl">10 đơn vị cuối</small></span>';
   /* Phạm vi xem của bảng: 10 đầu + 10 cuối | 10 đầu | 10 cuối | tất cả. Hạng luôn là hạng trong toàn bộ danh sách */
-  const TEN = 10, VIEW = { both: '10 dẫn đầu và 10 xếp cuối', top: '10 dẫn đầu', last: '10 xếp cuối', all: 'Tất cả' };
+  const TEN = 10, VIEW = { all: 'Tất cả', both: '10 dẫn đầu và 10 xếp cuối', top: '10 dẫn đầu', last: '10 xếp cuối' };
   const VTXT = { both: '10 đơn vị dẫn đầu và 10 đơn vị xếp cuối', top: '10 đơn vị dẫn đầu', last: '10 đơn vị xếp cuối' }, VFILE = { both: '-10-dau-10-cuoi', top: '-10-dau', last: '-10-cuoi', all: '' };
   const groups = (rows, v) => rows.length <= TEN * 2 || v === 'all' ? [{ rows }] : [
     ...(v !== 'last' ? [{ t: '10 đơn vị dẫn đầu', c: 'gt', col: '#087050', rows: rows.slice(0, TEN) }] : []),
@@ -249,7 +249,7 @@
     document.body.appendChild(ov);
     const $ = q => ov.querySelector(q), body = $('.yb-b'), sub = $('.yb-h p'), sel = $('select'), inp = $('input'), acts = [$('[data-a=xlsx]'), $('[data-a=img]'), $('[data-a=print]')];
     let list = null, rows = null, seq = 0;
-    let view = 'both'; const bf = $('.yb-f');
+    let view = 'all'; const bf = $('.yb-f');
     /* đang gõ tìm thì tìm trong tất cả đơn vị, xoá ô tìm thì về lại phạm vi đang chọn */
     const filter = () => {
       if (!list) return; const k = normalizeRankingSearch(inp.value), v = k ? 'all' : view;
