@@ -22,6 +22,14 @@
     { id: 'e', label: 'Dưới 20%', cls: 'ge', test: r => r > 0 && r < 20 },
     { id: 'z', label: 'Chưa nộp (0%)', cls: 'gz', test: r => r <= 0 }
   ];
+  /* Nhóm đơn vị theo tên: xã, phường, còn lại là đảng bộ cơ quan cấp tỉnh. Chọn nhóm thì hạng tính riêng trong nhóm */
+  const TYPES = [
+    { id: 'all', label: 'Tất cả', name: 'Tất cả đơn vị' },
+    { id: 'xa', label: 'Xã', name: 'Nhóm xã' },
+    { id: 'phuong', label: 'Phường', name: 'Nhóm phường' },
+    { id: 'tinh', label: 'Cơ quan tỉnh', name: 'Nhóm cơ quan tỉnh' }
+  ];
+  const typeOf = key => /^dang bo xa /.test(key) ? 'xa' : /^dang bo phuong /.test(key) ? 'phuong' : 'tinh';
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -93,7 +101,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const before = new Map((prev || []).map(d => [norm(d.name), d]));
     const rows = cur.map(d => { const b = before.get(norm(d.name)); return Object.assign({}, d, { prev: b ? b.rate : null, diff: b ? d.rate - b.rate : null, t100: done.get(norm(d.name)) }); })
               .sort((a, b) => Math.round(b.rate * 100) - Math.round(a.rate * 100) || tCmp(a.t100, b.t100) || b.dn - a.dn || b.nop - a.nop || a.name.localeCompare(b.name, 'vi'));
-    rows.forEach((r, i) => { r.rank = i + 1; r.key = norm(r.name); });   // hạng liên tục: cùng tỷ lệ thì đơn vị đạt 100% sớm hơn, rồi nhiều đảng viên đã nộp hơn, rồi nhiều tiền hơn
+    rows.forEach((r, i) => { r.rank = i + 1; r.key = norm(r.name); r.type = typeOf(r.key); r.grank = rows.slice(0, i).filter(x => x.type === r.type).length + 1; });   // hạng liên tục: cùng tỷ lệ thì đơn vị đạt 100% sớm hơn, rồi nhiều đảng viên đã nộp hơn, rồi nhiều tiền hơn
     return { k, pk, rows, hasPrev: !!prev };
   }
 
@@ -110,6 +118,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     '.dr-x{flex:none;width:32px;height:32px;border:0;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}.dr-x:hover{background:rgba(255,255,255,.3)}',
     '.dr-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;border-bottom:1px solid #eef0f4;background:#fbfbfd}',
     '.dr-search{flex:1 1 220px;min-width:0;height:34px;border:1px solid #dfe4eb;border-radius:9px;padding:0 12px;font-family:inherit;font-size:13px;outline:0}.dr-search:focus{border-color:#c51620;box-shadow:0 0 0 3px rgba(197,22,32,.12)}',
+    '.dr-types{display:inline-flex;flex:none;border:1px solid #d9a7a4;border-radius:9px;overflow:hidden;background:#fff}.dr-types button{height:32px;padding:0 12px;border:0;border-left:1px solid #eed3d1;background:none;color:#45566d;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}.dr-types button:first-child{border-left:0}.dr-types button:hover{background:#fff1f1}.dr-types button.on{background:#c51620;color:#fff}.dr-types b{font-weight:800;opacity:.85;margin-left:2px}.dr-pr{display:block;margin-top:1px;font-size:11px;color:#728198}@media(max-width:760px){.dr-types{display:flex;flex:1 0 100%}.dr-types button{flex:1 1 auto;padding:0 5px;font-size:11.5px}}',
     '.dr-chips{display:flex;flex-wrap:wrap;gap:6px}',
     '.dr-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 0 100%;min-width:0}',
     '@media(min-width:1172px){.dr-panel{width:min(1140px,100%)}.dr-row{flex-wrap:nowrap;gap:5px;overflow-x:auto}.dr-row .dr-chips{flex-wrap:nowrap;gap:5px}.dr-row .dr-chip{flex:0 0 auto;white-space:nowrap;padding:0 8px;gap:5px;font-size:11.5px}.dr-row .dr-chip b{padding:1px 5px}}',
@@ -157,22 +166,30 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   ov.className = 'dr-ov'; ov.id = 'duesRankOverlay'; ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<section class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drTitle">' +
     '<header class="dr-head"><div><h2 id="drTitle">🏆 ' + TITLE + ' <span id="drPeriod"></span></h2><div class="dr-sub" id="drSub">Đang tải dữ liệu…</div></div><span class="sp"></span><button type="button" class="dr-x" id="drClose" aria-label="Đóng">✕</button></header>' +
-    '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-row"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div><button type="button" class="dr-chip dr-img" id="drImg" title="Xuất ảnh danh sách nhóm đang chọn">🖼️ Xuất ảnh</button></div></div>' +
+    '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-types" id="drTypes" role="group" aria-label="Chọn nhóm xã, phường"></div><div class="dr-row"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div><button type="button" class="dr-chip dr-img" id="drImg" title="Xuất ảnh danh sách nhóm đang chọn">🖼️ Xuất ảnh</button></div></div>' +
     '<div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="c dr-hide-sm dr-sortable" id="drTimeHead" role="button" tabindex="0" aria-sort="none" title="Bấm để xếp theo thời gian đạt 100% (sớm nhất lên đầu)">Thời gian đạt 100% <i>⇅</i></th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
     '<footer class="dr-foot">Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5); không trừ (4) khi (1) ≥ (2)+(3)+(4)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo thời gian đạt 100% (sớm hơn đứng trước), rồi số đảng viên đã nộp, rồi số tiền đã nộp.<div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
   document.body.appendChild(ov);
 
   const $ = id => document.getElementById(id);
-  const ui = { data: null, group: 'all', q: '', seq: 0, month: null, sortT: false };
+  const ui = { data: null, type: 'all', group: 'all', q: '', seq: 0, month: null, sortT: false };
 
+  const inType = r => ui.type === 'all' || r.type === ui.type;
+  const rk = r => ui.type === 'all' ? r.rank : r.grank;
+  function setSub() {
+    const d = ui.data; if (!d || !d.k) return;
+    const L = d.rows.filter(inType), avg = L.reduce((s, r) => s + r.dn, 0) / Math.max(1, L.reduce((s, r) => s + r.need, 0)) * 100;
+    $('drSub').textContent = (ui.type === 'all' ? '' : TYPES.find(t => t.id === ui.type).name + ': ') + L.length + ' đơn vị · tỷ lệ chung ' + pct(avg) + ' · so với ' + monthLabel(d.pk) + (d.hasPrev ? '' : ' (chưa có số liệu kỳ trước)');
+  }
   function renderChips() {
-    const rows = ui.data ? ui.data.rows : [];
+    const all = ui.data ? ui.data.rows : [], rows = all.filter(inType);
+    $('drTypes').innerHTML = TYPES.map(t => '<button type="button" class="' + (ui.type === t.id ? 'on' : '') + '" data-t="' + t.id + '" aria-pressed="' + (ui.type === t.id) + '">' + t.label + ' <b>' + (t.id === 'all' ? all.length : all.filter(r => r.type === t.id).length) + '</b></button>').join('');
     $('drChips').innerHTML = GROUPS.map(g => '<button type="button" class="dr-chip ' + (g.cls || '') + (ui.group === g.id ? ' on' : '') + '" data-g="' + g.id + '" aria-pressed="' + (ui.group === g.id) + '">' + (g.cls ? '<i></i>' : '') + esc(g.label) + ' <b>' + rows.filter(r => g.test(r.rate)).length + '</b></button>').join('');
   }
   /* Danh sách đang hiển thị (nhóm + ô tìm + cách sắp xếp): bảng và ảnh xuất dùng chung */
   function view() {
     const g = GROUPS.find(x => x.id === ui.group) || GROUPS[0], q = norm(ui.q);
-    let list = ui.data.rows.filter(r => g.test(r.rate) && (!q || r.key.includes(q)));
+    let list = ui.data.rows.filter(r => inType(r) && g.test(r.rate) && (!q || r.key.includes(q)));
     if (ui.sortT) list = list.slice().sort((a, b) => tCmp(a.t100, b.t100) || a.rank - b.rank);   // sớm nhất lên đầu; chưa có giờ giữ thứ tự hạng
     return { g, list };
   }
@@ -193,7 +210,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const gr = c.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#8f0b12'); gr.addColorStop(.6, '#c51620'); gr.addColorStop(1, '#e15a36');
     box(0, 0, W, HEAD, gr);
     F(26, 800); text('BẢNG XẾP HẠNG THU ĐẢNG PHÍ TRONG KỲ – ' + monthLabel(ui.data.k).toUpperCase(), W / 2, 36, '#ffffff', 'center');
-    F(20, 700); text((g.id === 'all' ? 'Tất cả đơn vị' : 'Nhóm tỷ lệ nộp: ' + g.label) + ' · ' + list.length + ' đơn vị' + (ui.q.trim() ? ' (đang lọc theo tên)' : ''), W / 2, 74, '#ffe9a8', 'center');
+    F(20, 700); text(TYPES.find(t => t.id === ui.type).name + (g.id === 'all' ? '' : ' · tỷ lệ nộp: ' + g.label) + ' · ' + list.length + ' đơn vị' + (ui.q.trim() ? ' (đang lọc theo tên)' : ''), W / 2, 74, '#ffe9a8', 'center');
     F(15); text($('drSub').textContent, W / 2, 106, '#ffffff', 'center');
     box(0, HEAD, W, TH, '#f4f6fa');
     F(14, 700);
@@ -204,7 +221,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
       const top = HEAD + TH + i * RH, y = top + RH / 2, color = COLORS[groupOf(r.rate).cls], d = r.diff;
       if (i % 2) box(0, top, W, RH, '#fafbfd');
       box(0, top + RH - 1, W, 1, '#eceff4'); box(0, top, 5, RH - 1, color);
-      F(15, 800); text(String(r.rank), 42, y, '#45566d', 'center');
+      F(15, 800); text(String(rk(r)), 42, y, '#45566d', 'center');
       F(16, 600);
       let name = r.name; while (c.measureText(name).width > 340 && name.length > 4) name = name.slice(0, -2) + '…';
       text(name, 84, y, '#1f2f45');
@@ -214,7 +231,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
       F(15, 700); text(d == null ? '—' : (d > 0.005 ? '▲ +' : d < -0.005 ? '▼ ' : '') + num2(d) + ' điểm', W - 18, y, d > 0.005 ? '#0d8a62' : d < -0.005 ? '#c5302a' : '#8290a2', 'right');
     });
     F(13); text('Tỷ lệ nộp = số đảng viên đã nộp ÷ số đảng viên phải nộp · Cổng theo dõi TTHC trong Đảng tỉnh Lào Cai', W / 2, H - FOOT / 2, '#728198', 'center');
-    const slug = norm(g.id === 'all' ? 'tat ca' : g.label).replace(/ /g, '-');
+    const slug = norm((ui.type === 'all' ? '' : TYPES.find(t => t.id === ui.type).label + ' ') + (g.id === 'all' ? 'tat ca' : g.label)).replace(/ /g, '-');
     cv.toBlob(b => {
       if (!b) { alert('Trình duyệt không tạo được ảnh.'); return; }
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Thu-dang-phi-' + ui.data.k + '-' + slug + '.png';
@@ -231,7 +248,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
       const gr = groupOf(r.rate), d = r.diff;
       const diff = d == null ? '<span class="dr-d eq">—<small>chưa có số liệu</small></span>'
         : '<span class="dr-d ' + (d > 0.005 ? 'up' : d < -0.005 ? 'dn' : 'eq') + '">' + (d > 0.005 ? '▲ +' : d < -0.005 ? '▼ ' : '') + num2(d) + ' điểm<small>kỳ trước ' + pct(r.prev) + '</small></span>';
-      return '<tr' + (r.rate >= 100 - 1e-9 ? ' class="dr-done"' : '') + '><td class="c"><span class="dr-rk' + (r.rank <= 3 ? ' g' + r.rank : '') + '">' + r.rank + '</span></td><td>' + esc(r.name) + '<small class="dr-sm-only">' + r.dn.toLocaleString('vi-VN') + ' / ' + r.need.toLocaleString('vi-VN') + ' đảng viên</small></td>' +
+      return '<tr' + (r.rate >= 100 - 1e-9 ? ' class="dr-done"' : '') + '><td class="c"><span class="dr-rk' + (rk(r) <= 3 ? ' g' + rk(r) : '') + '">' + rk(r) + '</span></td><td>' + esc(r.name) + (ui.type === 'all' ? '' : '<small class="dr-pr">Hạng toàn tỉnh: ' + r.rank + '</small>') + '<small class="dr-sm-only">' + r.dn.toLocaleString('vi-VN') + ' / ' + r.need.toLocaleString('vi-VN') + ' đảng viên</small></td>' +
         '<td class="r dr-hide-sm dr-nd"><span>' + r.dn.toLocaleString('vi-VN') + ' </span><span>/ ' + r.need.toLocaleString('vi-VN') + '</span></td>' +
         '<td><div class="dr-rate ' + gr.cls + '"><b>' + pct(r.rate) + '</b><span class="dr-bar"><i style="width:' + Math.min(100, r.rate).toFixed(2) + '%"></i></span></div>' + (r.t100 != null && r.t100 > 0 ? '<small class="dr-t100 dr-sm-only">Đạt 100% lúc ' + fmtWhen(r.t100) + '</small>' : '') + '</td><td class="c dr-hide-sm dr-t100c">' + (r.t100 > 0 ? '<b><span class="ck" aria-hidden="true">✓</span> ' + fmtWhen(r.t100).replace(' ngày ', '</b><small>') + '</small>' : r.t100 === 0 ? '<b class="nt"><span class="ck" aria-hidden="true">✓</span> Chưa rõ giờ</b>' : '<span class="none" aria-label="Chưa đạt 100%">–</span>') + '</td><td class="r">' + diff + '</td></tr>';
     }).join('');
@@ -304,8 +321,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
       const data = await load(k);
       if (my !== ui.seq) return;
       ui.data = data;
-      const avg = data.rows.reduce((s, r) => s + r.dn, 0) / Math.max(1, data.rows.reduce((s, r) => s + r.need, 0)) * 100;
-      $('drSub').textContent = data.rows.length + ' đơn vị · tỷ lệ chung ' + pct(avg) + ' · so với ' + monthLabel(data.pk) + (data.hasPrev ? '' : ' (chưa có số liệu kỳ trước)');
+      setSub();
       $('drPrevHead').textContent = 'So với ' + monthLabel(data.pk);
     } catch (e) {
       if (my !== ui.seq) return;
@@ -327,6 +343,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   const toggleSortT = () => { ui.sortT = !ui.sortT; renderRows(); };
   $('drTimeHead').addEventListener('click', toggleSortT);
   $('drTimeHead').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSortT(); } });
+  $('drTypes').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; ui.type = b.dataset.t; setSub(); renderChips(); renderRows(); ov.querySelector('.dr-body').scrollTop = 0; });
   $('drChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; ui.group = b.dataset.g; renderChips(); renderRows(); });
   root.addEventListener('dues-month-change', () => { ui.month = null; if (ov.classList.contains('open')) refresh(); });
   async function rates(k) {
