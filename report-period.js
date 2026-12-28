@@ -122,13 +122,16 @@
       .filter(d => d.t > 0);
     return rows.length ? rows : null;
   }
+  const duesMiss = new Set();   // tháng không tải được số đảng phí ở lần đọc gần nhất
   async function duesRows(y, m) {
     const z = await frozen(y, m);
     if (z) return z.dues.map(a => xqAdj({ name: a[0], t: a[1], ct: a[2], tt: a[3], chuyen: a[4], mien: a[5], cd: a[6], dcn: a[7], dn: a[8], chua: a[9], kb: a[10], nop: a[11] })).map(d => { d.cht = chtOf(d); return d; }).filter(d => d.t > 0);
     const k = y + '-' + String(m).padStart(2, '0'), dm = root.DuesMonth;
     let tab = 'Thang' + m + (y === 2026 ? '' : '_' + y);
     try { if (dm && dm.hasData(k)) tab = dm.sourceFor(k).spec.tab || tab; } catch (e) { /* dùng tên tab mặc định */ }
-    return parseDues(await gvizTab(tab));
+    const p = (await gvizTab(tab)) || (await gvizTab(tab));   // tải lại một lần: lỗi mạng không được làm rơi mất tháng khỏi báo cáo
+    if (p) duesMiss.delete(k); else duesMiss.add(k);
+    return p ? parseDues(p) : null;
   }
   /* Đảng phí theo kỳ: tháng → tab tháng; quý → số đảng viên/hồ sơ theo tháng cuối có số liệu, tiền cộng các tháng */
   async function duesForPeriod(per) {
@@ -136,16 +139,16 @@
     const lists = (await Promise.all(months.map(m => duesRows(per.y, m)))).map((r, i) => ({ m: months[i], r })).filter(x => x.r);
     if (!lists.length) return null;
     const last = lists[lists.length - 1];
-    if (lists.length === 1) return { rows: last.r, months: [last.m] };
+    if (lists.length === 1 && per.type !== 'year') return { rows: last.r, months: [last.m] };
     const sum = new Map();
     lists.forEach(x => x.r.forEach(d => { const s = sum.get(d.name) || { kb: 0, nop: 0 }; s.kb += d.kb; s.nop += d.nop; sum.set(d.name, s); }));
     /* từng tháng riêng: tháng chỉ có số liệu lẻ tẻ (dưới nửa số đơn vị) không tính tỷ lệ, gộp vào "Các tháng khác" */
     const den = d => Math.max(0, d.ct + d.tt - chtOf(d) - d.mien), add = (r, f) => r.reduce((a, d) => a + f(d), 0), has = d => d.kb > 0 || d.nop > 0 || d.dn > 0;
     const known = new Set(last.r.map(d => d.name)), full = [], part = [];
     lists.forEach(x => { const r = x.r.filter(d => known.has(d.name)); (r.filter(has).length >= last.r.length / 2 || x === last ? full : part).push({ m: x.m, r }); });
-    const byMonth = full.map(x => { const need = add(x.r, den), dn = add(x.r, d => d.dn); return { m: x.m, by: new Map(x.r.map(d => [d.name, { need: den(d), dn: d.dn, nop: d.nop, r: den(d) > 0 ? Math.min(1, d.dn / den(d)) : 0 }])), label: 'tháng ' + x.m + ' năm ' + per.y, live: per.y === now.getFullYear() && x.m === now.getMonth() + 1, units: x.r.length, need, dn, rate: need > 0 ? Math.min(1, dn / need) : 0, done: x.r.filter(d => feeRate(d) === '100,00%').length, kb: add(x.r, d => d.kb), nop: add(x.r, d => d.nop) }; });
+    const byMonth = full.map(x => { const need = add(x.r, den), dn = add(x.r, d => d.dn); return { m: x.m, by: new Map(x.r.map(d => [d.name, { need: den(d), dn: d.dn, chua: d.chua, nop: d.nop, r: den(d) > 0 ? Math.min(1, d.dn / den(d)) : 0 }])), label: 'tháng ' + x.m + ' năm ' + per.y, live: per.y === now.getFullYear() && x.m === now.getMonth() + 1, units: x.r.length, need, dn, rate: need > 0 ? Math.min(1, dn / need) : 0, done: x.r.filter(d => feeRate(d) === '100,00%').length, kb: add(x.r, d => d.kb), nop: add(x.r, d => d.nop) }; });
     const pr = part.flatMap(x => x.r).filter(has), other = pr.length ? { units: new Set(pr.map(d => d.name)).size, kb: add(pr, d => d.kb), nop: add(pr, d => d.nop) } : null;
-    return { rows: last.r.map(d => Object.assign({}, d, sum.get(d.name))), months: lists.map(x => x.m), multi: { list: byMonth, other, last: 'tháng ' + last.m + ' năm ' + per.y } };
+    return { rows: last.r.map(d => Object.assign({}, d, sum.get(d.name))), months: lists.map(x => x.m), multi: { list: byMonth, other, miss: months.filter(m => duesMiss.has(per.y + '-' + String(m).padStart(2, '0'))), last: 'tháng ' + last.m + ' năm ' + per.y } };
   }
 
   /* "Hoàn thành thu trong kỳ" của đảng phí: trang tính lại = tỷ lệ đảng viên đã nộp (8)÷((2)+(3)−(4)−(5)) của tháng
@@ -236,6 +239,26 @@
     m.all = Object.assign({}, m.all, { done: S(x => x.t.doneUnits), active: S(x => x.t.active), none: S(x => x.notStarted) });
     m.zeroUnits = m.ranking.filter(r => r.average <= 0).map(r => r.unit);
     return M;
+  }
+  /* Báo cáo năm: số đảng viên và tỷ lệ thu nộp đảng phí tính cho cả năm (cộng lượt đảng viên các tháng đủ số liệu), không lấy riêng tháng cuối.
+     Tháng nộp dư không bù cho tháng nộp thiếu; "full" = đủ 100% ở tất cả các tháng. */
+  function applyYearDues(m, M) {
+    const D = m.dues, L = M.list, n = L.length, sum = k => D.rows.reduce((a, x) => a + x[k], 0), band = (lo, hi) => D.rows.filter(x => !x.full && x.r >= lo && x.r < hi);
+    M.year = true; M.ms = L.map(x => x.m); M.ky = n > 1 ? 'cả ' + n + ' tháng' : 'tháng ' + L[0].m;
+    D.rows.forEach(x => {
+      let need = 0, dn = 0, ok = 0, chua = 0, full = n > 0;
+      L.forEach(q => { const d = q.by.get(x.name); if (!d || !(d.need > 0) || d.dn < d.need) full = false; if (d) { need += d.need; dn += d.dn; ok += Math.min(d.dn, d.need); chua += Number(d.chua || 0); } });
+      Object.assign(x, { need, dn, chua, full, r: need > 0 ? ok / need : 0 });
+    });
+    D.rows.sort((a, b) => b.full - a.full || b.r - a.r || b.nop - a.nop || a.name.localeCompare(b.name, 'vi'));
+    D.need = sum('need'); D.dn = sum('dn'); D.chua = sum('chua'); D.rate = D.need > 0 ? Math.min(1, D.dn / D.need) : 0;
+    D.full = D.rows.filter(x => x.full); D.honor = D.full; D.near = band(RPT_HONOR, 2); D.good = band(.8, RPT_HONOR); D.mid = band(.5, .8); D.low = band(.2, .5); D.weak = band(1e-9, .2); D.zero = D.rows.filter(x => x.r <= 0);
+    const by = new Map(D.rows.map(x => [normName(x.name), x]));
+    m.procs.forEach(x => {
+      if (x.p.kind !== 'fee') return;
+      x.when = 'ở ' + M.ky; x.whenNo = n > 1 ? 'đủ 100% ở ' + M.ky : 'ở ' + M.ky; x.t = Object.assign({}, x.t, { collected: D.full.length });
+      x.rows = x.rows.map(w => { const d = by.get(normName(w.u.unit)); return d ? Object.assign({}, w, { u: Object.assign({}, w.u, { collected: rptPctD(d.r) }) }) : w; });
+    });
   }
   const WD = { month: 'tháng', quarter: 'quý', year: 'năm', all: 'kỳ' };
   async function context(per) {
@@ -328,8 +351,8 @@
     if (!ctx.live && !MT) m.source = 'Google Sheets, số liệu lưu trữ ngày ' + dmy(ctx.endDate);
     if (MT) { const tl = a => a.map(t => '"03 THANG ' + t + '"').join(', '); m.source = 'Google Sheets, bảng theo dõi 03 thủ tục, ' + (m.period.tabs.length > 1 ? 'cộng các tab ' : 'tab ') + tl(m.period.tabs) + (m.period.prevTabs.length ? ' (so với ' + (m.period.prevTabs.length > 1 ? 'các tab ' : 'tab ') + tl(m.period.prevTabs) + ')' : '') + (ctx.live ? '; đảng phí và tình hình triển khai lập lúc ' + m.stamp : ''); }
     if (m.period.baseDate && !MT) m.source += '; số liệu đầu kỳ lưu ngày ' + dmy(m.period.baseDate);
-    if (m.dues) m.dues.month = ctx.dues && ctx.dues.months.length > 1 ? (per.type === 'all' ? 'lũy kế đến nay' : per.label) : ctx.dues ? 'tháng ' + ctx.dues.months[0] + ' năm ' + per.y : m.dues.month;
-    if (m.dues && ctx.dues && ctx.dues.multi) { m.dues.multi = ctx.dues.multi; m.dues.inP = per.type === 'all' ? 'lũy kế đến nay' : 'trong ' + per.label; m.procs.forEach(x => { if (x.p.kind === 'fee') x.when = 'trong ' + ctx.dues.multi.last; }); }
+    if (m.dues) m.dues.month = ctx.dues && ctx.dues.multi ? (per.type === 'all' ? 'lũy kế đến nay' : per.label) : ctx.dues ? 'tháng ' + ctx.dues.months[0] + ' năm ' + per.y : m.dues.month;
+    if (m.dues && ctx.dues && ctx.dues.multi) { m.dues.multi = ctx.dues.multi; m.dues.inP = per.type === 'all' ? 'lũy kế đến nay' : 'trong ' + per.label; m.procs.forEach(x => { if (x.p.kind === 'fee') x.when = 'trong ' + ctx.dues.multi.last; }); if (per.type === 'year') applyYearDues(m, ctx.dues.multi); }
     m.hlRows = ctx.hl ? (ctx.hlAll ? ctx.hl.all : ctx.hl.rows) || [] : [];
     if (ctx.hl && root.hlTextOf) m.hlText = root.hlTextOf(ctx.hl, ctx.hlAll); else if (per.type === 'month' && !ctx.live) m.hlText = () => '—';
     if (per.type === 'month' && ctx.live) m.period.scope = 'tính đến ngày ' + dmy(today0());
@@ -383,7 +406,7 @@
   const RANK_INTRO = 'Tiến độ tổng của mỗi đơn vị là bình quân tiến độ các thủ tục';
   const RANK_P01 = /Phụ lục 01\. Tổng hợp tiến độ theo đơn vị \([^)<]*\)/;
   const rankIntro = no => 'Tiến độ cả năm của mỗi đơn vị là trung bình cộng tiến độ bình quân 04 thủ tục của các tháng có số liệu. Đơn vị bằng điểm thì xếp theo số tháng đạt 100% thu đảng phí, rồi thứ hạng tháng gần nhất. Bảng dưới đây nêu 10 đơn vị dẫn đầu và 10 đơn vị thấp nhất; danh sách đầy đủ theo từng tháng tại Phụ lục ' + no + ', số liệu chi tiết từng thủ tục tại Phụ lục 01.';
-  const P01_NOTE = m => '; tiến độ là trung bình các tháng, số hồ sơ cộng cả năm' + (m.dues && m.dues.multi ? ', tỷ lệ thu đảng phí của ' + m.dues.multi.last : '');
+  const P01_NOTE = m => '; tiến độ là trung bình các tháng, số hồ sơ cộng cả năm' + (m.dues && m.dues.multi ? (m.dues.multi.year ? ', tỷ lệ thu đảng phí tính chung cả năm' : ', tỷ lệ thu đảng phí của ' + m.dues.multi.last) : '');
   const yearOf = m => { const Y = m.period && m.period.yearly; return Y ? (m.yearSum || (m.yearSum = root.YearSum.province(Y, m.ranking))) : null; };
   const HEAD_M_F = w => ['Thứ tự', 'Thủ tục', 'Tiến độ ' + w + ' trước', 'Tiến độ trong ' + w, 'Tăng/giảm (điểm %)', 'Hồ sơ tiếp nhận', 'Hồ sơ hoàn thành', 'ĐV hoàn thành thay đổi'];
   const HEAD_M = HEAD_M_F('tháng');
@@ -531,6 +554,7 @@
   }
   function unitContent(m, name) {
     const f = unitFacts(m, name); if (!f) return null;
+    const yd = !!(f.D && f.D.multi && f.D.multi.year), lu = yd ? ' lượt' : '', M_YD = D => fmt(D.multi.ms.length) + ' tháng có số liệu: tháng ' + D.multi.ms.join(', ');
     const N = m.ranking.length, avg = f.rk.average, diff = avg - m.avg, P = m.period;
     const when = P ? (P.type === 'all' ? 'Lũy kế đến nay' : P.label) : 'lũy kế đến thời điểm hiện tại', pc = v => rptPct(v);
     const cs = f.procs.filter(q => q.x.p.kind === 'case'), fee = f.procs.find(q => q.x.p.kind === 'fee');
@@ -552,7 +576,7 @@
     else if (cs.length) paras.push('Về hồ sơ, ba thủ tục ghi nhận ' + bd(fmt(rc) + ' hồ sơ') + ' tiếp nhận, trong đó có ' + bd(fmt(nd) + ' hồ sơ') + ' phải xử lý; đã xử lý xong ' + bd(fmt(dn) + ' hồ sơ') + (nd > 0 ? ', đạt ' + bd(pc(dn / nd)) + ' số hồ sơ phải xử lý' : '') + (pend ? '; còn ' + bd(fmt(pend) + ' hồ sơ') + ' chưa hoàn thành.' : '; không còn hồ sơ tồn.'));
     if (cs.some(noNeed)) paras.push('Thủ tục không có hồ sơ phải xử lý trong kỳ: ' + nq(cs.filter(noNeed)) + '; tiến độ các thủ tục này chỉ tính phần phân công cán bộ và hướng dẫn quy trình (tối đa 10%), không phản ánh việc chậm xử lý.');
     if (P && P.type === 'month' && P.scope) paras.push('Số liệu ' + P.label + ' ' + P.scope + '; tháng chưa kết thúc nên kết quả so với tháng trước chỉ là tạm tính.');
-    if (f.dr) paras.push('Về thu nộp đảng phí ' + (f.D.multi ? f.D.multi.last : f.D.month) + ', có ' + bd(fmt(f.dr.need)) + ' đảng viên thuộc diện phải nộp; đã nộp ' + bd(fmt(f.dr.dn)) + ' đảng viên (' + bd(rptPctD(f.dr.r)) + '); số tiền đã nộp ' + (f.D.multi ? (P && P.type === 'all' ? 'lũy kế đến nay là ' : 'cộng các tháng trong ' + f.D.month + ' là ') : '') + bd(fmt(f.dr.nop) + ' đồng') + (num(f.dr.chua) ? '; còn ' + fmt(f.dr.chua) + ' đảng viên chưa có hồ sơ' : '') + '.' + (fee && fee.r && fee.r.u.dvctotal != null ? ' Tài khoản dịch vụ công ' + fmt(fee.r.u.dvccreated || 0) + '/' + fmt(fee.r.u.dvctotal || 0) + ', tài khoản ngân hàng ' + fmt(fee.r.u.bankcreated || 0) + '/' + fmt(fee.r.u.banktotal || 0) + '.' : ''));
+    if (f.dr) paras.push('Về thu nộp đảng phí ' + (f.D.multi && !yd ? f.D.multi.last : f.D.month) + (yd ? ' (cộng ' + M_YD(f.D) + ')' : '') + ', có ' + bd(fmt(f.dr.need) + lu) + ' đảng viên thuộc diện phải nộp; đã nộp ' + bd(fmt(f.dr.dn) + lu) + ' đảng viên (' + bd(rptPctD(f.dr.r)) + '); số tiền đã nộp ' + (f.D.multi ? (P && P.type === 'all' ? 'lũy kế đến nay là ' : 'cộng các tháng trong ' + f.D.month + ' là ') : '') + bd(fmt(f.dr.nop) + ' đồng') + (num(f.dr.chua) ? '; còn ' + fmt(f.dr.chua) + lu + ' đảng viên chưa có hồ sơ' : '') + '.' + (fee && fee.r && fee.r.u.dvctotal != null ? ' Tài khoản dịch vụ công ' + fmt(fee.r.u.dvccreated || 0) + '/' + fmt(fee.r.u.dvctotal || 0) + ', tài khoản ngân hàng ' + fmt(fee.r.u.bankcreated || 0) + '/' + fmt(fee.r.u.banktotal || 0) + '.' : ''));
     if (P && P.yearly) paras.push(YEAR_NOTE);
     if (P && P.frozen) paras.push(P.frozen);
     /* II. Kết quả từng thủ tục */
@@ -561,7 +585,7 @@
       if (q.x.p.kind === 'fee') {
         if (f.dr) {
           const chua = Math.max(0, num(f.dr.need) - num(f.dr.dn));
-          ps.push((f.D.multi ? 'Trong ' + f.D.multi.last + ', có ' : 'Có ') + bd(fmt(f.dr.need)) + ' đảng viên thuộc diện phải nộp; đã nộp ' + bd(fmt(f.dr.dn)) + ' đảng viên, đạt ' + bd(rptPctD(f.dr.r)) + '. Về số tiền, đã nộp ' + (f.D.multi ? (P && P.type === 'all' ? 'lũy kế đến nay là ' : 'cộng các tháng trong ' + f.D.month + ' là ') : '') + bd(fmt(f.dr.nop) + ' đồng') + '. ' + (chua > 0 ? 'Hiện còn ' + bd(fmt(chua)) + ' đảng viên chưa nộp' : 'Toàn bộ đảng viên thuộc diện phải nộp đã hoàn thành nghĩa vụ') + (num(f.dr.chua) === 0 ? '; không còn đảng viên nào chưa có hồ sơ.' : '; trong đó ' + fmt(f.dr.chua) + ' đảng viên chưa có hồ sơ.'));
+          ps.push((yd ? 'Cộng ' + M_YD(f.D) + ', có ' : f.D.multi ? 'Trong ' + f.D.multi.last + ', có ' : 'Có ') + bd(fmt(f.dr.need) + lu) + ' đảng viên thuộc diện phải nộp; đã nộp ' + bd(fmt(f.dr.dn) + lu) + ' đảng viên, đạt ' + bd(rptPctD(f.dr.r)) + '. Về số tiền, đã nộp ' + (f.D.multi ? (P && P.type === 'all' ? 'lũy kế đến nay là ' : 'cộng các tháng trong ' + f.D.month + ' là ') : '') + bd(fmt(f.dr.nop) + ' đồng') + '. ' + (chua > 0 ? (yd ? 'Còn ' : 'Hiện còn ') + bd(fmt(chua) + lu) + ' đảng viên chưa nộp' : 'Toàn bộ đảng viên thuộc diện phải nộp đã hoàn thành nghĩa vụ') + (num(f.dr.chua) === 0 ? '; không còn đảng viên nào chưa có hồ sơ.' : '; trong đó ' + fmt(f.dr.chua) + lu + ' đảng viên chưa có hồ sơ.'));
         }
         if (u.dvctotal != null) { const dv = num(u.dvctotal) - num(u.dvccreated), bk = num(u.banktotal) - num(u.bankcreated); ps.push('Điều kiện thực hiện: tài khoản dịch vụ công ' + fmt(u.dvccreated || 0) + '/' + fmt(u.dvctotal || 0) + (dv > 0 ? ' (còn thiếu ' + fmt(dv) + ')' : num(u.dvctotal) > 0 ? ' (đầy đủ)' : ' (chưa có số liệu)') + '; tài khoản ngân hàng ' + fmt(u.bankcreated || 0) + '/' + fmt(u.banktotal || 0) + (bk > 0 ? ' (còn thiếu ' + fmt(bk) + ')' : num(u.banktotal) > 0 ? ' (đầy đủ)' : ' (chưa có số liệu)') + '. ' + (dv > 0 || bk > 0 ? 'Việc chưa hoàn tất tài khoản là một trong những yếu tố cần ưu tiên tháo gỡ để đảng viên có thể nộp đảng phí trực tuyến.' : !(num(u.dvctotal) > 0 && num(u.banktotal) > 0) ? 'Đề nghị đơn vị cập nhật số tài khoản cần tạo trên hệ thống theo dõi.' : f.dr && num(f.dr.need) > num(f.dr.dn) ? 'Điều kiện nền tảng đã đầy đủ; phần còn lại là đôn đốc đảng viên hoàn tất nghĩa vụ nộp.' : 'Điều kiện nền tảng đã đầy đủ.')); }
       } else {
@@ -604,7 +628,7 @@
     if (noGu.length) rec.push('«Hướng dẫn quy trình» thực hiện tới chi bộ, đảng viên đối với thủ tục: ' + noGu.join(', ') + '.');
     cs.filter(q => q.r && num(q.r.u.need) > num(q.r.u.done)).forEach(q => rec.push('Thủ tục «“' + q.x.p.short + '”»: xử lý dứt điểm ' + fmt(num(q.r.u.need) - num(q.r.u.done)) + '/' + fmt(q.r.u.need) + ' hồ sơ phải xử lý còn tồn; lập danh sách, phân loại theo thời hạn, ưu tiên hồ sơ sắp và đã quá hạn, không để quá thời hạn quy định.'));
     if (rejHi.length) rec.push('Rà soát nguyên nhân hồ sơ bị từ chối ở thủ tục ' + nq(rejHi) + '; hướng dẫn đảng viên hoàn thiện thành phần hồ sơ trước khi nộp.');
-    if (f.dr && f.dr.r < 0.95) rec.push('Thu nộp đảng phí: đôn đốc ' + fmt(num(f.dr.need) - num(f.dr.dn)) + ' đảng viên chưa nộp (tỷ lệ đã nộp ' + rptPctD(f.dr.r) + '); giao các chi bộ rà soát, hướng dẫn kê khai, duyệt hồ sơ và nộp đảng phí trên môi trường điện tử ngay trong ' + (f.D.multi ? f.D.multi.last : f.D.month) + '.');
+    if (f.dr && f.dr.r < 0.95) rec.push('Thu nộp đảng phí: đôn đốc ' + fmt(num(f.dr.need) - num(f.dr.dn)) + lu + ' đảng viên chưa nộp (tỷ lệ đã nộp ' + rptPctD(f.dr.r) + '); giao các chi bộ rà soát, hướng dẫn kê khai, duyệt hồ sơ và nộp đảng phí trên môi trường điện tử' + (yd ? '' : ' ngay trong ' + (f.D.multi ? f.D.multi.last : f.D.month)) + '.');
     if (fee && fee.r && num(fee.r.u.dvccreated) < num(fee.r.u.dvctotal)) rec.push('Hoàn tất tạo tài khoản dịch vụ công cho ' + fmt(num(fee.r.u.dvctotal) - num(fee.r.u.dvccreated)) + ' đảng viên còn thiếu.');
     if (fee && fee.r && num(fee.r.u.bankcreated) < num(fee.r.u.banktotal)) rec.push('Hoàn tất tạo tài khoản ngân hàng cho ' + fmt(num(fee.r.u.banktotal) - num(fee.r.u.bankcreated)) + ' đảng viên còn thiếu.');
     if (rec.length) rec.push('Cán bộ phụ trách thường xuyên theo dõi, cập nhật số liệu trên hệ thống; báo cáo kịp thời những vướng mắc để được chỉ đạo, tháo gỡ.');
