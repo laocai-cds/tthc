@@ -21,8 +21,6 @@
       kn: [
         'Tổ chức tập huấn trực tiếp theo cụm, “cầm tay chỉ việc”, mở rộng đến bí thư chi bộ và các chi bộ cơ sở; xây dựng video ngắn hướng dẫn quy trình, ký số, đóng dấu («40/58 đơn vị» đề nghị).',
         'Liên thông, hợp nhất các phần mềm và ứng dụng ICPV; đồng bộ thường xuyên, chính xác dữ liệu đảng viên.',
-        'Rà soát, điều chỉnh cấu hình ký số, đóng dấu; cập nhật mẫu phiếu nhận xét theo Quy định số 221-QĐ/TW.',
-        'Ban hành hướng dẫn cụ thể về nghiệp vụ thu nộp đảng phí trực tuyến; bổ sung chức năng theo dõi, xuất báo cáo cho cấp xã.',
         'Quan tâm bố trí nhân lực, kinh phí, máy tính, thiết bị và đường truyền cho cấp xã, chi bộ thôn, bản.',
         'Triển khai theo lộ trình phù hợp, thực hiện dứt điểm từng thủ tục, tránh dồn dập.'
       ],
