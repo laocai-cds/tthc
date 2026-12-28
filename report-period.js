@@ -273,14 +273,17 @@
     const frz = (await Promise.all((isM ? [per.n] : per.months).map(m => frozen(per.y, m).then(z => z && { m, at: dmy(ymd(new Date(z.at))) })))).filter(Boolean);
     const yearly0 = yearly && baseProcs ? await yearData(per.y - 1).catch(() => null) : null;
     if (yearly && !yearly0) baseProcs = null;   // không có tiến độ trung bình của năm trước thì không so sánh, tránh so hai cách tính khác nhau
-    return { yearly, yearly0, frz, hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
+    /* Bằng điểm thì xét giờ đạt 100% đảng phí của CHÍNH kỳ báo cáo (quý, lũy kế: tháng cuối có số liệu), không phải của tháng hiện tại */
+    const DR = root.DuesRanking, dm = dues && dues.months.length ? dues.months[dues.months.length - 1] : isM ? per.n : 0;
+    const t100 = dm && DR && DR.doneTimes ? await DR.doneTimes(per.y + '-' + String(dm).padStart(2, '0')).catch(() => null) : null;
+    return { t100, yearly, yearly0, frz, hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
   }
 
   /* ---------- Mô hình báo cáo theo kỳ ---------- */
   const today0 = () => ymd(new Date());
   function buildModel(ctx) {
     if (!ctx) return orig.model();
-    const keepProcs = data.procedures, keepDues = root.__duesDetailData, keepM03 = window.__m03cur;
+    const keepProcs = data.procedures, keepDues = root.__duesDetailData, keepM03 = window.__m03cur, keepT = root.__t100, DR = root.DuesRanking;
     let m, baseT = null;
     /* Kỳ có tab "03 THANG": số hồ sơ đã được thay đúng số của kỳ (applyMonth03), nên phải tắt số tháng hiện tại
        (window.__m03cur, trang đặt là tháng 11) kẻo effU() đè số tháng 11 lên khi tính % tiến độ của tháng 10. */
@@ -289,8 +292,9 @@
       if (ctx.baseProcs) { data.procedures = ctx.baseProcs; baseT = new Map(data.procedures.map(p => [p.id, rptTotals(p)])); }
       data.procedures = ctx.endProcs;
       root.__duesDetailData = ctx.dues ? ctx.dues.rows : (ctx.live ? keepDues : []);
+      if (DR && DR.norm) root.__t100 = { k: '', map: ctx.t100 || new Map(), norm: DR.norm };
       m = orig.model();
-    } finally { data.procedures = keepProcs; root.__duesDetailData = keepDues; window.__m03cur = keepM03; }
+    } finally { data.procedures = keepProcs; root.__duesDetailData = keepDues; window.__m03cur = keepM03; root.__t100 = keepT; }
     const per = ctx.per, N = v => Number(v || 0);
     if (per.type === 'month') { const nw = new Date(), cur = per.y === nw.getFullYear() && per.n === nw.getMonth() + 1, dd = cur ? nw.getDate() : new Date(per.y, per.n, 0).getDate(); m.dateLine = 'Lào Cai, ngày ' + String(dd).padStart(2, '0') + ' tháng ' + String(per.n).padStart(2, '0') + ' năm ' + per.y; }   // báo cáo theo tháng: ngày cuối của tháng báo cáo (tháng đang diễn ra thì lấy hôm nay)
     const mean0 = ctx.yearly && ctx.yearly0 && baseT ? yearMeans(ctx.yearly0) : null;
