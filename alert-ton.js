@@ -412,12 +412,29 @@ var hm = function (t) { var x = /(\d{1,2})\/(\d{1,2})\/\d{4}\s+(\d{1,2}:\d{2})/.
       var bad = function () { say('Trình duyệt không cho chép ảnh. Hãy bấm <b>Tải ảnh</b> rồi kéo tệp vào khung chat Zalo.'); };
       try { navigator.clipboard.write([new ClipboardItem({ 'image/png': B[i] })]).then(function () { say('✔ Đã chép ảnh' + (B.length > 1 ? ' ' + (i + 1) + '/' + B.length : '') + '. Mở khung chat Zalo rồi bấm <b>Ctrl + V</b> để dán.' + (i + 1 < B.length ? ' Dán xong, quay lại đây chép ảnh ' + (i + 2) + '.' : '') + ' <a href="https://chat.zalo.me/" target="_blank" rel="noopener">Mở Zalo Web</a>'); }, bad); } catch (_) { bad(); }
     };
+    /* máy tính: ghép các ảnh thành một ảnh lớn (2 hoặc 3 cột) để chép và dán một lần */
+    var joined = function () {
+      return Promise.all(urls.map(function (u) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = u; }); })).then(function (M) {
+        var n = M.length, col = n <= 4 ? 2 : 3, W = 1300, q = W / M[0].naturalWidth, gap = 24, rowH = [];
+        M.forEach(function (im, i) { var k = Math.floor(i / col); rowH[k] = Math.max(rowH[k] || 0, Math.round(im.naturalHeight * q)); });
+        var cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = col * W + (col + 1) * gap; cv.height = rowH.reduce(function (a, b) { return a + b; }, 0) + (rowH.length + 1) * gap;
+        c.fillStyle = '#d9e0ea'; c.fillRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high'; var y = gap;
+        rowH.forEach(function (h, k) { for (var i = k * col; i < Math.min(n, (k + 1) * col); i++) c.drawImage(M[i], gap + (i % col) * (W + gap), y, W, Math.round(M[i].naturalHeight * q)); y += h + gap; });
+        return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('blob')); }, 'image/png'); });
+      });
+    };
+    var copyAll = function () {
+      if (B.length < 2) { copy(0); return; }
+      var n = B.length, sh = bx.querySelector('[data-x=share]'), t = sh.textContent; sh.disabled = true; sh.textContent = 'Đang ghép ảnh…';
+      var end = function () { sh.disabled = false; sh.textContent = t; };
+      try { navigator.clipboard.write([new ClipboardItem({ 'image/png': joined() })]).then(function () { end(); say('✔ Đã ghép và chép cả ' + n + ' ảnh. Mở khung chat Zalo rồi bấm <b>Ctrl + V</b> một lần. <a href="https://chat.zalo.me/" target="_blank" rel="noopener">Mở Zalo Web</a><br>Muốn gửi thành ' + n + ' ảnh rời: bấm <b>Tải cả ' + n + ' ảnh</b>, vào thư mục tải về, chọn cả ' + n + ' tệp rồi kéo vào khung chat.'); }, function (e) { console.error(e); end(); say('Trình duyệt không cho chép ảnh. Hãy bấm <b>Tải cả ' + n + ' ảnh</b>, chọn cả ' + n + ' tệp rồi kéo vào khung chat Zalo.'); }); } catch (e) { console.error(e); end(); say('Trình duyệt không cho chép ảnh. Hãy bấm <b>Tải cả ' + n + ' ảnh</b>, chọn cả ' + n + ' tệp rồi kéo vào khung chat Zalo.'); }
+    };
     var name = function (g, i, n) { return 'ho-so-ton-' + g.k + '-' + day + (n > 1 ? '-anh-' + (i + 1) : '') + '.png'; }, cur = 0;
     var save = function (i) { var a = document.createElement('a'); a.href = urls[i]; a.download = name(S[cur], i, urls.length); document.body.appendChild(a); a.click(); a.remove(); };
     var free = function () { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; B = []; };
     var show = function (g) {
       cur = g; var id = ++seq, n = Math.ceil(S[g].rows.length / PER), L = bx.querySelector('.ix-l'), all = bx.querySelector('[data-x=all]'); free(); L.innerHTML = ''; L.scrollTop = 0; all.disabled = true; all.textContent = n > 1 ? '⬇ Tải cả ' + n + ' ảnh' : '⬇ Tải ảnh'; tip.hidden = true;
-      var sh = bx.querySelector('[data-x=share]'); sh.hidden = !phone; sh.disabled = true; sh.textContent = n > 1 ? 'Chia sẻ Zalo cả ' + n + ' ảnh' : 'Chia sẻ Zalo';
+      var sh = bx.querySelector('[data-x=share]'); sh.hidden = false; sh.disabled = true; L.innerHTML = '<p>Đang tạo ' + n + ' ảnh, chờ vài giây…</p>'; sh.textContent = n > 1 ? 'Chia sẻ Zalo cả ' + n + ' ảnh' : 'Chia sẻ Zalo';
       bx.querySelectorAll('[data-g]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.g === g)); });
       Promise.all(Array.from({ length: n }, function (_, i) { return new Promise(function (ok, no) { drawPage(S[g], i).toBlob(function (b) { b ? ok(b) : no(new Error('blob')); }, 'image/png'); }); })).then(function (R) {
         if (id !== seq) return; B = R; urls = R.map(function (b) { return URL.createObjectURL(b); }); all.disabled = false; sh.disabled = false;
@@ -431,7 +448,7 @@ var hm = function (t) { var x = /(\d{1,2})\/(\d{1,2})\/\d{4}\s+(\d{1,2}:\d{2})/.
       else if (q.x === 'all') urls.forEach(function (_, i) { setTimeout(function () { if (urls[i]) save(i); }, i * 500); });
       else if (q.g) show(+q.g);
       else if (q.s) save(+q.s);
-      else if (q.x === 'share') share(B.map(function (_, i) { return i; }));
+      else if (q.x === 'share') { if (phone) share(B.map(function (_, i) { return i; })); else copyAll(); }
       else if (q.x === 'msg') { var no = function () { say('Trình duyệt không cho chép lời nhắn.'); }; try { navigator.clipboard.writeText(shareMsg()).then(function () { say('✔ Đã chép lời nhắn. Dán vào khung chat Zalo rồi gửi kèm ảnh.'); }, no); } catch (_) { no(); } }
       else if (q.c) { if (phone) share([+q.c]); else copy(+q.c); }
     };
