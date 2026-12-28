@@ -64,10 +64,10 @@
     const four = n <= 4, sm = r => [r.rank, r.unit, pc(r.avg), ...(four ? r.rs.map(mc) : []), r.full + '/' + r.n, r.best], sh = [...h1, ...(four ? list.map(mh) : []), ...h2];
     const gap = ['…', '… (các đơn vị ở giữa xem Phụ lục)', ...Array(sh.length - 2).fill('…')];
     return {
-      lines, rule: RULE + ' Vì vậy kết quả có thể khác bảng tiến độ bình quân ở trên, là bảng cộng hồ sơ của cả kỳ và lấy đảng phí của tháng gần nhất.' + (live ? ' Tháng đang chạy là số tạm tính.' : ''), title: 'Bảng xếp hạng cả năm ' + y + (n < 12 ? ' (số liệu ' + cover(list) + ')' : '') + ' (' + N + ' đơn vị' + (few ? '' : '; số trong ngoặc là thứ hạng của tháng') + ')',
+      lines, title: 'Bảng xếp hạng cả năm ' + y + (n < 12 ? ' (số liệu ' + cover(list) + ')' : '') + ' (' + N + ' đơn vị' + (few ? '' : '; số trong ngoặc là thứ hạng của tháng') + ')',
       head: [...h1, ...list.map(mh), ...h2, ...(few ? ['Tháng tiến bộ nhất (điểm phần trăm)'] : [])], rows: R.map(full),
       w: fitW([700, few ? 3500 : 2500, 1100, ...list.map(() => mw), few ? 1300 : 900, few ? 1100 : 850, ...(few ? [1900] : [])], 15100),
-      mix: { cap: 'Bảng xếp hạng cả năm ' + y + (N > 20 ? ' (10 đơn vị dẫn đầu và 10 đơn vị thấp nhất)' : ''), head: sh, rows: N <= 20 ? R.map(sm) : [...R.slice(0, 10).map(sm), gap, ...R.slice(-10).map(sm)], w: fitW([650, four ? 2700 : 4900, 1050, ...(four ? list.map(() => 1150) : []), 1150, 1000], 9050) },
+      mix: { cap: 'Xếp hạng cả năm ' + y + (N > 20 ? ' (10 đơn vị dẫn đầu và 10 đơn vị thấp nhất)' : ''), head: sh, rows: N <= 20 ? R.map(sm) : [...R.slice(0, 10).map(sm), gap, ...R.slice(-10).map(sm)], w: fitW([650, four ? 2700 : 4900, 1050, ...(four ? list.map(() => 1150) : []), 1150, 1000], 9050) },
       sheet: tableSheet(list, R, upT)
     };
   }

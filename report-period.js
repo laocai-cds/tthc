@@ -198,14 +198,38 @@
     got.forEach(({ x, snap, dues, t100, live }) => {
       if (!dues) return;
       const by = new Map(dues.map(d => [normName(d.name), d])), at = u => { const t = t100 && DR.norm ? t100.get(DR.norm(u)) : 0; return t > 0 ? t : Infinity; };
-      const keepP = data.procedures, keepM = window.__m03cur; let rows;
+      const keepP = data.procedures, keepM = window.__m03cur; let rows, ids;
       try {
         window.__m03cur = null; data.procedures = applyMonth03(snap ? procsFrom(snap, dues) : liveProcs(dues), x.mp);
+        ids = data.procedures.map(p => p.id);
         rows = getOverallRankingRows().sort((a, b) => rankCmp(a, b, (p, q) => { const i = at(p), j = at(q); return i === j ? 0 : i < j ? -1 : 1; }, u => by.get(normName(u)) || { dn: 0, nop: 0 }));
       } finally { data.procedures = keepP; window.__m03cur = keepM; }
-      out.push({ m: x.m, y: x.y, live, total: rows.length, by: new Map(rows.map((w, i) => { const d = by.get(normName(w.unit)), need = d ? Math.max(0, d.ct + d.tt - chtOf(d) - d.mien) : 0; return [w.unit, { rank: i + 1, avg: w.average, rate: need > 0 ? Math.min(1, d.dn / need) : 0, full: need > 0 && d.dn >= need }]; })) });
+      out.push({ m: x.m, y: x.y, live, total: rows.length, by: new Map(rows.map((w, i) => { const d = by.get(normName(w.unit)), need = d ? Math.max(0, d.ct + d.tt - chtOf(d) - d.mien) : 0; return [w.unit, { rank: i + 1, avg: w.average, vals: new Map(ids.map((id, k) => [id, w.values[k]])), rate: need > 0 ? Math.min(1, d.dn / need) : 0, full: need > 0 && d.dn >= need }]; })) });
     });
     return out.length ? out : null;
+  }
+  /* Báo cáo năm chỉ dùng MỘT thang tiến độ: trung bình cộng tiến độ các tháng có số liệu (giống "Bảng xếp hạng cả năm").
+     yearMeans: thủ tục → đơn vị → tiến độ trung bình. Số hồ sơ, số tiền vẫn là số cộng các tháng. */
+  function yearMeans(list) {
+    const acc = new Map();
+    list.forEach(x => x.by.forEach((q, u) => q.vals.forEach((v, id) => { if (v == null) return; const k = String(id), a = acc.get(k) || acc.set(k, new Map()).get(k), c = a.get(u) || [0, 0]; a.set(u, [c[0] + v, c[1] + 1]); })));
+    return new Map([...acc].map(([id, a]) => [id, new Map([...a].map(([u, c]) => [u, c[0] / c[1]]))]));
+  }
+  const meanTotals = (t, vs) => { const n = Math.max(1, vs.length), done = vs.filter(v => v >= RPT_FULL).length; return Object.assign({}, t, { average: vs.reduce((a, v) => a + v, 0) / n, doneUnits: done, active: vs.filter(v => v > 0).length - done }); };
+  function applyYearMean(m, list) {
+    const M = yearMeans(list);
+    m.procs.forEach(x => {
+      const a = M.get(String(x.p.id)); if (!a) return;
+      x.rows.forEach(r => { const v = a.get(String(r.u.unit || '').trim()); r.v = v == null ? 0 : v; r.st = rptUnitStatus(r.v); });
+      x.rows.sort((p, q) => q.v - p.v || String(p.u.unit).localeCompare(String(q.u.unit), 'vi'));
+      x.t = meanTotals(x.t, x.rows.map(r => r.v)); x.notStarted = Math.max(0, x.t.count - x.t.active - x.t.doneUnits);
+    });
+    const old = new Map(m.ranking.map(r => [r.unit, r])), S = f => m.procs.reduce((s, x) => s + f(x), 0), by = [...m.procs].sort((a, b) => b.t.average - a.t.average);
+    m.ranking = root.YearSum.table(list).map(r => Object.assign({}, old.get(r.unit), { unit: r.unit, average: r.avg, values: m.procs.map(x => { const a = M.get(String(x.p.id)), v = a && a.get(r.unit); return v == null ? null : v; }) }));
+    m.avg = S(x => x.t.average) / Math.max(1, m.procs.length); m.best = by[0]; m.worst = by[by.length - 1];
+    m.all = Object.assign({}, m.all, { done: S(x => x.t.doneUnits), active: S(x => x.t.active), none: S(x => x.notStarted) });
+    m.zeroUnits = m.ranking.filter(r => r.average <= 0).map(r => r.unit);
+    return M;
   }
   const WD = { month: 'tháng', quarter: 'quý', year: 'năm', all: 'kỳ' };
   async function context(per) {
@@ -241,7 +265,9 @@
     let hl = null;
     if (root.hlFetch) { const nw = new Date(), cm = nw.getFullYear() + '-' + String(nw.getMonth() + 1).padStart(2, '0'), want = isM ? per.y + '-' + String(per.n).padStart(2, '0') : cm; hl = await root.hlFetch(want).catch(() => null); }
     const frz = (await Promise.all((isM ? [per.n] : per.months).map(m => frozen(per.y, m).then(z => z && { m, at: dmy(ymd(new Date(z.at))) })))).filter(Boolean);
-    return { yearly, frz, hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
+    const yearly0 = yearly && baseProcs ? await yearData(per.y - 1).catch(() => null) : null;
+    if (yearly && !yearly0) baseProcs = null;   // không có tiến độ trung bình của năm trước thì không so sánh, tránh so hai cách tính khác nhau
+    return { yearly, yearly0, frz, hl, hlAll: !isM, per, live, endDate, endProcs, base, baseProcs, first: h.first || null, dues, monthTab: cur ? { y: per.y, n: per.n } : null, prevTab: cur && prev ? { y: pY, n: pM } : null, monthly, prevLabel: isM ? '' : prevLabelS, tabs: isM ? [String(per.n).padStart(2, '0') + '-' + per.y] : (curS ? curS.tabs : []), prevTabs: isM ? (prev ? [String(pM).padStart(2, '0') + '-' + pY] : []) : (prevS ? prevS.tabs : []) };
   }
 
   /* ---------- Mô hình báo cáo theo kỳ ---------- */
@@ -261,6 +287,9 @@
     } finally { data.procedures = keepProcs; root.__duesDetailData = keepDues; window.__m03cur = keepM03; }
     const per = ctx.per, N = v => Number(v || 0);
     if (per.type === 'month') { const nw = new Date(), cur = per.y === nw.getFullYear() && per.n === nw.getMonth() + 1, dd = cur ? nw.getDate() : new Date(per.y, per.n, 0).getDate(); m.dateLine = 'Lào Cai, ngày ' + String(dd).padStart(2, '0') + ' tháng ' + String(per.n).padStart(2, '0') + ' năm ' + per.y; }   // báo cáo theo tháng: ngày cuối của tháng báo cáo (tháng đang diễn ra thì lấy hôm nay)
+    const mean0 = ctx.yearly && ctx.yearly0 && baseT ? yearMeans(ctx.yearly0) : null;
+    if (ctx.yearly) applyYearMean(m, ctx.yearly);
+    if (mean0) baseT.forEach((t, id) => { const a = mean0.get(String(id)); if (a) baseT.set(id, meanTotals(t, [...a.values()])); });
     const bp = new Map((ctx.baseProcs || []).map(p => [p.id, p])), MT = !!ctx.monthTab;
     m.procs.forEach(x => {
       const fee = x.p.kind === 'fee', mt = MT && !fee, b = baseT ? baseT.get(x.p.id) : null, bP = bp.get(x.p.id);
@@ -268,7 +297,7 @@
       const bu = new Map((bP ? bP.units : []).map(u => [Number(u.id), u]));
       x.rows.forEach(r => {
         const o = bu.get(Number(r.u.id)) || {};
-        r.v0 = bP ? (bu.has(Number(r.u.id)) ? progress(bP, o) : 0) : null;
+        r.v0 = mean0 && mean0.get(String(x.p.id)) ? mean0.get(String(x.p.id)).get(String(r.u.unit || '').trim()) || 0 : bP ? (bu.has(Number(r.u.id)) ? progress(bP, o) : 0) : null;
         r.d = fee ? { dvc: N(r.u.dvccreated) - N(o.dvccreated), bank: N(r.u.bankcreated) - N(o.bankcreated) }
           : mt ? { received: N(r.u.received), processed: N(r.u.processed), done: N(r.u.done) }   // tháng: số của chính tháng đó
           : { received: N(r.u.received) - N(o.received), processed: N(r.u.processed) - N(o.processed), done: N(r.u.done) - N(o.done) };
@@ -305,8 +334,14 @@
   const chg = n => { n = Number(n || 0); return n ? (n > 0 ? 'tăng ' : 'giảm ') + fmt(Math.abs(n)) : 'không đổi'; };
   const chgP = v => { const t = pts(Math.abs(Number(v || 0))).replace('+', ''); return /^0,00 /.test(t) ? 'không đổi' : (v > 0 ? 'tăng ' : 'giảm ') + t; };
   const sg = v => v == null ? '—' : signed(v);
+  const YEAR_NOTE = 'Tiến độ nêu trong báo cáo (của từng thủ tục, từng đơn vị và bình quân chung) là trung bình cộng tiến độ của các tháng có số liệu; số hồ sơ và số tiền là số cộng các tháng.';
   function periodText(m) {
     const P = m.period; if (!P) return [];
+    if (P.yearly) { const L = P.yearly.find(x => x.live); return periodText0(m).map(t => t.replace(/ Tiến độ thủ tục thu nộp đảng phí và tiến độ bình quân chung tính theo kết quả thu của [^;]*; kết quả từng tháng nêu tại mục III\./, '')).concat(YEAR_NOTE + (L ? ' Số liệu tháng ' + L.m + ' là số tạm tính.' : '')); }
+    return periodText0(m);
+  }
+  function periodText0(m) {
+    const P = m.period;
     if (P.type === 'all') {   // lũy kế: cộng các tab tháng
       const cs = m.procs.filter(x => x.p.kind === 'case'), nm = cs.map(x => '“' + x.p.short + '”'), nmT = nm.length > 1 ? nm.slice(0, -1).join(', ') + ' và ' + nm[nm.length - 1] : nm.join(''), rc = cs.reduce((a, x) => a + x.t.received, 0), dn = cs.reduce((a, x) => a + x.t.done, 0);
       return ['Lũy kế đến nay (cộng số liệu ' + fmt(P.tabs.length) + ' tháng có số liệu: ' + P.tabs.map(t => 'tháng ' + Number(t.slice(0, 2))).join(', ') + '), ba thủ tục về hồ sơ (' + nmT + ') ghi nhận ' + fmt(rc) + ' hồ sơ tiếp nhận; đã xử lý xong ' + fmt(dn) + ' hồ sơ' + (rc > 0 ? ', đạt ' + rptPct(dn / rc) + ' số hồ sơ tiếp nhận' : '') + '.'].concat(P.scope ? ['Phạm vi số liệu: ' + P.scope + '.' + (m.dues && m.dues.multi ? ' Tiến độ thủ tục thu nộp đảng phí và tiến độ bình quân chung tính theo kết quả thu của ' + m.dues.multi.last + '; kết quả từng tháng nêu tại mục III.' : '')] : []);
@@ -332,6 +367,11 @@
     const rows = L.map(x => { const rc = x.procs.reduce((a, p) => a + p.t.received, 0), dn = x.procs.reduce((a, p) => a + p.t.done, 0); return ['Tháng ' + x.m, fmt(rc), fmt(dn), rc > 0 ? rptPct(dn / rc) : '—', ...x.procs.map(p => rptPct(p.t.average))]; });
     return { cap: 'Bảng 1a. Số liệu hồ sơ theo từng tháng ' + inP(m.period), head, rows, w: [900, 1300, 1300, 1100, 1500, 1500, 1500].slice(0, head.length) };
   };
+  /* Mục xếp hạng của báo cáo năm: câu dẫn và ghi chú phụ lục 01 theo cách tính cả năm */
+  const RANK_INTRO = 'Tiến độ tổng của mỗi đơn vị là bình quân tiến độ các thủ tục';
+  const RANK_P01 = /Phụ lục 01\. Tổng hợp tiến độ theo đơn vị \([^)<]*\)/;
+  const rankIntro = no => 'Tiến độ cả năm của mỗi đơn vị là trung bình cộng tiến độ bình quân 04 thủ tục của các tháng có số liệu. Đơn vị bằng điểm thì xếp theo số tháng đạt 100% thu đảng phí, rồi thứ hạng tháng gần nhất. Bảng dưới đây nêu 10 đơn vị dẫn đầu và 10 đơn vị thấp nhất; danh sách đầy đủ theo từng tháng tại Phụ lục ' + no + ', số liệu chi tiết từng thủ tục tại Phụ lục 01.';
+  const P01_NOTE = m => '; tiến độ là trung bình các tháng, số hồ sơ cộng cả năm' + (m.dues && m.dues.multi ? ', tỷ lệ thu đảng phí của ' + m.dues.multi.last : '');
   const yearOf = m => { const Y = m.period && m.period.yearly; return Y ? (m.yearSum || (m.yearSum = root.YearSum.province(Y, m.ranking))) : null; };
   const HEAD_M_F = w => ['Thứ tự', 'Thủ tục', 'Tiến độ ' + w + ' trước', 'Tiến độ trong ' + w, 'Tăng/giảm (điểm %)', 'Hồ sơ tiếp nhận', 'Hồ sơ hoàn thành', 'ĐV hoàn thành thay đổi'];
   const HEAD_M = HEAD_M_F('tháng');
@@ -380,8 +420,11 @@
     { const mt = monthlyTable(m); if (mt) h = h.replace('<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>', '<p class="cap">' + esc(mt.cap) + '</p>' + htmlTable(mt.head, mt.rows, mt.w) + '<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>'); }
     if (P.hasBase && hasCmp(m)) h = h.replace('<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>', '<p class="cap">' + esc(capOf(m)) + '</p>' + htmlTable(headOf(m), periodRows(m), WID) + '<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>');
     { const ys = yearOf(m); if (ys) {   // tổng kết năm: nêu nổi bật sau bảng xếp hạng, bảng đầy đủ ở phụ lục cuối
-      const no = '0' + (Math.max(1, ...[...h.matchAll(/<h2>Phụ lục 0(\d)/g)].map(z => +z[1])) + 1), at = h.indexOf('</h2>', h.indexOf('TỔNG TIẾN ĐỘ BÌNH QUÂN</h2>')), nx = at < 0 ? -1 : h.indexOf('<h2>', at + 5);
-      if (nx > 0) h = h.slice(0, nx) + '<h3>Tổng kết năm ' + P.y + '</h3>' + ys.lines.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + '<p class="cap">' + esc(ys.mix.cap) + '</p>' + htmlTable(ys.mix.head, ys.mix.rows, ys.mix.w, 2) + '<p class="i"><i>' + esc(ys.rule + ' Danh sách đầy đủ tại Phụ lục ' + no + '.') + '</i></p>' + h.slice(nx);
+      const no = '0' + (Math.max(1, ...[...h.matchAll(/<h2>Phụ lục 0(\d)/g)].map(z => +z[1])) + 1);
+      h = h.replace(new RegExp(RANK_INTRO + '[\\s\\S]*?</p>'), () => esc(rankIntro(no)) + '</p>').replace(RANK_P01, z => z.slice(0, -1) + P01_NOTE(m) + ')')
+        .replace(/(<p class="cap">Bảng \d+)\. Xếp hạng tiến độ tổng hợp \([^<]*<\/p>\s*(?:<div class="tw">)?<table[\s\S]*?<\/table>(?:<\/div>)?/, (z, a) => a + '. ' + esc(ys.mix.cap) + '</p>' + htmlTable(ys.mix.head, ys.mix.rows, ys.mix.w, 2).replace('<p class="sp"></p>', ''));
+      const at2 = h.indexOf('</h2>', h.indexOf('TỔNG TIẾN ĐỘ BÌNH QUÂN</h2>')), nx2 = at2 < 0 ? -1 : h.indexOf('<h2>', at2 + 5);
+      if (nx2 > 0) h = h.slice(0, nx2) + '<h3>Tổng kết năm ' + P.y + '</h3>' + ys.lines.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + h.slice(nx2);
       h = h.replace('</body>', () => '<section class="page land"><h2>Phụ lục ' + no + '. ' + esc(ys.title) + '</h2>' + htmlTable(ys.head, ys.rows, ys.w, 2) + '</section></body>');
     } }
     return h;
@@ -411,8 +454,13 @@
     { const ys = yearOf(m), q = doc.indexOf('TỔNG TIẾN ĐỘ BÌNH QUÂN<'); if (ys) {
       const no = '0' + (Math.max(1, ...[...doc.matchAll(/>Phụ lục 0(\d)\. /g)].map(z => +z[1])) + 1), end = doc.lastIndexOf('<w:sectPr>');
       if (end > 0) doc = doc.slice(0, end) + wPara('Phụ lục ' + no + '. ' + ys.title, { b: true, sz: 27, color: '8F0B12', keep: true, before: 160 }) + wTable(ys.head, ys.rows, ys.w, 2) + doc.slice(end);
+      { const i = doc.indexOf(RANK_INTRO), a = i < 0 ? -1 : doc.lastIndexOf('<w:p>', i), b = a < 0 ? -1 : doc.indexOf('</w:pPr>', a), e = doc.indexOf('</w:p>', i);
+        if (b > a && b < i && a >= 0) doc = doc.slice(0, b + 8) + wRun(rankIntro(no)) + doc.slice(e); }
+      doc = doc.replace(RANK_P01, z => z.slice(0, -1) + X(P01_NOTE(m)) + ')');
+      { const c = />Bảng (\d+)\. Xếp hạng tiến độ tổng hợp \([^<]*</.exec(doc), a = c ? doc.indexOf('<w:tbl>', c.index) : -1, e = a < 0 ? -1 : doc.indexOf('</w:tbl>', a) + 8;
+        if (e > 8) doc = doc.slice(0, c.index) + '>Bảng ' + c[1] + '. ' + X(ys.mix.cap) + '<' + doc.slice(c.index + c[0].length, a) + wTable(ys.mix.head, ys.mix.rows, ys.mix.w, 2).replace(/(<\/w:tbl>)[\s\S]*$/, '$1') + doc.slice(e); }
       const nx = q < 0 ? null : /<w:t[^>]*>[IVX]+\. /.exec(doc.slice(q)), p0 = nx ? doc.lastIndexOf('<w:p>', q + nx.index) : -1;
-      if (p0 > q) doc = doc.slice(0, p0) + wPara('Tổng kết năm ' + P.y, { b: true, keep: true, before: 80 }) + ys.lines.map(t => wPara('- ' + nb(t), { jc: 'both' })).join('') + wPara(ys.mix.cap, { b: true, sz: 24, keep: true, before: 80 }) + wTable(ys.mix.head, ys.mix.rows, ys.mix.w, 2) + wPara(ys.rule + ' Danh sách đầy đủ tại Phụ lục ' + no + '.', { i: true, sz: 24, jc: 'both' }) + doc.slice(p0);
+      if (p0 > q) doc = doc.slice(0, p0) + wPara('Tổng kết năm ' + P.y, { b: true, keep: true, before: 80 }) + ys.lines.map(t => wPara('- ' + nb(t), { jc: 'both' })).join('') + doc.slice(p0);
     } }
     return doc;
   }
@@ -448,7 +496,7 @@
         if (r[2] && r[2][0] && typeof r[2][0].v === 'string' && /^Lập lúc/.test(r[2][0].v)) r[2][0].v = r[2][0].v.replace(' · Nguồn số liệu', ' · Kỳ báo cáo: ' + P.label + ' (' + P.range + ') · Nguồn số liệu');
       });
       if (P.hasBase && sheets && sheets.length) sheets.splice(1, 0, periodSheet(m));
-      { const ys = yearOf(m); if (ys && sheets && sheets.length) sheets.splice(1, 0, ys.sheet); }
+      { const ys = yearOf(m); if (ys && sheets && sheets.length) { sheets.splice(1, 0, ys.sheet); sheets.forEach(s => { const c = s.rows && s.rows[1] && s.rows[1][0]; if (c && typeof c.v === 'string') c.v = c.v.replace(RANK_P01, z => z.slice(0, -1) + P01_NOTE(m) + ')'); }); } }
       return blob.apply(this, arguments);
     };
     try { return orig.xlsx(m, w); } finally { root.rptXlsxBlob = blob; }
@@ -493,6 +541,7 @@
     if (cs.some(noNeed)) paras.push('Thủ tục không có hồ sơ phải xử lý trong kỳ: ' + nq(cs.filter(noNeed)) + '; tiến độ các thủ tục này chỉ tính phần phân công cán bộ và hướng dẫn quy trình (tối đa 10%), không phản ánh việc chậm xử lý.');
     if (P && P.type === 'month' && P.scope) paras.push('Số liệu ' + P.label + ' ' + P.scope + '; tháng chưa kết thúc nên kết quả so với tháng trước chỉ là tạm tính.');
     if (f.dr) paras.push('Về thu nộp đảng phí ' + (f.D.multi ? f.D.multi.last : f.D.month) + ', có ' + bd(fmt(f.dr.need)) + ' đảng viên thuộc diện phải nộp; đã nộp ' + bd(fmt(f.dr.dn)) + ' đảng viên (' + bd(rptPctD(f.dr.r)) + '); số tiền đã nộp ' + (f.D.multi ? (P && P.type === 'all' ? 'lũy kế đến nay là ' : 'cộng các tháng trong ' + f.D.month + ' là ') : '') + bd(fmt(f.dr.nop) + ' đồng') + (num(f.dr.chua) ? '; còn ' + fmt(f.dr.chua) + ' đảng viên chưa có hồ sơ' : '') + '.' + (fee && fee.r && fee.r.u.dvctotal != null ? ' Tài khoản dịch vụ công ' + fmt(fee.r.u.dvccreated || 0) + '/' + fmt(fee.r.u.dvctotal || 0) + ', tài khoản ngân hàng ' + fmt(fee.r.u.bankcreated || 0) + '/' + fmt(fee.r.u.banktotal || 0) + '.' : ''));
+    if (P && P.yearly) paras.push(YEAR_NOTE);
     if (P && P.frozen) paras.push(P.frozen);
     /* II. Kết quả từng thủ tục */
     const secs = f.procs.map((q, qi) => {
