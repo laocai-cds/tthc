@@ -236,15 +236,15 @@
     list.forEach(function (x) { x.pend.forEach(function (r) { get(r.p).n += r.n; }); x.prev.forEach(function (r) { var q = get(r.p); q.n += r.n; q.m[r.m] = (q.m[r.m] || 0) + r.n; }); });
     return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return b.n - a.n; });
   }
-  var oldM = function (m) { return Object.keys(m).map(function (k) { return 'tháng ' + k + ': ' + fmt(m[k]); }).join(', '); };
+  var oldM = function (m) { return Object.keys(m).map(function (k) { return fmt(m[k]) + ' từ tháng ' + k; }).join(', '); };
   function rowsHtml(list) {
     var A = list.filter(function (x) { return x.ton; }), B = list.filter(function (x) { return !x.ton; }), P = byProc(A), S = A.reduce(function (s, x) { return s + x.sum; }, 0);
-    return (A.length ? '<div class="at-g"><b>' + fmt(S) + ' hồ sơ chưa xong ở ' + fmt(A.length) + ' đơn vị</b>' + P.map(function (q) { var t = oldM(q.m); return '<span>' + esc(q.p) + ' <strong>' + fmt(q.n) + '</strong>' + (t ? ' <small>(' + t + ')</small>' : '') + '</span>'; }).join('') + '</div>' + A.map(card).join('') : '') +
+    return (A.length ? '<div class="at-g"><b>' + fmt(S) + ' hồ sơ chưa xong ở ' + fmt(A.length) + ' đơn vị</b>' + P.map(function (q) { var t = oldM(q.m); return '<span>' + esc(q.p) + ' <strong>' + fmt(q.n) + '</strong>' + (t ? ' <small>(có ' + t + ')</small>' : '') + '</span>'; }).join('') + '</div>' + A.map(card).join('') : '') +
       (B.length ? '<div class="at-g rj"><b>Đã hết hồ sơ tồn, có hồ sơ bị từ chối: ' + fmt(B.length) + ' đơn vị</b></div>' + B.map(card).join('') : '');
   }
   function card(x) {
     var h = '<div class="at-row' + (x.ton ? x.sum >= 20 ? ' hi' : x.sum >= 10 ? ' md' : '' : ' rj') + '"><div class="at-h"><b>' + esc(x.unit) + '</b>' + (x.sum ? '<em>' + fmt(x.sum) + '</em>' : '') + '</div>';
-    byProc([x]).forEach(function (q) { var t = oldM(q.m); h += '<div class="at-l"><span>' + esc(q.p) + (t ? '<small>' + t + '</small>' : '') + '</span><strong>' + fmt(q.n) + '</strong></div>'; });
+    byProc([x]).forEach(function (q) { var t = oldM(q.m); h += '<div class="at-l"><span>' + esc(q.p) + (t ? '<small>có ' + t + '</small>' : '') + '</span><strong>' + fmt(q.n) + '</strong></div>'; });
     x.late.forEach(function (r) { h += '<span class="at-tag t-late">Quá hạn ' + fmt(r.n) + ' · ' + esc(r.p) + '</span>'; });
     x.old.forEach(function (r) { h += '<span class="at-tag t-old">Tồn quá ' + cfg.days + ' ngày: ' + fmt(r.n) + ' · ' + esc(r.p) + '</span>'; });
     x.age.forEach(function (r) { h += '<span class="at-tag t-age">Cũ nhất ' + fmt(r.max) + ' ngày · ' + esc(r.p) + '</span>'; });
