@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const NUMS = {
-    al: { rate: [1, 1, 100, 'Tỷ lệ hồ sơ bị từ chối từ (%)'], min: [1, 1, 999, 'Chỉ tính khi tiếp nhận từ (hồ sơ)'], days: [3, 1, 365, 'Hồ sơ tồn quá (ngày)'], pend: [10, 1, 999, 'Còn hồ sơ chưa xong từ (cộng 3 thủ tục)'] },
+    al: { rate: [1, 1, 100, 'Tỷ lệ hồ sơ bị từ chối từ (%)'], min: [1, 1, 999, 'Chỉ tính khi tiếp nhận từ (hồ sơ)'], days: [3, 1, 365, 'Hồ sơ tồn quá (ngày)'], pend: [1, 1, 999, 'Còn hồ sơ chưa xong từ (cộng 3 thủ tục, cả tháng trước)'] },
     ng: { lead: [50, 1, 100, 'Đơn vị dẫn đầu, hai thủ tục chuyển sinh hoạt: từ (%)'], cu: [90, 1, 100, 'Đơn vị dẫn đầu, nhận xét nơi cư trú: từ (%)'], praise: [50, 1, 99, 'Biểu dương khi tiến độ bình quân trên (%)'], low: [20, 1, 100, 'Cần đôn đốc khi một thủ tục dưới (%)'], n: [10, 3, 15, 'Số đơn vị trong bảng tiến độ thấp nhất'] }
   };
   const LH = { sys: ['Hệ thống theo dõi thủ tục hành chính trong Đảng', 80, 'Tên hệ thống (chân trang)'], by: ['Mr. Dũng', 50, 'Người thiết kế, liên hệ'], org: ['Phòng CĐS-CY · Văn phòng Tỉnh ủy Lào Cai', 90, 'Đơn vị công tác (chân trang)'], phone: ['0826066007', 15, 'Điện thoại, Zalo (để trống thì ẩn nút gọi)'] };
