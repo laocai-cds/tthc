@@ -130,6 +130,8 @@
     '#alertTonOv .at-r{margin-top:auto;padding-top:4px;border-top:1px dashed #d9dfe8;font-size:11.5px;color:#5b6b80}#alertTonOv .at-r i{font-style:normal;font-weight:700;margin-right:5px}#alertTonOv .at-r span:not(:last-child):after{content:"; "}#alertTonOv .at-r b{font-weight:700;color:#41526b}' +
     '#alertTonOv .at-lg{grid-column:1/-1;border:1px solid #c9d8ec;border-radius:10px;background:#f3f8ff;color:#33445c;font-size:13px;line-height:1.45}#alertTonOv .at-lg summary,#alertTonOv .at-lg>strong{display:block;padding:7px 14px;font-weight:800;color:#1b4b8f;cursor:pointer;list-style:none}#alertTonOv .at-lg summary::-webkit-details-marker{display:none}#alertTonOv .at-lg summary:after{content:"▾ bấm để xem";margin-left:8px;font-weight:600;font-size:12px;color:#5b6b80}#alertTonOv .at-lg[open] summary:after{content:"▴ thu gọn"}' +
     '#alertTonOv .at-lg ul{margin:0;padding:2px 14px 10px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}@media(max-width:899px){#alertTonOv .at-lg ul{grid-template-columns:1fr}}#alertTonOv .at-lg li{display:block}#alertTonOv .at-lg li>b{color:#172c4a;font-weight:800}#alertTonOv .at-lg li>b:after{content:": "}#alertTonOv .at-lg li>b.q{color:#c1121f}#alertTonOv .at-lg li>b.s{color:#c2410c}#alertTonOv .at-lg li>b.d{color:#0b7a49}#alertTonOv .at-lg em{font-style:normal;font-weight:800;padding:0 7px;border-radius:6px;background:#fff1cf;color:#7a4b00}#alertTonOv .at-lg em.md{background:#ffe0cc;color:#a33a00}#alertTonOv .at-lg em.hi{background:#c4161c;color:#fff}' +
+    '#alertTonOv .pu-dlg{position:relative}#alertTonOv .at-ix{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:#eef2f7;color:#26374f;border-radius:inherit;overflow:hidden}#alertTonOv .ix-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;background:#24405f;color:#fff}#alertTonOv .ix-h b{font-size:17px}#alertTonOv .ix-h span{flex:1;font-size:12.5px;color:#d5e0ee}#alertTonOv .at-ix button{height:36px;padding:0 14px;border:1px solid #c5cfdd;border-radius:9px;background:#fff;color:#243247;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}#alertTonOv .at-ix .g{background:#169a4a;border-color:#169a4a;color:#fff}#alertTonOv .at-ix button:disabled{opacity:.6;cursor:default}' +
+    '#alertTonOv .ix-c{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid #d9e0ea}#alertTonOv .ix-c button[aria-pressed=true]{background:#a3141c;border-color:#a3141c;color:#fff}#alertTonOv .ix-l{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));align-content:start;gap:16px;padding:16px}#alertTonOv .ix-l figure{margin:0;padding:10px;border-radius:12px;background:#fff;border:1px solid #d9e0ea}#alertTonOv .ix-l img{display:block;width:100%;height:auto;border-radius:6px}#alertTonOv .ix-l figcaption{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
     '#alertTonOv .at-g.no{margin-top:8px;background:#eef1f5;border-color:#cfd6e0}#alertTonOv .at-g.no>b{color:#46556a}#alertTonOv .at-t .sep.no td{background:#e6eaf0!important;color:#46556a}' +
     '#alertTonOv .at-tw{grid-column:1/-1;min-width:0;background:#fff;border:1px solid #d5dde8;border-radius:10px}#alertTonOv .at-t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;line-height:1.3;color:#26374f}#alertTonOv .at-t th{position:sticky;top:-10px;z-index:2;padding:6px 8px 4px;white-space:nowrap!important;background:#24405f;border-bottom:4px solid #24405f!important;color:#fff;font-size:12px;line-height:1.25;font-weight:800;text-align:center;vertical-align:middle}#alertTonOv .at-t th:first-child{border-radius:9px 0 0 0}#alertTonOv .at-t th:last-child{border-radius:0 9px 0 0}#alertTonOv .at-t th.p0{border-bottom-color:#5aa2ff!important}#alertTonOv .at-t th.p1{border-bottom-color:#2fd0c4!important}#alertTonOv .at-t th.p2{border-bottom-color:#b98cf5!important}' +
     '#alertTonOv .at-t td{white-space:normal!important;padding:3px 8px;height:34px;box-sizing:border-box;border-top:1px solid #e3e8f0;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums}#alertTonOv .at-t tbody tr:nth-child(even) td{background:#f6f8fb}#alertTonOv .at-t tbody tr:hover td{background:#fff6dc}#alertTonOv .at-t .u{text-align:left;font-weight:700;font-size:13.5px;color:#172c4a}#alertTonOv .at-t th.u{color:#fff;font-size:12px}#alertTonOv .at-t .n{color:#6b7a90;width:34px}#alertTonOv .at-t .z{font-style:normal;color:#b3bdca}' +
@@ -201,7 +203,7 @@
     find.oninput = function () { setQuery(find.value); };
     findX.onclick = function () { find.value = ''; setQuery(''); find.focus(); };
     document.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || !ov.classList.contains('open')) return; if (query) { find.value = ''; setQuery(''); } else close(); });
-    ov.querySelector('#atImg').onclick = exportImg;
+    ov.querySelector('#atImg').onclick = openImg;
     ov.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('at-lg')) legOpen = e.target.open; }, true);
     ov.querySelector('#atView').onclick = function () { view = isTab() ? 'the' : 'bang'; render(); ov.querySelector('#atList').scrollTop = 0; };
     ov.querySelector('#atReload').onclick = reloadAll;
@@ -343,6 +345,78 @@ var hm = function (t) { var x = /(\d{1,2})\/(\d{1,2})\/\d{4}\s+(\d{1,2}:\d{2})/.
     }).catch(function () { btn.textContent = 'Không tạo được ảnh'; }).then(function () {
       if (node && node.c) node.c.remove(); setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 2200);
     });
+  }
+  /* ---------- Ảnh gửi Zalo: chữ to, mỗi ảnh tối đa 15 đơn vị, vẽ thẳng bằng canvas ---------- */
+  var PER = 15;
+  function imgSets() {
+    var A = listAll().filter(function (x) { return x.ton; }), q = function (x) { return x.late.reduce(function (a, r) { return a + r.n; }, 0); };
+    var L = A.filter(q).sort(function (a, b) { return q(b) - q(a) || b.sum - a.sum; });
+    return [{ k: 'chua-xong', b: 'Còn hồ sơ chưa xong', t: 'Đơn vị còn hồ sơ chưa xử lý xong', rows: A }, { k: 'qua-han', b: 'Có hồ sơ quá hạn', t: 'Đơn vị có hồ sơ quá hạn', rows: L }, { k: 'ton-nhieu-nhat', b: PER + ' đơn vị tồn nhiều nhất', t: PER + ' đơn vị còn nhiều hồ sơ nhất', rows: A.slice(0, PER) }].filter(function (g) { return g.rows.length; });
+  }
+  function drawPage(g, p) {
+    var pages = Math.ceil(g.rows.length / PER), R = g.rows.slice(p * PER, (p + 1) * PER), last = p === pages - 1, W = 1080, HD = 158, TH = 84, RH = 66, FT = 104, H = HD + TH + RH * R.length + FT, K = 2;
+    var cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = W * K; cv.height = H * K; c.scale(K, K); c.textBaseline = 'middle';
+    var F = function (z, w) { c.font = w + ' ' + z + 'px "Segoe UI",Roboto,Arial,sans-serif'; }, T = function (t, x, y, col, al) { c.fillStyle = col; c.textAlign = al || 'center'; c.fillText(t, x, y); }, B = function (x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); };
+    var pill = function (x, y, w, h, col) { c.fillStyle = col; c.beginPath(); var q = 10; c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.fill(); };
+    var d = new Date(), z2 = function (n) { return (n < 10 ? '0' : '') + n; }, stamp = z2(d.getHours()) + ':' + z2(d.getMinutes()) + ' ngày ' + z2(d.getDate()) + '/' + z2(d.getMonth() + 1) + '/' + d.getFullYear();
+    B(0, 0, W, H, '#fff'); B(0, 0, W, HD, '#a3141c');
+    F(40, 800); T('CẢNH BÁO HỒ SƠ TỒN', 30, 44, '#fff', 'left');
+    if (pages > 1) { pill(W - 170, 22, 140, 44, '#ffd76a'); F(24, 800); T('Ảnh ' + (p + 1) + '/' + pages, W - 100, 45, '#5a1a00'); }
+    F(27, 700); T(g.t + ': ' + g.rows.length + ' đơn vị', 30, 92, '#ffe9b8', 'left');
+    F(21, 500); T('Xuất lúc ' + stamp + (pages > 1 ? ' · Thứ tự ' + (p * PER + 1) + '–' + (p * PER + R.length) : ''), 30, 130, '#ffdcd8', 'left');
+    var C = [['TT', '', 50], ['Đơn vị', '', 360], ['Chưa', 'xong', 105], ['Quá', 'hạn', 100], ['Sắp hết', 'hạn', 100], ['Chờ lâu', 'nhất', 105], ['Chính', 'thức', 86], ['Tạm', 'thời', 86], ['Nhận', 'xét', 88]], X = [], x = 0;
+    C.forEach(function (q) { X.push(x); x += q[2]; });
+    B(0, HD, W, TH, '#24405f'); F(21, 800);
+    C.forEach(function (q, i) { var m = X[i] + q[2] / 2; if (i === 1) T(q[0], X[1] + 12, HD + TH / 2, '#fff', 'left'); else if (!q[1]) T(q[0], m, HD + TH / 2, '#fff'); else { T(q[0], m, HD + 29, '#fff'); T(q[1], m, HD + 56, '#fff'); } });
+    ['#5aa2ff', '#2fd0c4', '#b98cf5'].forEach(function (q, i) { B(X[6 + i], HD + TH - 6, C[6 + i][2], 6, q); });
+    var names = []; try { names = data.procedures.filter(function (q) { return q.kind === 'case'; }).map(function (q) { return q.short || q.name; }); } catch (e) {}
+    R.forEach(function (u, i) {
+      var y = HD + TH + i * RH, m = y + RH / 2, by = byProc([u]), late = u.late.reduce(function (a, q) { return a + q.n; }, 0), sap = u.age.reduce(function (a, q) { return a + (q.sap || 0); }, 0), max = u.age.reduce(function (a, q) { return Math.max(a, q.max); }, 0);
+      if (i % 2) B(0, y, W, RH, '#f4f7fb'); if (late) B(X[3], y, C[3][2], RH, '#fde3e3');
+      var mid = function (k) { return X[k] + C[k][2] / 2; }, no = function (k) { F(24, 500); T('–', mid(k), m, '#aab5c4'); }, N = function (k, v, col, z) { if (!v) return no(k); F(z || 28, 800); T(fmt(v), mid(k), m, col); };
+      F(21, 500); T(String(p * PER + i + 1), mid(0), m, '#5b6b80');
+      var name = u.unit.replace(/^Đảng bộ\s+/, ''); name = name.charAt(0).toUpperCase() + name.slice(1); var ln = [''], z = 25; F(z, 700);
+      name.split(' ').forEach(function (w) { var t = ln[ln.length - 1] ? ln[ln.length - 1] + ' ' + w : w; if (c.measureText(t).width > C[1][2] - 20 && ln[ln.length - 1]) ln.push(w); else ln[ln.length - 1] = t; });
+      if (ln.length > 1) F(21, 700); ln.slice(0, 2).forEach(function (t, k) { T(t, X[1] + 12, ln.length > 1 ? m - 13 + k * 26 : m, '#14294a', 'left'); });
+      var col = u.sum >= 20 ? ['#c4161c', '#fff'] : u.sum >= 10 ? ['#ffe0cc', '#a33a00'] : ['#fff1cf', '#7a4b00']; pill(mid(2) - 34, m - 21, 68, 42, col[0]); F(28, 800); T(fmt(u.sum), mid(2), m + 1, col[1]);
+      N(3, late, '#c1121f'); N(4, sap, '#c2410c');
+      if (u.age.length) { F(26, 800); T(fmt(max), mid(5) - 20, m, '#26374f'); F(18, 500); T('ngày', mid(5) + 20, m + 2, '#5b6b80'); } else no(5);
+      names.forEach(function (n, k) { var q = by.filter(function (o) { return o.p === n; })[0]; N(6 + k, q && q.n, '#14294a', 26); });
+      B(0, y + RH - 1, W, 1, '#dbe2ec');
+    });
+    c.fillStyle = '#d5dde8'; X.slice(1).forEach(function (q) { c.fillRect(q, HD + TH, 1, RH * R.length); });
+    var fy = H - FT; B(0, fy, W, FT, '#f7f9fc'); F(20, 600);
+    T(last ? 'Đề nghị các đồng chí rà soát, xử lý dứt điểm, ưu tiên hồ sơ quá hạn.' : 'Còn tiếp ở ảnh ' + (p + 2) + '/' + pages + '.', 30, fy + 32, '#8a1018', 'left');
+    F(18, 500); T('Số hồ sơ, gồm cả tháng trước chưa xong. Sắp hết hạn: còn không quá ' + sapD + ' ngày. Nguồn: laocai-tthc.pages.dev', 30, fy + 70, '#5b6b80', 'left');
+    return cv;
+  }
+  function openImg() {
+    var S = imgSets(), old = ov.querySelector('.at-ix'); if (old) old.remove();
+    if (!S.length) { exportImg(); return; }
+    var bx = document.createElement('div'); bx.className = 'at-ix'; ov.querySelector('.pu-dlg').appendChild(bx);
+    var d = new Date(), z2 = function (n) { return (n < 10 ? '0' : '') + n; }, day = z2(d.getDate()) + '-' + z2(d.getMonth() + 1) + '-' + d.getFullYear(), urls = [], B = [], seq = 0;
+    bx.innerHTML = '<div class="ix-h"><b>Xuất ảnh gửi Zalo</b><span>Chữ to, mỗi ảnh tối đa ' + PER + ' đơn vị</span><button type="button" data-x="all" class="g">⬇ Tải tất cả</button><button type="button" data-x="close" aria-label="Đóng phần xuất ảnh">✕ Đóng</button></div><div class="ix-c">' + S.map(function (g, i) { return '<button type="button" data-g="' + i + '">' + g.b + ' (' + g.rows.length + ')</button>'; }).join('') + '<button type="button" data-x="long">Tất cả 103 đơn vị, một ảnh dài</button></div><div class="ix-l"></div>';
+    var name = function (g, i, n) { return 'ho-so-ton-' + g.k + '-' + day + (n > 1 ? '-anh-' + (i + 1) : '') + '.png'; }, cur = 0;
+    var save = function (i) { var a = document.createElement('a'); a.href = urls[i]; a.download = name(S[cur], i, urls.length); document.body.appendChild(a); a.click(); a.remove(); };
+    var free = function () { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; B = []; };
+    var show = function (g) {
+      cur = g; var id = ++seq, n = Math.ceil(S[g].rows.length / PER), L = bx.querySelector('.ix-l'), all = bx.querySelector('[data-x=all]'); free(); L.innerHTML = ''; L.scrollTop = 0; all.disabled = true; all.textContent = n > 1 ? '⬇ Tải cả ' + n + ' ảnh' : '⬇ Tải ảnh';
+      bx.querySelectorAll('[data-g]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.g === g)); });
+      Promise.all(Array.from({ length: n }, function (_, i) { return new Promise(function (ok, no) { drawPage(S[g], i).toBlob(function (b) { b ? ok(b) : no(new Error('blob')); }, 'image/png'); }); })).then(function (R) {
+        if (id !== seq) return; B = R; urls = R.map(function (b) { return URL.createObjectURL(b); }); all.disabled = false;
+        L.innerHTML = urls.map(function (u, i) { return '<figure><img src="' + u + '" alt="' + esc(S[g].t) + ', ảnh ' + (i + 1) + '/' + n + '"><figcaption><button type="button" data-s="' + i + '">⬇ Tải ảnh ' + (n > 1 ? i + 1 : '') + '</button><button type="button" data-c="' + i + '">📋 Chép ảnh</button></figcaption></figure>'; }).join('');
+      }).catch(function (e) { console.error(e); L.innerHTML = '<p>Trình duyệt không tạo được ảnh, hãy thử lại.</p>'; });
+    };
+    bx.onclick = function (e) {
+      e.stopPropagation(); var b = e.target.closest('button'); if (!b) return; var q = b.dataset;
+      if (q.x === 'close') { seq++; free(); bx.remove(); }
+      else if (q.x === 'long') { seq++; free(); bx.remove(); exportImg(); }
+      else if (q.x === 'all') urls.forEach(function (_, i) { setTimeout(function () { if (urls[i]) save(i); }, i * 500); });
+      else if (q.g) show(+q.g);
+      else if (q.s) save(+q.s);
+      else if (q.c) { var t = b.textContent, end = function (m) { b.textContent = m; setTimeout(function () { b.textContent = t; }, 1800); }; try { navigator.clipboard.write([new ClipboardItem({ 'image/png': B[+q.c] })]).then(function () { end('✔ Đã chép'); }, function () { end('Không chép được, hãy tải ảnh'); }); } catch (_) { end('Không chép được, hãy tải ảnh'); } }
+    };
+    show(0);
   }
   function open() { build(); render(); ov.classList.add('open'); loadSync().then(renderSync); }
   function close() { if (ov) ov.classList.remove('open'); }
