@@ -50,7 +50,7 @@
 
     const trend = [];
     if (prev) {
-      trend.push('Tiến độ bình quân chung từng tháng: ' + Y.map(x => 'tháng ' + x.m + (x.live ? ' (đến nay)' : '') + ' «' + rptPct(mAvg(x)) + '»').join('; ') + '.');
+      trend.push('Tiến độ bình quân chung từng tháng: ' + Y.map(x => 'tháng ' + x.m + (x.live ? ' (đến nay)' : '') + ': «' + rptPct(mAvg(x)) + '»').join('; ') + '.');
       const df = [...last.by].filter(([u]) => prev.by.get(u)).map(([u, r]) => r.avg - prev.by.get(u).avg), up = df.filter(d => d > 0.00005).length, dn = df.filter(d => d < -0.00005).length, d = mAvg(last) - mAvg(prev);
       const ch = m.procs.map(x => { const v = L => mean([...L.by.values()].map(r => num(r.vals.get(x.p.id)))); return { x, a: v(prev), b: v(last) }; }).sort((a, b) => d < 0 ? (a.b - a.a) - (b.b - b.a) : (b.b - b.a) - (a.b - a.a))[0];
       trend.push('So với tháng ' + prev.m + ', tháng ' + last.m + (Math.abs(d) < 0.00005 ? ' không thay đổi' : (d > 0 ? ' tăng ' : ' giảm ') + pts(d)) + ': «' + fmt(up) + ' đơn vị» tăng, «' + fmt(dn) + ' đơn vị» giảm, ' + fmt(df.length - up - dn) + ' đơn vị giữ nguyên.' + (Math.abs(ch.b - ch.a) > 0.00005 && (ch.b - ch.a) * d > 0 ? ' Thay đổi nhiều nhất ở thủ tục ' + q(ch.x.p.short) + ' (từ ' + rptPct(ch.a) + ' ' + (ch.b > ch.a ? 'lên ' : 'xuống ') + rptPct(ch.b) + ').' : '') + (last.live ? ' Tháng ' + last.m + ' chưa kết thúc nên kết quả này là tạm tính.' : ''));
