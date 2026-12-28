@@ -54,7 +54,7 @@
   function apply(s) {
     const o = clean(s), sig = JSON.stringify(o); if (sig === last) return; last = sig;
     /* 1. cảnh báo hồ sơ tồn */
-    window.ALERT_CFG = o.al; if (window.AlertTon && AlertTon.setCfg) AlertTon.setCfg(o.al);
+    /* o.al: ngưỡng cảnh báo tồn đã bỏ (28/12/2026), chỉ giữ để đọc được cấu hình cũ */
     /* 2. khối trên Tổng quan */
     let st = document.getElementById('siteCfgCss'); if (!st) { st = document.createElement('style'); st.id = 'siteCfgCss'; document.head.appendChild(st); }
     const H = o.bl.hide, all = Object.assign({}, BLK, SUB), noMap = H.includes('map'), noLow = H.includes('low');
@@ -83,7 +83,7 @@
   window.SiteCfg = { apply, clean };
 
   /* ---------- cửa sổ cấu hình ---------- */
-  const TABS = { al: '🔴 Cảnh báo tồn', bl: '🧩 Khối Tổng quan', ng: '🎯 Ngưỡng khen, nhắc', lh: '☎️ Liên hệ' };
+  const TABS = { bl: '🧩 Khối Tổng quan', ng: '🎯 Ngưỡng khen, nhắc', lh: '☎️ Liên hệ' };
   const NOTE = { al: 'Đơn vị vào danh sách cảnh báo khi chạm MỘT trong các mức dưới đây.', bl: 'Nắm ⠿ rồi kéo thả để đổi vị trí (hoặc bấm ▲ ▼). Bỏ tích để ẩn. Ẩn chỉ là không hiện trên Tổng quan, số liệu vẫn giữ nguyên.', ng: 'Áp dụng cho cả báo cáo của các tháng trước. Không làm thay đổi điểm hay thứ hạng của đơn vị.', lh: 'Hiện ở chân trang và cửa sổ giới thiệu thiết kế website. Mỗi dòng chọn được phông, cỡ và màu chữ riêng.' };
   const CSS = '#scOv{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(15,25,40,.5)}#scBox{box-sizing:border-box;width:min(660px,100%);max-height:96vh;max-height:96dvh;overflow:auto;padding:16px 20px 0;border-radius:16px;background:#fff;color:#26354d;font:14px/1.45 "Segoe UI",Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)}#scBox h3{margin:0 0 10px;font-size:18px}#scTabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#scTabs button{flex:1 1 auto;height:36px;padding:0 10px;border:1px solid #d7dee8;border-radius:9px;background:#f6f8fb;color:#44536b;font:700 12.5px "Segoe UI",Arial,sans-serif;cursor:pointer}#scTabs button[aria-selected=true]{border-color:#14294a;background:#14294a;color:#fff}#scBox p{margin:0 0 12px;font-size:13px;color:#5d6b82}#scBody{min-height:230px}' +
     '#scBody .f{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center;margin:0 0 9px;font-size:13.5px;font-weight:600}#scBody .f.w{grid-template-columns:1fr;gap:3px;margin:0 0 5px}#scPv{margin:0 0 12px;padding:12px 16px;border:1px solid #ece4dc;border-radius:12px;font-family:"Segoe UI",Arial,sans-serif;line-height:1.35;overflow-wrap:anywhere}#scPv div+div{margin-top:3px}#scBody .st{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font-size:12.5px;font-weight:600;color:#5d6b82}#scBody .st label{display:flex;align-items:center;gap:6px}#scBody .st select,#scBody .st input[type=number]{height:32px;box-sizing:border-box;padding:0 7px;border:1px solid #c9d3e0;border-radius:7px;background:#fff;color:#26354d;font:600 13px "Segoe UI",Arial,sans-serif}#scBody .st select{max-width:190px}#scBody .st input[type=number]{width:62px}#scBody .st input.er{border-color:#b01218;background:#fff2f1}#scBody .st input[type=color]{width:42px;height:32px;padding:2px;border:1px solid #c9d3e0;border-radius:7px;background:#fff;cursor:pointer}#scBody .st button{height:32px;padding:0 10px;border:1px solid #c9d3e0;border-radius:7px;background:#fff;color:#1c57a8;font:700 12px "Segoe UI",Arial,sans-serif;cursor:pointer}#scBody .f small{display:block;font-weight:500;color:#6b7a90}#scBody .f input{box-sizing:border-box;width:100%;height:36px;padding:0 10px;border:1px solid #c9d3e0;border-radius:8px;font:600 14px "Segoe UI",Arial,sans-serif;background:#fff;color:#26354d}#scBody .f input.er{border-color:#b01218;background:#fff2f1}' +
@@ -91,7 +91,7 @@
     '#scBox .a{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px 0 14px;border-top:1px solid #e3e9f1;background:#fff}#scBox .a button{height:38px;padding:0 16px;border:1px solid #c9d3e0;border-radius:9px;background:#fff;color:#26354d;font:700 13px "Segoe UI",Arial,sans-serif;cursor:pointer}#scBox .a .s{border-color:#14294a;background:#14294a;color:#fff}#scMsg{flex:1 1 180px;font-size:13px;color:#0a6446}#scMsg.bad{color:#b01218}';
   function open() {
     if (document.getElementById('scOv')) return;
-    let o = clean(null), saved = o, t = 'al', busy = false, ready = false; const bad = new Set();
+    let o = clean(null), saved = o, t = 'bl', busy = false, ready = false; const bad = new Set();
     const ov = document.createElement('div'); ov.id = 'scOv';
     ov.innerHTML = '<style>' + CSS + '</style><div id="scBox" role="dialog" aria-modal="true" aria-labelledby="scT"><h3 id="scT">⚙️ Cấu hình trang</h3><div id="scTabs" role="tablist">' + Object.keys(TABS).map(k => '<button type="button" role="tab" data-t="' + k + '">' + TABS[k] + '</button>').join('') + '</div><p></p><div id="scBody"></div><div class="a"><button type="button" class="s" data-a="save" disabled>💾 Lưu</button><button type="button" data-a="reset">Thẻ này về mặc định</button><button type="button" data-a="hist">↩ Bản trước</button><button type="button" data-a="x">Đóng</button><span id="scMsg" role="status">Đang tải cấu hình…</span></div></div>';
     document.body.appendChild(ov);
