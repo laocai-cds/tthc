@@ -10,7 +10,7 @@
   var LSK = 'tthc.alertTon.cfg';
   var cfg = { days: 3 };
   try { localStorage.removeItem(LSK); } catch (e) {} /* bỏ ngưỡng riêng đã lưu trên máy từ bản cũ */
-  var aged = null, prevM = [], prevErr = [], agedAt = '', agedFor = 0, ov = null, chip = null, query = '';
+  var aged = null, prevM = [], prevErr = [], agedAt = '', agedFor = 0, sapD = 3, ov = null, chip = null, query = '';
 
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var norm = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim(); };
@@ -81,7 +81,7 @@
         if (!name) return;
         if (r.quaN > 0) get(name).old.push({ p: r.tthc, n: r.quaN });
         if (r.quaHan > 0) get(name).late.push({ p: r.tthc, n: r.quaHan });
-        if (r.tong > 0 && r.maxDays != null) get(name).age.push({ p: r.tthc, tong: r.tong, max: r.maxDays, con: r.conHan || 0, qua: r.quaHan || 0 });
+        if (r.tong > 0 && r.maxDays != null) get(name).age.push({ p: r.tthc, tong: r.tong, max: r.maxDays, con: r.conHan || 0, qua: r.quaHan || 0, sap: r.sapHan || 0 });
       });
     }
     return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return all || x.rej.length || x.old.length || x.late.length || total(x) > 0; })
@@ -123,7 +123,7 @@
     '#alertTonOv .at-h{display:flex;align-items:center;gap:8px;min-height:35px;margin-bottom:4px}@media(max-width:700px){#alertTonOv .at-h{min-height:0}}#alertTonOv .at-h b{flex:1;min-width:0;font-size:13.5px;line-height:1.25;color:#172c4a}#alertTonOv .at-h em{flex:none;min-width:34px;box-sizing:border-box;padding:2px 9px;border-radius:9px;text-align:center;font-style:normal;font-weight:800;font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums;background:#fff1cf;color:#7a4b00}#alertTonOv .md .at-h em{background:#ffe0cc;color:#a33a00}#alertTonOv .hi .at-h em{background:#c4161c;color:#fff}#alertTonOv .ok .at-h em{background:#169a5b;color:#fff}' +
     '#alertTonOv .at-l{display:flex;align-items:baseline;gap:8px;padding:3px 0;border-top:1px solid #eef1f6}#alertTonOv .at-l span{flex:1;min-width:0}#alertTonOv .at-l small{display:block;font-size:11.5px;font-weight:700;color:#9a5a00;white-space:nowrap}#alertTonOv .at-l strong{font-size:14px;color:#172c4a;font-variant-numeric:tabular-nums}#alertTonOv .at-l.ok,#alertTonOv .at-l.ok strong{color:#0b7a49;font-weight:700}#alertTonOv .at-l.ok strong{font-size:12.5px}' +
     '#alertTonOv .at-r{margin-top:auto;padding-top:4px;border-top:1px dashed #d9dfe8;font-size:11.5px;color:#5b6b80}#alertTonOv .at-r i{font-style:normal;font-weight:700;margin-right:5px}#alertTonOv .at-r span:not(:last-child):after{content:"; "}#alertTonOv .at-r b{font-weight:700;color:#41526b}' +
-    '#alertTonOv .at-l small.t{color:#5b6b80!important;font-weight:600!important}#alertTonOv .at-l small.t b,#alertTonOv .at-g .qh{color:#c1121f!important;font-weight:800}' +
+    '#alertTonOv .at-l small.t{color:#5b6b80!important;font-weight:600!important}#alertTonOv .at-l small.t b,#alertTonOv .at-g .qh{color:#c1121f!important;font-weight:800}#alertTonOv .at-l small.t.s,#alertTonOv .at-g .sh{color:#c2410c!important;font-weight:800!important}' +
     '#alertTonOv .at-sync{margin-left:auto;padding:5px 12px;border-radius:16px;font-size:12px;font-weight:800;background:#eef2f7;color:#41526b;white-space:nowrap}#alertTonOv .at-sync.ok{background:#e3f6ec;color:#0d6e44}#alertTonOv .at-sync.warn{background:#fff3d6;color:#8a5a00}#alertTonOv .at-sync.bad{background:#fde4e4;color:#a11a1a}' +
     '#alertTonOv .at-find{position:relative;display:inline-flex;align-items:center;flex:0 1 250px;min-width:190px}#alertTonOv .at-find input{width:100%;padding:5px 28px 5px 10px;text-align:left;border-radius:8px;background:#fff}#alertTonOv .at-find button{position:absolute;right:3px;width:22px;height:22px;padding:0;border-radius:50%;background:#d9a29c;line-height:1}#alertTonOv .at-find button[hidden]{display:none}@media(max-width:700px){#alertTonOv .at-find{flex:1 1 100%}#alertTonOv .at-find input{font-size:16px}}' +
     '#alertTonOv .at-note{padding:6px 14px 10px;font-size:11.5px;color:#6b7a90}' +
@@ -217,14 +217,14 @@
   /* tách số tồn theo tháng: "Tháng 11: 3 hồ sơ · Tháng 12: 2 hồ sơ"; chỉ ghi khi có hồ sơ của tháng trước */
   var oldM = function (q, w) { var K = Object.keys(q.m), o = K.reduce(function (a, k) { return a + q.m[k]; }, 0); if (!K.length) return ''; return prevM.slice().reverse().filter(function (p) { return q.m[p.m]; }).map(function (p) { return 'Tháng ' + p.m + ': ' + fmt(q.m[p.m]) + w; }).concat(q.n > o ? ['Tháng ' + (new Date().getMonth() + 1) + ': ' + fmt(q.n - o) + w] : []).join(' · '); };
   function rowsHtml(list) {
-    var A = list.filter(function (x) { return x.ton; }), B = list.filter(function (x) { return !x.ton; }), P = byProc(A), S = A.reduce(function (s, x) { return s + x.sum; }, 0), Q = A.reduce(function (s, x) { return s + x.late.reduce(function (a, r) { return a + r.n; }, 0); }, 0);
-    return (A.length ? '<div class="at-g"><b>' + fmt(S) + ' hồ sơ chưa xong ở ' + fmt(A.length) + ' đơn vị</b>' + (Q ? '<span class="qh">trong đó ' + fmt(Q) + ' hồ sơ quá hạn</span>' : '') + P.map(function (q) { var t = oldM(q, ''); return '<span>' + esc(q.p) + ' <strong>' + fmt(q.n) + '</strong>' + (t ? ' <small>(' + t + ')</small>' : '') + '</span>'; }).join('') + '</div>' + A.map(card).join('') : '') +
+    var A = list.filter(function (x) { return x.ton; }), B = list.filter(function (x) { return !x.ton; }), P = byProc(A), S = A.reduce(function (s, x) { return s + x.sum; }, 0), Q = A.reduce(function (s, x) { return s + x.late.reduce(function (a, r) { return a + r.n; }, 0); }, 0), G = A.reduce(function (s, x) { return s + x.age.reduce(function (a, r) { return a + r.sap; }, 0); }, 0);
+    return (A.length ? '<div class="at-g"><b>' + fmt(S) + ' hồ sơ chưa xong ở ' + fmt(A.length) + ' đơn vị</b>' + (Q ? '<span class="qh">trong đó ' + fmt(Q) + ' hồ sơ quá hạn</span>' : '') + (G ? '<span class="sh">' + fmt(G) + ' hồ sơ sắp hết hạn trong ' + sapD + ' ngày</span>' : '') + P.map(function (q) { var t = oldM(q, ''); return '<span>' + esc(q.p) + ' <strong>' + fmt(q.n) + '</strong>' + (t ? ' <small>(' + t + ')</small>' : '') + '</span>'; }).join('') + '</div>' + A.map(card).join('') : '') +
 (B.length ? '<div class="at-g ok"><b>✓ Đã xử lý xong, không còn hồ sơ tồn: ' + fmt(B.length) + ' đơn vị</b></div>' + B.map(card).join('') : '');
   }
   /* dưới mỗi thủ tục: số hồ sơ quá hạn (chữ đỏ) và hồ sơ chờ lâu nhất, tính theo ngày nộp và hạn xử lý trên gqtthc */
   function ageTxt(x, p) {
     var a = x.age.filter(function (r) { return r.p === p; })[0]; if (!a) return '';
-    return '<small class="t">' + (a.qua ? '<b>Quá hạn: ' + fmt(a.qua) + ' hồ sơ</b> · ' : '') + 'Chờ lâu nhất ' + fmt(a.max) + ' ngày</small>';
+    return '<small class="t">' + (a.qua ? '<b>Quá hạn: ' + fmt(a.qua) + ' hồ sơ</b> · ' : '') + 'Chờ lâu nhất ' + fmt(a.max) + ' ngày</small>' + (a.sap ? '<small class="t s">Sắp hết hạn trong ' + sapD + ' ngày: ' + fmt(a.sap) + ' hồ sơ</small>' : '');
   }
   function card(x) {
     var h = '<div class="at-row' + (x.ton ? x.sum >= 20 ? ' hi' : x.sum >= 10 ? ' md' : '' : ' ok') + '"><div class="at-h"><b>' + esc(x.unit) + '</b>' + (x.sum ? '<em>' + fmt(x.sum) + '</em>' : x.ton ? '' : '<em>✓</em>') + '</div>';
@@ -340,7 +340,7 @@ var hm = function (t) { var x = /(\d{1,2})\/(\d{1,2})\/\d{4}\s+(\d{1,2}:\d{2})/.
       var t = setTimeout(function () { delete window[cb]; s.remove(); res(); }, 12000);
       window[cb] = function (v) {
         clearTimeout(t); delete window[cb]; s.remove();
-        if (v && v.ok && Array.isArray(v.rows)) { aged = v.rows; agedAt = v.updatedAtText || ''; agedFor = cfg.days; }
+        if (v && v.ok && Array.isArray(v.rows)) { aged = v.rows; agedAt = v.updatedAtText || ''; sapD = v.sapHan || 3; agedFor = cfg.days; }
         res();
       };
       s.onerror = function () { clearTimeout(t); res(); };
