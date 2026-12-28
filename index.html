@@ -776,11 +776,11 @@ tbody tr:hover{filter:brightness(1.04);background:linear-gradient(90deg,#fff1ee,
 .dd-ib:hover{background:rgba(255,255,255,.22)}
 .dd-ib.dd-xl{background:linear-gradient(110deg,#0d8a62,#1fae78);border-color:transparent}
 #ddClose{width:32px;padding:0;font-size:15px}
-.dd-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px 18px 0}
+.dd-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 18px 0}
 .dd-kpi{display:flex;flex-direction:column-reverse;padding:7px 12px;border-radius:10px;background:#fff;border:1px solid #e7ebf2;border-left:3px solid #1d4380}
 .dd-kpi span{font-size:9.5px;font-weight:700;color:#6b7a90;text-transform:uppercase;letter-spacing:.3px}
 .dd-kpi b{font-size:16px;color:#172c4a}
-.dd-kpi:nth-child(1){border-left-color:#7a3fb0}.dd-kpi:nth-child(1) b{color:#5b2a8a}.dd-kpi:nth-child(3){border-left-color:#d49a10}.dd-kpi:nth-child(5){border-left-color:#c51620}.dd-kpi:nth-child(5) b{color:#c51620}
+.dd-kpi:nth-child(1){border-left-color:#7a3fb0}.dd-kpi:nth-child(1) b{color:#5b2a8a}.dd-kpi:nth-child(3){border-left-color:#d49a10}
 .dd-kpi.dd-kpi-paid{background:#fff;border-color:#e7ebf2;border-left-color:#0f9d6e;box-shadow:none}
 .dd-kpi.dd-kpi-paid b{color:#0b7a55}.dd-kpi.dd-kpi-paid span{color:#6b7a90}
 .dd-warn{margin:8px 18px 0}
@@ -801,7 +801,7 @@ tbody tr:hover{filter:brightness(1.04);background:linear-gradient(90deg,#fff1ee,
 .dd-tw td{border-bottom:1px solid #eef1f5;color:#2b3a52}
 .dd-tw tbody tr:nth-child(even) td{background:#fafbfd}
 .dd-tw tbody tr:hover td{background:#eef4ff}
-.dd-tw td.nm{min-width:0;white-space:normal;overflow:visible;line-height:1.25;font-size:12.5px}.dd-tw table{min-width:1500px}.dd-tw th.nm{width:320px}
+.dd-tw td.nm{min-width:0;white-space:normal;overflow:visible;line-height:1.25;font-size:12.5px}.dd-tw table{min-width:1100px}.dd-tw th.nm{width:320px}
 .dd-tw td.b{font-weight:700;color:#172c4a}.dd-tw td.mut{color:#7a879a}.dd-tw td.w{color:#b4232d;font-weight:700}
 .dd-tw td.dd-paid,.dd-tw tbody tr:nth-child(even) td.dd-paid{background:#f2fbf6}
 .dd-tw td.dd-paid span{padding:1px 7px;font-size:12px;box-shadow:none}
@@ -814,7 +814,7 @@ tbody tr:hover{filter:brightness(1.04);background:linear-gradient(90deg,#fff1ee,
 .dd-tw tfoot td{background:#fdf3e1;border-top:2px solid #ecdcbc;color:#3d2f12;height:34px}
 .dd-tw tfoot td.dd-paid{background:#e6f6ed}
 .dd-tw td.c-rate{text-align:right}
-@media(max-width:1100px){.dd-tw table{min-width:1040px}}
+@media(max-width:1100px){.dd-tw table{min-width:900px}}
 
 .du-kpi.du-kpi-paid{background:linear-gradient(135deg,#0f9d6e 0%,#067a56 100%);border-color:#067a56;border-left-color:#f2c24b;box-shadow:0 8px 20px rgba(6,122,86,.3)}
 .du-kpi.du-kpi-paid span{color:#d6f5e8}.du-kpi.du-kpi-paid b{color:#fff;font-size:20px}.du-kpi.du-kpi-paid em{color:#ffe7a3;font-weight:700}
@@ -1541,7 +1541,7 @@ html body .tp-t th:nth-child(1),html body .tp-t td:nth-child(1){padding-left:2px
 /* == dd-mobile-fix == */
 @media(max-width:900px){
 html body .dd-tw{margin:0 8px!important;overflow:auto!important;-webkit-overflow-scrolling:touch}
-html body .dd-tw table{table-layout:fixed!important;width:1336px!important;min-width:1336px!important}
+html body .dd-tw table{table-layout:fixed!important;width:982px!important;min-width:982px!important}
 html body .dd-tw colgroup col:nth-child(1){width:44px!important}
 html body .dd-tw colgroup col:nth-child(2){width:150px!important}
 html body .dd-tw th.nm{width:150px!important}
@@ -4793,9 +4793,9 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   <div class="dd-warn" id="ddWarn"></div>
   <div class="dd-tools"><input type="search" id="ddQ" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị">
    <button type="button" class="dd-chip on" data-f="all">Tất cả</button><button type="button" class="dd-chip" data-f="g">≥ 80%</button><button type="button" class="dd-chip" data-f="y">50 – 80%</button><button type="button" class="dd-chip" data-f="o">20 – 50%</button><button type="button" class="dd-chip" data-f="r">&lt; 20%</button><button type="button" class="dd-chip" data-f="z">0%</button></div>
-  <div class="dd-tw"><table><colgroup><col style="width:50px"><col style="width:320px"><col style="width:96px"><col style="width:104px"><col style="width:104px"><col style="width:92px"><col style="width:118px"><col style="width:124px"><col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:150px"></colgroup><thead>
-   <tr><th data-k="stt" class="c-stt">HẠNG</th><th class="nm" data-k="name">Tên đơn vị</th><th data-k="t">Tổng đảng viên<br><small>(1)</small></th><th data-k="need">ĐV phải nộp<br><small>(2)+(3)−(4)−(5)</small></th><th data-k="dn">Đã duyệt, đã nộp<br><small>(8)</small></th><th data-k="chua">Chưa có hồ sơ<br><small>(9)</small></th><th data-k="kb">Tiền theo hồ sơ<br>khai báo (đ)</th><th data-k="nop" class="g-tien dd-paid-h">💰 Tiền đã nộp (đ)</th><th data-k="pn" class="g-cap">Phải nộp cấp trên (đ)<br><small>sổ S02</small></th><th data-k="dc" class="g-cap">Đã nộp cấp trên (đ)<br><small>sổ S02</small></th><th data-k="no" class="g-cap">Còn nợ cấp trên (đ)<br><small>cuối kỳ</small></th><th data-k="mrate" class="c-rate">Tỷ lệ ĐV đã nộp<br><small>(8) ÷ ĐV phải nộp</small></th></tr>
-  </thead><tbody id="ddBody"><tr><td colspan="12" class="dd-empty">Đang tải dữ liệu…</td></tr></tbody><tfoot id="ddFoot"></tfoot></table></div>
+  <div class="dd-tw"><table><colgroup><col style="width:50px"><col style="width:320px"><col style="width:96px"><col style="width:104px"><col style="width:104px"><col style="width:92px"><col style="width:118px"><col style="width:124px"><col style="width:150px"></colgroup><thead>
+   <tr><th data-k="stt" class="c-stt">HẠNG</th><th class="nm" data-k="name">Tên đơn vị</th><th data-k="t">Tổng đảng viên<br><small>(1)</small></th><th data-k="need">ĐV phải nộp<br><small>(2)+(3)−(4)−(5)</small></th><th data-k="dn">Đã duyệt, đã nộp<br><small>(8)</small></th><th data-k="chua">Chưa có hồ sơ<br><small>(9)</small></th><th data-k="kb">Tiền theo hồ sơ<br>khai báo (đ)</th><th data-k="nop" class="g-tien dd-paid-h">💰 Tiền đã nộp (đ)</th><th data-k="mrate" class="c-rate">Tỷ lệ ĐV đã nộp<br><small>(8) ÷ ĐV phải nộp</small></th></tr>
+  </thead><tbody id="ddBody"><tr><td colspan="9" class="dd-empty">Đang tải dữ liệu…</td></tr></tbody><tfoot id="ddFoot"></tfoot></table></div>
  </section>`;
  document.body.appendChild(ov);
  const $=id=>document.getElementById(id);
@@ -4808,14 +4808,14 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   const rows=DATA.filter(d=>(filter==='all'||band(d.mrate)===filter)&&(!qn||d.name.toLowerCase().includes(qn)));
   const RK=new Map([...DATA].sort((a,b)=>b.mrate-a.mrate||b.nop-a.nop||a.stt-b.stt).map((d,i)=>[d.stt,i+1]));
   rows.sort((a,b)=>{const x=sortKey==='stt'?RK.get(a.stt):a[sortKey],y=sortKey==='stt'?RK.get(b.stt):b[sortKey];return(typeof x==='string'?x.localeCompare(y,'vi'):x-y)*sortDir||(sortKey==='rate'||sortKey==='mrate'?b.nop-a.nop:0)||a.stt-b.stt});lastRows=rows;
-  $('ddBody').innerHTML=rows.map(d=>{const rk=RK.get(d.stt);return`<tr data-i="${d.stt}" tabindex="0" title="Bấm để xem thông tin ${esc(d.name)}"><td class="stt"><span class="dd-rank${rk<=3?' r'+rk:''}" title="Hạng ${rk}">${rk}</span></td><td class="nm"><span class="dd-link">${esc(d.name)}</span></td><td>${fmt(d.t)}</td><td>${fmt(d.need)}</td><td class="b">${fmt(d.dn)}</td><td class="${d.chua?'w':'mut'}">${fmt(d.chua)}</td><td class="mut">${fmt(d.kb)}</td><td class="dd-paid"><span>${fmt(d.nop)}</span></td><td class="mut">${fmt(d.pn)}</td><td class="mut">${fmt(d.dc)}</td><td class="${d.no?'w':'mut'}">${fmt(d.no)}</td><td class="c-rate"><div class="dd-rb"><span class="dd-rt dd-${band(d.mrate)}">${pct(d.mrate)}%</span><i><b class="dd-${band(d.mrate)}" style="width:${Math.min(100,d.mrate).toFixed(1)}%"></b></i></div></td></tr>`}).join('')
-   ||`<tr><td colspan="12" class="dd-empty">${DATA.length?'Không có đơn vị phù hợp':(loading?'Đang tải dữ liệu…':'Chưa có dữ liệu')}</td></tr>`;
+  $('ddBody').innerHTML=rows.map(d=>{const rk=RK.get(d.stt);return`<tr data-i="${d.stt}" tabindex="0" title="Bấm để xem thông tin ${esc(d.name)}"><td class="stt"><span class="dd-rank${rk<=3?' r'+rk:''}" title="Hạng ${rk}">${rk}</span></td><td class="nm"><span class="dd-link">${esc(d.name)}</span></td><td>${fmt(d.t)}</td><td>${fmt(d.need)}</td><td class="b">${fmt(d.dn)}</td><td class="${d.chua?'w':'mut'}">${fmt(d.chua)}</td><td class="mut">${fmt(d.kb)}</td><td class="dd-paid"><span>${fmt(d.nop)}</span></td><td class="c-rate"><div class="dd-rb"><span class="dd-rt dd-${band(d.mrate)}">${pct(d.mrate)}%</span><i><b class="dd-${band(d.mrate)}" style="width:${Math.min(100,d.mrate).toFixed(1)}%"></b></i></div></td></tr>`}).join('')
+   ||`<tr><td colspan="9" class="dd-empty">${DATA.length?'Không có đơn vị phù hợp':(loading?'Đang tải dữ liệu…':'Chưa có dữ liệu')}</td></tr>`;
   const tot={};COLS.forEach(k=>tot[k]=rows.reduce((s,d)=>s+d[k],0));
   const r=tot.kb>0?tot.nop/tot.kb*100:0,mden=tot.ct+tot.tt-tot.cht-tot.mien,mr=mden>0?tot.dn/mden*100:0;
-  $('ddFoot').innerHTML=rows.length?`<tr><td></td><td class="nm">Tổng cộng (${rows.length} đơn vị)</td><td>${fmt(tot.t)}</td><td>${fmt(mden)}</td><td>${fmt(tot.dn)}</td><td>${fmt(tot.chua)}</td><td>${fmt(tot.kb)}</td><td class="dd-paid"><span>${fmt(tot.nop)}</span></td><td>${fmt(tot.pn)}</td><td>${fmt(tot.dc)}</td><td>${fmt(tot.no)}</td><td class="c-rate"><span class="dd-rt dd-${band(mr)}">${pct(mr)}%</span></td></tr>`:'';
+  $('ddFoot').innerHTML=rows.length?`<tr><td></td><td class="nm">Tổng cộng (${rows.length} đơn vị)</td><td>${fmt(tot.t)}</td><td>${fmt(mden)}</td><td>${fmt(tot.dn)}</td><td>${fmt(tot.chua)}</td><td>${fmt(tot.kb)}</td><td class="dd-paid"><span>${fmt(tot.nop)}</span></td><td class="c-rate"><span class="dd-rt dd-${band(mr)}">${pct(mr)}%</span></td></tr>`:'';
   const A=k=>DATA.reduce((s,d)=>s+d[k],0);
   $('ddCount').textContent=DATA.length||103;
-  $('ddKpis').innerHTML=[[fmt(A('t')),'Tổng đảng viên toàn tỉnh'],[fmt(A('dn')),'ĐV đã duyệt, đã nộp'],[fmt(A('kb'))+' ₫','Tiền theo hồ sơ khai báo'],[fmt(A('nop'))+' ₫','Tiền đã nộp'],[fmt(A('no'))+' ₫','Còn nợ cấp trên'],[pct((x=>x>0?A('dn')/x*100:0)(A('ct')+A('tt')-A('cht')-A('mien')))+'%','Tỷ lệ ĐV đã nộp chung']]
+  $('ddKpis').innerHTML=[[fmt(A('t')),'Tổng đảng viên toàn tỉnh'],[fmt(A('dn')),'ĐV đã duyệt, đã nộp'],[fmt(A('kb'))+' ₫','Tiền theo hồ sơ khai báo'],[fmt(A('nop'))+' ₫','Tiền đã nộp'],[pct((x=>x>0?A('dn')/x*100:0)(A('ct')+A('tt')-A('cht')-A('mien')))+'%','Tỷ lệ ĐV đã nộp chung']]
    .map(([v,l])=>`<div class="dd-kpi${l==='Tiền đã nộp'?' dd-kpi-paid':''}"><b title="${v}">${v}</b><span>${l}</span></div>`).join('');
   ov.querySelectorAll('th[data-k]').forEach(th=>{th.classList.toggle('s-asc',th.dataset.k===sortKey&&sortDir===1);th.classList.toggle('s-desc',th.dataset.k===sortKey&&sortDir===-1)});
  }
@@ -4854,7 +4854,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   const rows=lastRows.length?lastRows:DATA,now=new Date(),p2=n=>String(n).padStart(2,'0');
   const X=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
   const C=n=>{let s='';n++;while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s};
-  const NC=12,L=C(NC-1),stamp=`${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} ngày ${p2(now.getDate())}/${p2(now.getMonth()+1)}/${now.getFullYear()}`;
+  const NC=9,L=C(NC-1),stamp=`${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} ngày ${p2(now.getDate())}/${p2(now.getMonth()+1)}/${now.getFullYear()}`;
   const syncT=lastSync?`${p2(lastSync.getHours())}:${p2(lastSync.getMinutes())} ${p2(lastSync.getDate())}/${p2(lastSync.getMonth()+1)}/${lastSync.getFullYear()}`:'—';
   const RK=new Map([...DATA].sort((a,b)=>b.mrate-a.mrate||b.nop-a.nop||a.stt-b.stt).map((d,i)=>[d.stt,i+1]));
   const bi={g:0,y:1,o:2,r:3,z:4};
@@ -4863,19 +4863,19 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   put(fill('BẢNG TỔNG HỢP THU NỘP ĐẢNG PHÍ TRÊN MÔI TRƯỜNG ĐIỆN TỬ – '+DuesMonth.fullLabel().toUpperCase(),1),36);merges.push(`A1:${L}1`);
   put(fill(`Xuất lúc ${stamp}  •  Dữ liệu Google Sheets đồng bộ lúc ${syncT}  •  ${rows.length}/${DATA.length} đơn vị`,2),22);merges.push(`A2:${L}2`);
   const T={};COLS.forEach(k=>T[k]=rows.reduce((s,d)=>s+d[k],0));const need=T.ct+T.tt-T.cht-T.mien,mr=need>0?T.dn/need:0;
-  const kp=[['Tổng đảng viên toàn tỉnh',T.t,4],['ĐV phải nộp',need,4],['ĐV đã duyệt, đã nộp',T.dn,4],['Tiền theo hồ sơ khai báo (đ)',T.kb,4],['Tiền đã nộp (đ)',T.nop,4],['Tỷ lệ ĐV đã nộp chung',mr,5],['Còn nợ cấp trên (đ)',T.no,4]],sp=[[0,1],[2,2],[3,4],[5,6],[7,7],[8,8],[9,11]];
+  const kp=[['Tổng đảng viên toàn tỉnh',T.t,4],['ĐV phải nộp',need,4],['ĐV đã duyệt, đã nộp',T.dn,4],['Tiền theo hồ sơ khai báo (đ)',T.kb,4],['Tiền đã nộp (đ)',T.nop,4],['Tỷ lệ ĐV đã nộp chung',mr,5]],sp=[[0,1],[2,3],[4,5],[6,6],[7,7],[8,8]];
   const a3=[],a4=[];kp.forEach((k,i)=>{const[x,y]=sp[i];for(let j=x;j<=y;j++){a3.push(c(j,j===x?k[0]:'',3));a4.push(c(j,j===x?k[1]:'',k[2]))}if(y>x)merges.push(`${C(x)}3:${C(y)}3`,`${C(x)}4:${C(y)}4`)});
   put(a3,20);put(a4,30);put([],8);
-  const head=['Hạng','Tên đơn vị','Tổng đảng viên (1)','ĐV phải nộp (2)+(3)−(4)−(5)','Đã duyệt, đã nộp (8)','Chưa có hồ sơ (9)','Tiền theo hồ sơ khai báo (đ)','Tiền đã nộp (đ)','Phải nộp cấp trên (đ)','Đã nộp cấp trên (đ)','Còn nợ cấp trên cuối kỳ (đ)','Tỷ lệ ĐV đã nộp'];
+  const head=['Hạng','Tên đơn vị','Tổng đảng viên (1)','ĐV phải nộp (2)+(3)−(4)−(5)','Đã duyệt, đã nộp (8)','Chưa có hồ sơ (9)','Tiền theo hồ sơ khai báo (đ)','Tiền đã nộp (đ)','Tỷ lệ ĐV đã nộp'];
   const hr=put(head.map((h,i)=>c(i,h,6)),44);
-  rows.forEach(d=>{const k=RK.get(d.stt);put([c(0,k,k===1?8:k===2?9:k===3?10:7),c(1,d.name,11),c(2,d.t,12),c(3,d.need,12),c(4,d.dn,13),c(5,d.chua,d.chua?14:12),c(6,d.kb,12),c(7,d.nop,15),c(8,d.pn,12),c(9,d.dc,12),c(10,d.no,d.no?14:12),c(11,d.mrate/100,16+bi[band(d.mrate)])],21)});
+  rows.forEach(d=>{const k=RK.get(d.stt);put([c(0,k,k===1?8:k===2?9:k===3?10:7),c(1,d.name,11),c(2,d.t,12),c(3,d.need,12),c(4,d.dn,13),c(5,d.chua,d.chua?14:12),c(6,d.kb,12),c(7,d.nop,15),c(8,d.mrate/100,16+bi[band(d.mrate)])],21)});
   const last=r;
-  put([c(0,'',21),c(1,`Tổng cộng (${rows.length} đơn vị)`,21),c(2,T.t,22),c(3,need,22),c(4,T.dn,22),c(5,T.chua,22),c(6,T.kb,22),c(7,T.nop,23),c(8,T.pn,22),c(9,T.dc,22),c(10,T.no,22),c(11,mr,24)],26);
+  put([c(0,'',21),c(1,`Tổng cộng (${rows.length} đơn vị)`,21),c(2,T.t,22),c(3,need,22),c(4,T.dn,22),c(5,T.chua,22),c(6,T.kb,22),c(7,T.nop,23),c(8,mr,24)],26);
   put([],10);
   const lg=['≥ 80%','50% – dưới 80%','20% – dưới 50%','Dưới 20%','0% (chưa có ĐV nộp)'];
   const lr=put([c(0,'Mức tỷ lệ:',25),c(1,'',25),...lg.map((t,i)=>c(2+i,t,26+i))],28);merges.push(`A${lr}:B${lr}`);
-  const nr=put(fill('Ghi chú: Tỷ lệ ĐV đã nộp = (8) ÷ ((2)+(3)−(4)−(5)); không trừ (4) khi (1) ≥ (2)+(3)+(4), vì người đã chuyển không nằm trong (2). Ba cột phải nộp, đã nộp và còn nợ cấp trên lấy từ sổ tổng hợp S02 trên gqtthc.dcs.vn. Hạng xếp theo tỷ lệ ĐV đã nộp giảm dần, cùng tỷ lệ thì xét số tiền đã nộp. Bảng xuất theo bộ lọc, sắp xếp đang chọn trên hệ thống.',31),34);merges.push(`A${nr}:${L}${nr}`);
-  const cols=[7,40,13,15,14,13,18,18,17,17,19,15];
+  const nr=put(fill('Ghi chú: Tỷ lệ ĐV đã nộp = (8) ÷ ((2)+(3)−(4)−(5)); không trừ (4) khi (1) ≥ (2)+(3)+(4), vì người đã chuyển không nằm trong (2). Hạng xếp theo tỷ lệ ĐV đã nộp giảm dần, cùng tỷ lệ thì xét số tiền đã nộp. Bảng xuất theo bộ lọc, sắp xếp đang chọn trên hệ thống.',31),34);merges.push(`A${nr}:${L}${nr}`);
+  const cols=[7,42,15,16,15,14,28,22,22];
   const sd=out.map(({r,cells})=>`<row r="${r}"${H[r]?` ht="${H[r]}" customHeight="1"`:''}>`+cells.map(x=>{const ref=C(x.i)+r;return typeof x.v==='number'&&isFinite(x.v)?`<c r="${ref}" s="${x.st}"><v>${x.v}</v></c>`:x.v===''?`<c r="${ref}" s="${x.st}"/>`:`<c r="${ref}" s="${x.st}" t="inlineStr"><is><t xml:space="preserve">${X(x.v)}</t></is></c>`}).join('')+'</row>').join('');
   const SN='Thu đảng phí';
   const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF0F9D6E"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="${hr}" topLeftCell="A${hr+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A${hr}:${L}${last}"/><mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8Xuất lúc ${X(stamp)}&amp;R&amp;8Trang &amp;P/&amp;N</oddFooter></headerFooter></worksheet>`;
