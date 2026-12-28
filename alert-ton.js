@@ -375,9 +375,9 @@ var hm = function (t) { var x = /(\d{1,2})\/(\d{1,2})\/\d{4}\s+(\d{1,2}:\d{2})/.
       if (i % 2) B(0, y, W, RH, '#f4f7fb'); if (late) B(X[3], y, C[3][2], RH, '#fde3e3');
       var mid = function (k) { return X[k] + C[k][2] / 2; }, no = function (k) { F(24, 500); T('–', mid(k), m, '#aab5c4'); }, N = function (k, v, col, z) { if (!v) return no(k); F(z || 28, 800); T(fmt(v), mid(k), m, col); };
       F(21, 500); T(String(p * PER + i + 1), mid(0), m, '#5b6b80');
-      var name = u.unit.replace(/^Đảng bộ\s+/, ''); name = name.charAt(0).toUpperCase() + name.slice(1); var ln = [''], z = 25; F(z, 700);
+      var name = u.unit.replace(/^Đảng bộ\s+/, ''); name = name.charAt(0).toUpperCase() + name.slice(1); var ln = [''], z = 25; F(z, 700); if (c.measureText(name).width > C[1][2] - 20) { z = 22; F(z, 700); }
       name.split(' ').forEach(function (w) { var t = ln[ln.length - 1] ? ln[ln.length - 1] + ' ' + w : w; if (c.measureText(t).width > C[1][2] - 20 && ln[ln.length - 1]) ln.push(w); else ln[ln.length - 1] = t; });
-      if (ln.length > 1) F(21, 700); ln.slice(0, 2).forEach(function (t, k) { T(t, X[1] + 12, ln.length > 1 ? m - 13 + k * 26 : m, '#14294a', 'left'); });
+      ln.slice(0, 2).forEach(function (t, k) { T(t, X[1] + 12, ln.length > 1 ? m - 13 + k * 26 : m, '#14294a', 'left'); });
       var col = u.sum >= 20 ? ['#c4161c', '#fff'] : u.sum >= 10 ? ['#ffe0cc', '#a33a00'] : ['#fff1cf', '#7a4b00']; pill(mid(2) - 34, m - 21, 68, 42, col[0]); F(28, 800); T(fmt(u.sum), mid(2), m + 1, col[1]);
       N(3, late, '#c1121f'); N(4, sap, '#c2410c');
       if (u.age.length) { F(26, 800); T(fmt(max), mid(5) - 20, m, '#26374f'); F(18, 500); T('ngày', mid(5) + 20, m + 2, '#5b6b80'); } else no(5);
@@ -395,7 +395,7 @@ var hm = function (t) { var x = /(\d{1,2})\/(\d{1,2})\/\d{4}\s+(\d{1,2}:\d{2})/.
     if (!S.length) { exportImg(); return; }
     var bx = document.createElement('div'); bx.className = 'at-ix'; ov.querySelector('.pu-dlg').appendChild(bx);
     var d = new Date(), z2 = function (n) { return (n < 10 ? '0' : '') + n; }, day = z2(d.getDate()) + '-' + z2(d.getMonth() + 1) + '-' + d.getFullYear(), urls = [], B = [], seq = 0;
-    bx.innerHTML = '<div class="ix-h"><b>Xuất ảnh gửi Zalo</b><span>Chữ to, mỗi ảnh tối đa ' + PER + ' đơn vị</span><button type="button" data-x="all" class="g">⬇ Tải tất cả</button><button type="button" data-x="close" aria-label="Đóng phần xuất ảnh">✕ Đóng</button></div><div class="ix-c">' + S.map(function (g, i) { return '<button type="button" data-g="' + i + '">' + g.b + ' (' + g.rows.length + ')</button>'; }).join('') + '<button type="button" data-x="long">Tất cả 103 đơn vị, một ảnh dài</button></div><div class="ix-l"></div>';
+    bx.innerHTML = '<div class="ix-h"><b>Xuất ảnh gửi Zalo</b><span>Chữ to, mỗi ảnh tối đa ' + PER + ' đơn vị</span><button type="button" data-x="all" class="g">⬇ Tải tất cả</button><button type="button" data-x="close" aria-label="Đóng phần xuất ảnh">✕ Đóng</button></div><div class="ix-c">' + S.map(function (g, i) { return '<button type="button" data-g="' + i + '">' + g.b + (g.k === 'ton-nhieu-nhat' ? '' : ' (' + g.rows.length + ')') + '</button>'; }).join('') + '<button type="button" data-x="long">Tất cả 103 đơn vị, một ảnh dài</button></div><div class="ix-l"></div>';
     var name = function (g, i, n) { return 'ho-so-ton-' + g.k + '-' + day + (n > 1 ? '-anh-' + (i + 1) : '') + '.png'; }, cur = 0;
     var save = function (i) { var a = document.createElement('a'); a.href = urls[i]; a.download = name(S[cur], i, urls.length); document.body.appendChild(a); a.click(); a.remove(); };
     var free = function () { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; B = []; };
