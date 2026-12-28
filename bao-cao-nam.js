@@ -44,18 +44,12 @@
     /* ----- Đánh giá chung ----- */
     const good = [], done = S(x => x.t.done), need = S(x => x.t.need), left = need - done, slots = S(x => x.t.count, m.procs);
     if (need) good.push('Đã xử lý xong «' + fmt(done) + '/' + fmt(need) + ' hồ sơ» phải xử lý của ba thủ tục về hồ sơ, đạt «' + rptPct(rptRatio(done, need)) + '».');
-    if (fee && D) { const L = D.multi ? D.multi.list : null, w = fee.win ? fee.win.units.size : 0; good.push('Thu nộp đảng phí là thủ tục có kết quả ' + (m.best === fee ? 'cao nhất' : 'nổi bật') + (L ? ': tỷ lệ đảng viên đã nộp ' + (D.multi.year ? 'cả năm đạt ' + rptPctD(D.rate) + '; ' : '') + L.map(x => 'tháng ' + x.m + ' đạt ' + rptPctD(x.rate)).join(', ') : ': tỷ lệ đảng viên đã nộp đạt ' + rptPctD(D.rate)) + (w ? '; «' + fmt(w) + '/' + fmt(fee.t.count) + ' đơn vị» hoàn thành 100% ở tất cả các tháng' : '') + '.'); }
+    if (fee && D) { const L = D.multi ? D.multi.list : null, w = fee.win ? fee.win.units.size : 0; good.push('Thu nộp đảng phí là thủ tục có kết quả ' + (m.best === fee ? 'cao nhất' : 'nổi bật') + (L ? ': tỷ lệ đảng viên đã nộp ' + 'cả năm đạt ' + rptPctD(D.rate) : ': tỷ lệ đảng viên đã nộp đạt ' + rptPctD(D.rate)) + (w ? '; «' + fmt(w) + '/' + fmt(fee.t.count) + ' đơn vị» hoàn thành 100% ở tất cả các tháng' : '') + '.'); }
     good.push('Đã phân công cán bộ phụ trách ở «' + fmt(S(x => x.owners, m.procs)) + '/' + fmt(slots) + ' lượt» đơn vị – thủ tục, hướng dẫn quy trình ở «' + fmt(S(x => x.guided, m.procs)) + '/' + fmt(slots) + ' lượt».');
-    if (Y.length > 1) { const a = mAvg(Y[0]), b = mAvg(last), up = [...last.by].filter(([u, r]) => Y[0].by.get(u) && r.avg - Y[0].by.get(u).avg > 0.00005).length; if (b > a) good.push('Tiến độ bình quân chung tăng từ ' + rptPct(a) + ' (tháng ' + Y[0].m + ') lên «' + rptPct(b) + '» (tháng ' + last.m + '); «' + fmt(up) + '/' + fmt(last.total) + ' đơn vị» có tiến độ cao hơn tháng đầu triển khai.'); }
 
     const trend = [];
     if (prev) {
       trend.push('Tiến độ bình quân chung từng tháng: ' + Y.map(x => 'tháng ' + x.m + (x.live ? ' (đến nay)' : '') + ': «' + rptPct(mAvg(x)) + '»').join('; ') + '.');
-      const df = [...last.by].filter(([u]) => prev.by.get(u)).map(([u, r]) => r.avg - prev.by.get(u).avg), up = df.filter(d => d > 0.00005).length, dn = df.filter(d => d < -0.00005).length, d = mAvg(last) - mAvg(prev);
-      const ch = m.procs.map(x => { const v = L => mean([...L.by.values()].map(r => num(r.vals.get(x.p.id)))); return { x, a: v(prev), b: v(last) }; }).sort((a, b) => d < 0 ? (a.b - a.a) - (b.b - b.a) : (b.b - b.a) - (a.b - a.a))[0];
-      trend.push('So với tháng ' + prev.m + ', tháng ' + last.m + (Math.abs(d) < 0.00005 ? ' không thay đổi' : (d > 0 ? ' tăng ' : ' giảm ') + pts(d)) + ': «' + fmt(up) + ' đơn vị» tăng, «' + fmt(dn) + ' đơn vị» giảm, ' + fmt(df.length - up - dn) + ' đơn vị giữ nguyên.' + (Math.abs(ch.b - ch.a) > 0.00005 && (ch.b - ch.a) * d > 0 ? ' Thay đổi nhiều nhất ở thủ tục ' + q(ch.x.p.short) + ' (từ ' + rptPct(ch.a) + ' ' + (ch.b > ch.a ? 'lên ' : 'xuống ') + rptPct(ch.b) + ').' : '') + (last.live ? ' Tháng ' + last.m + ' chưa kết thúc nên kết quả này là tạm tính.' : ''));
-      const lim = ng('praise') / 100, L = m.ranking.filter(r => r.average > lim && last.by.get(r.unit) && last.by.get(r.unit).avg < lim).map(r => [r.unit, last.by.get(r.unit)]).sort((a, b) => b[1].rank - a[1].rank);
-      if (L.length) trend.push('Trong các đơn vị được biểu dương theo kết quả cả năm, có «' + fmt(L.length) + ' đơn vị» tháng ' + last.m + ' xuống dưới ' + ng('praise') + '%, cần lưu ý giữ kết quả: ' + L.map(([u, r]) => short(u) + ' (' + rptPct(r.avg) + ', hạng ' + r.rank + ')').join('; ') + '.');
     }
     const H = (m.hlRows || []).filter(r => num(r[2]) > 0), votes = H.reduce((s, r) => s + num(r[2]), 0), hl = [];
     if (votes) {

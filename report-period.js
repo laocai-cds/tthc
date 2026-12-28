@@ -372,7 +372,7 @@
   const YEAR_NOTE = 'Tiến độ nêu trong báo cáo (của từng thủ tục, từng đơn vị và bình quân chung) là trung bình cộng tiến độ của các tháng có số liệu; số hồ sơ và số tiền là số cộng các tháng.';
   function periodText(m) {
     const P = m.period; if (!P) return [];
-    if (P.yearly) { const L = P.yearly.find(x => x.live); return periodText0(m).map(t => t.replace(/ Tiến độ thủ tục thu nộp đảng phí và tiến độ bình quân chung tính theo kết quả thu của [^;]*; kết quả từng tháng nêu tại mục III\./, '')).concat(YEAR_NOTE + (L ? ' Số liệu tháng ' + L.m + ' là số tạm tính.' : '')); }
+    if (P.yearly) { const L = P.yearly.find(x => x.live); return periodText0(m).map(t => t.replace(/ Tiến độ thủ tục thu nộp đảng phí và tiến độ bình quân chung tính theo kết quả thu của [^;]*; kết quả từng tháng nêu tại mục III\./, '')).concat(YEAR_NOTE + (L ? ' Năm chưa kết thúc nên số liệu trong báo cáo là số tạm tính.' : '')); }
     return periodText0(m);
   }
   function periodText0(m) {
