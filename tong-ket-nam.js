@@ -52,7 +52,7 @@
     const ups = all.filter(s => s.up).sort((a, b) => b.up.d - a.up.d).slice(0, 5);
     if (ups.length) lines.push('Đơn vị tiến bộ nhất so với tháng trước: ' + ups.map(s => s.name + ' (' + mon(s.up.x) + ', tăng ' + pt(s.up.d).replace('+', '') + ' điểm phần trăm)').join('; ') + '.');
     const n = list.length, f = all.filter(s => s.full.length === n);
-    lines.push(f.length ? 'Có «' + f.length + '/' + ranking.length + ' đơn vị» hoàn thành 100% thu đảng phí ở cả ' + n + ' tháng: ' + f.map(s => s.name).join('; ') + '.' : 'Chưa có đơn vị nào hoàn thành 100% thu đảng phí ở cả ' + n + ' tháng.');
+    lines.push(f.length ? 'Có «' + f.length + '/' + ranking.length + ' đơn vị» hoàn thành 100% thu đảng phí ở cả ' + n + ' tháng (danh sách tại mục II.4).' : 'Chưa có đơn vị nào hoàn thành 100% thu đảng phí ở cả ' + n + ' tháng.');
     /* Bảng xếp hạng cả năm: cùng cách tính, cùng thứ tự với nút "Xếp hạng cả năm" trên trang */
     const R = table(list), N = R.length, y = list[0].y, live = list.some(x => x.live), by = new Map(all.map(s => [s.name, s]));
     lines.unshift('Dẫn đầu cả năm' + (live ? ' (tạm tính)' : '') + ': ' + R.slice(0, 3).map(r => '«' + r.unit + '» (' + pc(r.avg) + ')').join('; ') + '.');

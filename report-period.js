@@ -330,9 +330,10 @@
     if (m.period.baseDate && !MT) m.source += '; số liệu đầu kỳ lưu ngày ' + dmy(m.period.baseDate);
     if (m.dues) m.dues.month = ctx.dues && ctx.dues.months.length > 1 ? (per.type === 'all' ? 'lũy kế đến nay' : per.label) : ctx.dues ? 'tháng ' + ctx.dues.months[0] + ' năm ' + per.y : m.dues.month;
     if (m.dues && ctx.dues && ctx.dues.multi) { m.dues.multi = ctx.dues.multi; m.dues.inP = per.type === 'all' ? 'lũy kế đến nay' : 'trong ' + per.label; m.procs.forEach(x => { if (x.p.kind === 'fee') x.when = 'trong ' + ctx.dues.multi.last; }); }
+    m.hlRows = ctx.hl ? (ctx.hlAll ? ctx.hl.all : ctx.hl.rows) || [] : [];
     if (ctx.hl && root.hlTextOf) m.hlText = root.hlTextOf(ctx.hl, ctx.hlAll); else if (per.type === 'month' && !ctx.live) m.hlText = () => '—';
     if (per.type === 'month' && ctx.live) m.period.scope = 'tính đến ngày ' + dmy(today0());
-    if (per.type !== 'month') { const f = m.period.tabs.length ? m.period.tabs[0].split('-') : null, late = f && Number(f[0]) > per.months[0]; m.period.scope = [late ? 'số liệu có từ tháng ' + Number(f[0]) + '/' + f[1] : '', ctx.live ? 'tính đến ngày ' + dmy(today0()) : ''].filter(Boolean).join(', '); }
+    if (per.type !== 'month') { const f = m.period.tabs.length ? m.period.tabs[0].split('-') : null, late = f && Number(f[0]) > per.months[0]; m.period.scope = [late ? 'số liệu hồ sơ có từ tháng ' + Number(f[0]) + '/' + f[1] : '', ctx.live ? 'tính đến ngày ' + dmy(today0()) : ''].filter(Boolean).join(', '); }
     if (ctx.frz && ctx.frz.length) { const by = new Map(); ctx.frz.forEach(z => by.set(z.at, (by.get(z.at) || []).concat('tháng ' + z.m))); m.period.frozen = 'Số liệu hồ sơ và thu nộp đảng phí ' + [...by].map(([d, a]) => a.join(', ') + ' lấy theo bản chốt ngày ' + d).join('; ') + '.'; }
     m.fileStamp = per.tag + '_' + m.fileStamp;
     return m;
