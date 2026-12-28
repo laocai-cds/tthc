@@ -143,13 +143,14 @@
     '.yb-t .rk.no{min-width:28px;height:28px;line-height:28px;margin:0;padding:0 4px;box-sizing:border-box;text-align:center}.yb-t .bar{display:block;width:86px;max-width:100%;height:6px;margin:4px auto 0;border-radius:6px;background:#e6ebf2;overflow:hidden}.yb-t .bar i{display:block;height:100%;border-radius:6px}.yb-t .full{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;background:#eef1f6;color:#4a586d}.yb-t .full.f{background:#d3f3e3;color:#07623f}.yb-t tbody tr.g td{padding:7px 12px!important;text-align:left!important;font-weight:800!important;font-size:13px;color:#fff!important}.yb-t tbody tr.g.gt td{background:#087050!important}.yb-t tbody tr.g.gl td{background:#b81f28!important}';
   const LEGEND = '<span class="yb-lg">Màu hạng tháng: <small class="rk k1">1</small> <small class="rk k2">2</small> <small class="rk k3">3</small> <small class="rk kt">4–10</small> <small class="rk ku">nửa trên</small> <small class="rk kd">nửa dưới</small> <small class="rk kl">10 đơn vị cuối</small></span>';
   /* Phạm vi xem của bảng: 10 đầu + 10 cuối | 10 đầu | 10 cuối | tất cả. Hạng luôn là hạng trong toàn bộ danh sách */
-  const TEN = 10, VIEW = { all: 'Tất cả', both: '10 dẫn đầu và 10 xếp cuối', top: '10 dẫn đầu', last: '10 xếp cuối' };
-  const VTXT = { both: '10 đơn vị dẫn đầu và 10 đơn vị xếp cuối', top: '10 đơn vị dẫn đầu', last: '10 đơn vị xếp cuối' }, VFILE = { both: '-10-dau-10-cuoi', top: '-10-dau', last: '-10-cuoi', all: '' };
-  const groups = (rows, v) => rows.length <= TEN * 2 || v === 'all' ? [{ rows }] : [
+  const TEN = 10, VIEW = { all: 'Tất cả', both: '10 dẫn đầu và 10 xếp cuối', top: '10 dẫn đầu', last: '10 xếp cuối', full: 'Đạt 100% đảng phí các tháng' };
+  const isFull = r => r.n > 0 && r.full === r.n;   // đạt 100% thu đảng phí ở mọi tháng có số liệu
+  const VTXT = { both: '10 đơn vị dẫn đầu và 10 đơn vị xếp cuối', top: '10 đơn vị dẫn đầu', last: '10 đơn vị xếp cuối', full: 'Đơn vị đạt 100% đảng phí các tháng' }, VFILE = { both: '-10-dau-10-cuoi', top: '-10-dau', last: '-10-cuoi', full: '-dat-100-dang-phi', all: '' };
+  const groups = (rows, v) => v === 'full' ? [{ t: 'Đơn vị đạt 100% thu đảng phí ở tất cả các tháng: ' + rows.filter(isFull).length + ' đơn vị', c: 'gt', col: '#087050', rows: rows.filter(isFull) }] : rows.length <= TEN * 2 || v === 'all' ? [{ rows }] : [
     ...(v !== 'last' ? [{ t: '10 đơn vị dẫn đầu', c: 'gt', col: '#087050', rows: rows.slice(0, TEN) }] : []),
     ...(v !== 'top' ? [{ t: '10 đơn vị xếp cuối', c: 'gl', col: '#b81f28', rows: rows.slice(-TEN) }] : [])];
   const pick = (rows, v) => groups(rows, v).flatMap(x => x.rows);
-  const vtxt = (rows, v) => rows.length > TEN * 2 && VTXT[v] ? VTXT[v] + ' trên ' + rows.length + ' đơn vị' : rows.length + ' đơn vị';
+  const vtxt = (rows, v) => v === 'full' ? rows.filter(isFull).length + ' đơn vị đạt 100% thu đảng phí tất cả các tháng trên ' + rows.length + ' đơn vị' : rows.length > TEN * 2 && VTXT[v] ? VTXT[v] + ' trên ' + rows.length + ' đơn vị' : rows.length + ' đơn vị';
   function tableHtml(list, rows, v) {
     const n = rows.length, G = groups(rows, v || 'all'), nc = 5 + list.length;
     return '<table class="yb-t"><thead><tr><th>Hạng</th><th class="l">Đơn vị</th><th>Tiến độ cả năm</th>' + list.map(x => '<th>Tháng ' + x.m + (x.live ? '<br><small>tạm tính</small>' : '') + '</th>').join('') + '<th>Số tháng đạt 100% đảng phí</th><th>Hạng tháng cao nhất</th></tr></thead><tbody>' +
@@ -198,7 +199,7 @@
   }
   function openImage(list, rows, v) {
     const bk = document.createElement('div'); bk.className = 'yb-img';
-    const big = rows.length > TEN * 2, opts = (big ? ['both', 10, 'last', 20, 50] : [10]).filter(q => typeof q === 'string' || q < rows.length).concat(rows.length), val = () => /^\d+$/.test(sel.value) ? Number(sel.value) : sel.value;
+    const big = rows.length > TEN * 2, opts = (big ? ['both', 10, 'last', ...(rows.some(isFull) ? ['full'] : []), 20, 50] : [10]).filter(q => typeof q === 'string' || q < rows.length).concat(rows.length), val = () => /^\d+$/.test(sel.value) ? Number(sel.value) : sel.value;
     bk.innerHTML = '<div class="yb-ib"><label>Số đơn vị <select>' + opts.map(q => '<option value="' + q + '">' + (VTXT[q] || (q === rows.length ? 'Tất cả ' + q + ' đơn vị' : q === 10 ? VTXT.top : 'Top ' + q)) + '</option>').join('') + '</select></label><button type="button" data-i="save">⬇ Tải ảnh</button><button type="button" data-i="copy">📋 Chép ảnh</button><button type="button" data-i="x">Đóng</button></div><div class="yb-iv"><img alt="Ảnh bảng xếp hạng cả năm"></div>';
     let b = null, url = '', seq = 0; const sel = bk.querySelector('select'), im = bk.querySelector('img'), cp = bk.querySelector('[data-i=copy]'), sv = bk.querySelector('[data-i=save]');
     sel.value = String(!big || v === 'all' ? rows.length : v === 'top' ? 10 : v || 'both');
@@ -255,7 +256,7 @@
       if (!list) return; const k = normalizeRankingSearch(inp.value), v = k ? 'all' : view;
       if (body.dataset.v !== v) { body.innerHTML = tableHtml(list, rows, v); body.dataset.v = v; body.scrollTop = 0; }
       body.querySelectorAll('tr[data-n]').forEach(t => { t.hidden = !!k && !t.dataset.n.includes(k); });
-      bf.hidden = rows.length <= TEN * 2; bf.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === v)); if (b.dataset.v === 'all') b.textContent = 'Tất cả ' + rows.length + ' đơn vị'; });
+      bf.hidden = rows.length <= TEN * 2; bf.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === v)); if (b.dataset.v === 'all') b.textContent = 'Tất cả ' + rows.length + ' đơn vị'; if (b.dataset.v === 'full') b.textContent = VIEW.full + ' (' + rows.filter(isFull).length + ')'; });
       sub.textContent = scope(list) + ' · ' + (k ? rows.length + ' đơn vị' : vtxt(rows, v));
     };
     const load = async () => {
