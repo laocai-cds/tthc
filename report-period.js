@@ -263,7 +263,7 @@
     const by = new Map(D.rows.map(x => [normName(x.name), x]));
     m.procs.forEach(x => {
       if (x.p.kind !== 'fee') return;
-      x.when = 'ở ' + M.ky; x.whenNo = n > 1 ? 'đủ 100% ở ' + M.ky : 'ở ' + M.ky; x.t = Object.assign({}, x.t, { collected: D.full.length });
+      x.when = 'ở ' + M.ky; x.whenNo = n > 1 ? 'còn ít nhất một tháng chưa thu đủ 100%' : ''; x.t = Object.assign({}, x.t, { collected: D.full.length });
       x.rows = x.rows.map(w => { const d = by.get(normName(w.u.unit)); return d ? Object.assign({}, w, { u: Object.assign({}, w.u, { collected: rptPctD(d.r) }) }) : w; });
     });
   }
@@ -406,6 +406,11 @@
   const inP = P => P.type === 'all' ? '(lũy kế đến nay)' : 'trong ' + P.label;
   const monthlyTable = m => {
     const L = m.period.monthly; if (!L || !L.length) return null;
+    if (m.period.yearly) {   // báo cáo năm: tỷ lệ tính trên hồ sơ phải xử lý, thống nhất với các mục khác
+      const S = (x, k) => x.procs.reduce((a, p) => a + Number(p.t[k] || 0), 0);
+      return { cap: 'Bảng 1a. Số liệu hồ sơ theo từng tháng ' + inP(m.period), head: ['Tháng', 'Hồ sơ tiếp nhận', 'Hồ sơ phải xử lý', 'Hồ sơ xử lý xong', 'Tỷ lệ xử lý xong', ...L[0].procs.map(p => 'Tiến độ ' + p.short)],
+        rows: L.map(x => [ 'Tháng ' + x.m, fmt(S(x, 'received')), fmt(S(x, 'need')), fmt(S(x, 'done')), S(x, 'need') > 0 ? rptPct(S(x, 'done') / S(x, 'need')) : '—', ...x.procs.map(p => rptPct(p.t.average))]), w: [900, 1100, 1100, 1100, 1071, 1300, 1250, 1250].slice(0, 5 + L[0].procs.length) };
+    }
     const head = ['Tháng', 'Hồ sơ tiếp nhận', 'Hồ sơ xử lý xong', 'Tỷ lệ xử lý xong', ...L[0].procs.map(p => 'Tiến độ ' + p.short)];
     const rows = L.map(x => { const rc = x.procs.reduce((a, p) => a + p.t.received, 0), dn = x.procs.reduce((a, p) => a + p.t.done, 0); return ['Tháng ' + x.m, fmt(rc), fmt(dn), rc > 0 ? rptPct(dn / rc) : '—', ...x.procs.map(p => rptPct(p.t.average))]; });
     return { cap: 'Bảng 1a. Số liệu hồ sơ theo từng tháng ' + inP(m.period), head, rows, w: [900, 1300, 1300, 1100, 1500, 1500, 1500].slice(0, head.length) };
@@ -414,7 +419,7 @@
   const RANK_INTRO = 'Tiến độ tổng của mỗi đơn vị là bình quân tiến độ các thủ tục';
   const RANK_P01 = /Phụ lục 01\. Tổng hợp tiến độ theo đơn vị \([^)<]*\)/;
   const rankIntro = no => 'Tiến độ cả năm của mỗi đơn vị là trung bình cộng tiến độ bình quân 04 thủ tục của các tháng có số liệu. Đơn vị bằng điểm thì xếp theo số tháng đạt 100% thu đảng phí, rồi thứ hạng tháng gần nhất. Bảng dưới đây nêu 10 đơn vị dẫn đầu và 10 đơn vị thấp nhất; danh sách đầy đủ theo từng tháng tại Phụ lục ' + no + ', số liệu chi tiết từng thủ tục tại Phụ lục 01.';
-  const P01_NOTE = m => '; tiến độ là trung bình các tháng, số hồ sơ cộng cả năm' + (m.dues && m.dues.multi ? (m.dues.multi.year ? ', tỷ lệ thu đảng phí tính chung cả năm' : ', tỷ lệ thu đảng phí của ' + m.dues.multi.last) : '');
+  const P01_NOTE = m => '; tiến độ là trung bình các tháng, số hồ sơ cộng cả năm' + (m.dues && m.dues.multi ? (m.dues.multi.year ? ', tỷ lệ thu đảng phí tính chung cả năm' : ', tỷ lệ thu đảng phí của ' + m.dues.multi.last) : '') + '; DVC là tài khoản dịch vụ công, NH là tài khoản ngân hàng';
   const yearOf = m => { const Y = m.period && m.period.yearly; return Y ? (m.yearSum || (m.yearSum = root.YearSum.province(Y, m.ranking))) : null; };
   const HEAD_M_F = w => ['Thứ tự', 'Thủ tục', 'Tiến độ ' + w + ' trước', 'Tiến độ trong ' + w, 'Tăng/giảm (điểm %)', 'Hồ sơ tiếp nhận', 'Hồ sơ hoàn thành', 'ĐV hoàn thành thay đổi'];
   const HEAD_M = HEAD_M_F('tháng');
@@ -433,6 +438,7 @@
       return out.concat(['Lũy kế đến nay, ba thủ tục về hồ sơ (' + nmT + ') ghi nhận ' + fmt(rc) + ' hồ sơ tiếp nhận; đã xử lý xong ' + fmt(dn) + ' hồ sơ' + (rc > 0 ? ', đạt ' + rptPct(dn / rc) + ' số hồ sơ tiếp nhận' : '') + '.']);
     }
     if (!m || !m.period) return out;
+    if (m.period.yearly && root.rptYearIntro) return root.rptYearIntro(m);
     return (m.period.live ? out : out.map(t => t.replace(/^Tài khoản quản trị dịch vụ công:/, 'Tài khoản quản trị dịch vụ công (số tại thời điểm xuất báo cáo):'))).concat(periodText(m), m.period.frozen ? [m.period.frozen] : []);
   };
   root.rptProcText = function (x) {
