@@ -891,9 +891,13 @@
   }
 
   /* ---------- Cửa sổ báo cáo + bộ chọn kỳ ---------- */
-  function msgPage(title, msg) {
+  /* đồng hồ đếm giây trong lúc chờ; t0 = lúc bấm nút. Mã chạy ngay trong cửa sổ báo cáo nên không bị trình duyệt làm chậm như tab nền */
+  const waitClock = t0 => '<p class="wait" style="display:flex;align-items:center;gap:10px;margin:14px 0 0"><i style="flex:none;width:18px;height:18px;box-sizing:border-box;border:3px solid #f0d3d5;border-top-color:#b3111b;border-radius:50%;animation:rptspin .9s linear infinite"></i><span>Đã chạy <b id="rptSec" style="font-variant-numeric:tabular-nums;color:#b3111b">0 giây</b></span></p>' +
+    '<p id="rptSlow" hidden style="margin:8px 0 0;color:#6b5a1e">Lâu hơn bình thường do mạng hoặc Google Sheets phản hồi chậm, vui lòng chờ thêm.</p><style>@keyframes rptspin{to{transform:rotate(360deg)}}</style>' +
+    '<script>(function(t0){var id=setInterval(f,250);function f(){var e=document.getElementById("rptSec");if(!e){clearInterval(id);return}var s=Math.max(0,Math.floor((Date.now()-t0)/1000));e.textContent=s<60?s+" giây":Math.floor(s/60)+" phút "+(s%60)+" giây";if(s>=30)document.getElementById("rptSlow").hidden=false}f()})(' + Number(t0) + ')<\/script>';
+  function msgPage(title, msg, t0) {
     return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{margin:0;background:#e9edf3;font:14px "Segoe UI",Arial,sans-serif;color:#1f2f45}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:linear-gradient(110deg,#7d0c13,#b3111b 55%,#d0412b);color:#fff}' + PICKER_CSS +
-      '.box{max-width:640px;margin:60px auto;padding:28px 32px;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(20,30,50,.15);line-height:1.6}</style></head><body><div class="bar"><b>📄 Báo cáo tiến độ 04 thủ tục hành chính</b>' + PICKER + '</div><div class="box"><b>' + esc(title) + '</b><p>' + esc(msg) + '</p></div></body></html>';
+      '.box{max-width:640px;margin:60px auto;padding:28px 32px;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(20,30,50,.15);line-height:1.6}</style></head><body><div class="bar"><b>📄 Báo cáo tiến độ 04 thủ tục hành chính</b>' + PICKER + '</div><div class="box"><b>' + esc(title) + '</b><p>' + esc(msg) + '</p>' + (t0 ? waitClock(t0) : '') + '</div></body></html>';
   }
   function bindPicker(win, per, unit) {
     const d = win.document, t = d.getElementById('rptType'), n = d.getElementById('rptNum'), y = d.getElementById('rptYear'), go = d.getElementById('rptApply'), un = d.getElementById('rptUnit');
@@ -918,11 +922,11 @@
     t.onchange = () => { fill(); n.value = String(cur(t.value)); apply(); };
     n.onchange = y.onchange = go.onclick = apply;
   }
-  async function render(win, per, unit) {
+  async function render(win, per, unit, t0) {
     let ctx = null;
     const write = html => { win.document.open(); win.document.write(html); win.document.close(); };
     {
-      write(msgPage('Đang lập báo cáo ' + per.label + '…', 'Đang đọc số liệu lưu trữ đầu kỳ, cuối kỳ và số liệu đảng phí từ Google Sheets.')); bindPicker(win, per, unit);
+      write(msgPage('Đang lập báo cáo ' + per.label + '…', 'Đang đọc số liệu lưu trữ đầu kỳ, cuối kỳ và số liệu đảng phí từ Google Sheets.', t0 || Date.now())); bindPicker(win, per, unit);
       try { await loadFirstDone().catch(() => { root.__firstDone = null; }); ctx = await context(per); } catch (e) { console.error(e); if (win.closed) return; write(msgPage('Không lập được báo cáo ' + per.label, (e && e.message) || String(e))); bindPicker(win, per, unit); return; }
       if (win.closed) return;
     }
@@ -946,14 +950,15 @@
   }
   async function buildReport() {
     const win = window.open('', '_blank'); if (!win) { alert('Trình duyệt đang chặn cửa sổ báo cáo. Hãy cho phép cửa sổ bật lên rồi thử lại.'); return; }
+    const tStart = Date.now();
     if (!sheetsLastSyncedAt) {
-      try { win.document.write('<p style="font:15px Segoe UI,Arial,sans-serif;padding:40px;text-align:center">Đang đồng bộ số liệu từ Google Sheets…</p>'); } catch (e) { /* cửa sổ đã đóng */ }
+      try { win.document.write('<!doctype html><meta charset="utf-8"><title>Đang đồng bộ số liệu…</title><div style="font:15px Segoe UI,Arial,sans-serif;width:max-content;max-width:90%;margin:60px auto">Đang đồng bộ số liệu từ Google Sheets…' + waitClock(tStart) + '</div>'); } catch (e) { /* cửa sổ đã đóng */ }
       const t0 = Date.now(); while (sheetsSyncBusy && Date.now() - t0 < 25000) await new Promise(r => setTimeout(r, 300));
       if (!sheetsLastSyncedAt) { try { await syncSheetsFromCloud(false); } catch (e) { console.error(e); } }
     }
     if (win.closed) return;
     const now = new Date();
-    await render(win, period('month', now.getFullYear(), now.getMonth() + 1));   // mặc định: báo cáo tháng hiện tại
+    await render(win, period('month', now.getFullYear(), now.getMonth() + 1), null, tStart);   // mặc định: báo cáo tháng hiện tại
     win.focus();
   }
   const btn = document.getElementById('buildReport');
