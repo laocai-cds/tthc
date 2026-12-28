@@ -123,7 +123,13 @@
     '#alertTonOv .at-h{display:flex;align-items:center;gap:8px;min-height:35px;margin-bottom:4px}@media(max-width:700px){#alertTonOv .at-h{min-height:0}}#alertTonOv .at-h b{flex:1;min-width:0;font-size:13.5px;line-height:1.25;color:#172c4a}#alertTonOv .at-h em{flex:none;min-width:34px;box-sizing:border-box;padding:2px 9px;border-radius:9px;text-align:center;font-style:normal;font-weight:800;font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums;background:#fff1cf;color:#7a4b00}#alertTonOv .md .at-h em{background:#ffe0cc;color:#a33a00}#alertTonOv .hi .at-h em{background:#c4161c;color:#fff}#alertTonOv .ok .at-h em{background:#169a5b;color:#fff}' +
     '#alertTonOv .at-l{display:flex;align-items:baseline;gap:8px;padding:3px 0;border-top:1px solid #eef1f6}#alertTonOv .at-l span{flex:1;min-width:0}#alertTonOv .at-l small{display:block;font-size:11.5px;font-weight:700;color:#9a5a00;white-space:nowrap}#alertTonOv .at-l strong{font-size:14px;color:#172c4a;font-variant-numeric:tabular-nums}#alertTonOv .at-l.ok,#alertTonOv .at-l.ok strong{color:#0b7a49;font-weight:700}#alertTonOv .at-l.ok strong{font-size:12.5px}' +
     '#alertTonOv .at-r{margin-top:auto;padding-top:4px;border-top:1px dashed #d9dfe8;font-size:11.5px;color:#5b6b80}#alertTonOv .at-r i{font-style:normal;font-weight:700;margin-right:5px}#alertTonOv .at-r span:not(:last-child):after{content:"; "}#alertTonOv .at-r b{font-weight:700;color:#41526b}' +
-    '#alertTonOv .at-l small.t{color:#5b6b80!important;font-weight:600!important}#alertTonOv .at-l small.t b,#alertTonOv .at-g .qh{color:#c1121f!important;font-weight:800}#alertTonOv .at-l small.t.s,#alertTonOv .at-g .sh{color:#c2410c!important;font-weight:800!important}' +
+    '#alertTonOv .at-g .qh{color:#c1121f!important;font-weight:800}#alertTonOv .at-g .sh{color:#c2410c!important;font-weight:800!important}' +
+    /* mỗi thủ tục một ô màu riêng: chính thức xanh dương, tạm thời xanh ngọc, nhận xét tím */
+    '#alertTonOv .p0{--p:#1f63c6;--pb:#edf4fe}#alertTonOv .p1{--p:#0b7f79;--pb:#e8f7f5}#alertTonOv .p2{--p:#7440bd;--pb:#f5effd}' +
+    '#alertTonOv .at-p{margin-top:6px;padding:6px 9px 7px;border-radius:8px;border-left:4px solid var(--p,#5b6b80);background:var(--pb,#f3f5f9)}#alertTonOv .at-pt{display:flex;align-items:baseline;gap:8px}#alertTonOv .at-pt b{flex:1;min-width:0;font-size:13.5px;font-weight:800;color:var(--p,#33445c)}#alertTonOv .at-pt strong{font-size:17px;line-height:1.2;font-weight:800;color:#172c4a;font-variant-numeric:tabular-nums}' +
+    '#alertTonOv .at-p small{display:block;margin-top:4px;font-size:12px;font-weight:600;color:#41526b}' +
+    '#alertTonOv .at-c{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:4px}#alertTonOv .at-c span{padding:2px 8px;border-radius:7px;font-size:12px;line-height:1.35;font-weight:600;white-space:nowrap;background:#fff;color:#33445c;box-shadow:inset 0 0 0 1px #cfd8e4}#alertTonOv .at-c b{font-size:13px;font-weight:800}#alertTonOv .at-c .q{background:#d11a22;color:#fff;box-shadow:none}#alertTonOv .at-c .s{background:#ffe3c7;color:#9a3a00;box-shadow:inset 0 0 0 1px #f3b885}' +
+    '#alertTonOv .at-d:before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px;background:var(--p,#5b6b80)}#alertTonOv .at-p+.at-l,#alertTonOv .at-l+.at-p{margin-top:6px}#alertTonOv .at-p+.at-r,#alertTonOv .at-l+.at-r{margin-top:auto}#alertTonOv .at-r{padding-top:7px;border-top:0}' +
     '#alertTonOv .at-sync{margin-left:auto;padding:5px 12px;border-radius:16px;font-size:12px;font-weight:800;background:#eef2f7;color:#41526b;white-space:nowrap}#alertTonOv .at-sync.ok{background:#e3f6ec;color:#0d6e44}#alertTonOv .at-sync.warn{background:#fff3d6;color:#8a5a00}#alertTonOv .at-sync.bad{background:#fde4e4;color:#a11a1a}' +
     '#alertTonOv .at-find{position:relative;display:inline-flex;align-items:center;flex:0 1 250px;min-width:190px}#alertTonOv .at-find input{width:100%;padding:5px 28px 5px 10px;text-align:left;border-radius:8px;background:#fff}#alertTonOv .at-find button{position:absolute;right:3px;width:22px;height:22px;padding:0;border-radius:50%;background:#d9a29c;line-height:1}#alertTonOv .at-find button[hidden]{display:none}@media(max-width:700px){#alertTonOv .at-find{flex:1 1 100%}#alertTonOv .at-find input{font-size:16px}}' +
     '#alertTonOv .at-note{padding:6px 14px 10px;font-size:11.5px;color:#6b7a90}' +
@@ -213,18 +219,19 @@
     return Object.keys(o).map(function (k) { return o[k]; }).sort(byOrder);
   }
   /* thứ tự thủ tục cố định ở mọi thẻ: chính thức, tạm thời, nhận xét nơi cư trú */
-  function byOrder(a, b) { var L = []; try { L = data.procedures.map(function (p) { return p.short || p.name; }); } catch (e) {} return L.indexOf(a.p) - L.indexOf(b.p); }
+  function pIdx(p) { var L = []; try { L = data.procedures.map(function (q) { return q.short || q.name; }); } catch (e) {} return L.indexOf(p); }
+  function byOrder(a, b) { return pIdx(a.p) - pIdx(b.p); }
   /* tách số tồn theo tháng: "Tháng 11: 3 hồ sơ · Tháng 12: 2 hồ sơ"; chỉ ghi khi có hồ sơ của tháng trước */
   var oldM = function (q, w) { var K = Object.keys(q.m), o = K.reduce(function (a, k) { return a + q.m[k]; }, 0); if (!K.length) return ''; return prevM.slice().reverse().filter(function (p) { return q.m[p.m]; }).map(function (p) { return 'Tháng ' + p.m + ': ' + fmt(q.m[p.m]) + w; }).concat(q.n > o ? ['Tháng ' + (new Date().getMonth() + 1) + ': ' + fmt(q.n - o) + w] : []).join(' · '); };
   function rowsHtml(list) {
     var A = list.filter(function (x) { return x.ton; }), B = list.filter(function (x) { return !x.ton; }), P = byProc(A), S = A.reduce(function (s, x) { return s + x.sum; }, 0), Q = A.reduce(function (s, x) { return s + x.late.reduce(function (a, r) { return a + r.n; }, 0); }, 0), G = A.reduce(function (s, x) { return s + x.age.reduce(function (a, r) { return a + r.sap; }, 0); }, 0);
-    return (A.length ? '<div class="at-g"><b>' + fmt(S) + ' hồ sơ chưa xong ở ' + fmt(A.length) + ' đơn vị</b>' + (Q ? '<span class="qh">trong đó ' + fmt(Q) + ' hồ sơ quá hạn</span>' : '') + (G ? '<span class="sh">' + fmt(G) + ' hồ sơ sắp hết hạn trong ' + sapD + ' ngày</span>' : '') + P.map(function (q) { var t = oldM(q, ''); return '<span>' + esc(q.p) + ' <strong>' + fmt(q.n) + '</strong>' + (t ? ' <small>(' + t + ')</small>' : '') + '</span>'; }).join('') + '</div>' + A.map(card).join('') : '') +
+    return (A.length ? '<div class="at-g"><b>' + fmt(S) + ' hồ sơ chưa xong ở ' + fmt(A.length) + ' đơn vị</b>' + (Q ? '<span class="qh">trong đó ' + fmt(Q) + ' hồ sơ quá hạn</span>' : '') + (G ? '<span class="sh">' + fmt(G) + ' hồ sơ sắp hết hạn trong ' + sapD + ' ngày</span>' : '') + P.map(function (q) { var t = oldM(q, ''); return '<span class="at-d p' + pIdx(q.p) + '">' + esc(q.p) + ' <strong>' + fmt(q.n) + '</strong>' + (t ? ' <small>(' + t + ')</small>' : '') + '</span>'; }).join('') + '</div>' + A.map(card).join('') : '') +
 (B.length ? '<div class="at-g ok"><b>✓ Đã xử lý xong, không còn hồ sơ tồn: ' + fmt(B.length) + ' đơn vị</b></div>' + B.map(card).join('') : '');
   }
-  /* dưới mỗi thủ tục: số hồ sơ quá hạn (chữ đỏ) và hồ sơ chờ lâu nhất, tính theo ngày nộp và hạn xử lý trên gqtthc */
+  /* nhãn dưới mỗi thủ tục: chờ lâu nhất (xám), quá hạn (đỏ), sắp hết hạn (cam), tính theo ngày nộp và hạn xử lý trên gqtthc */
   function ageTxt(x, p) {
     var a = x.age.filter(function (r) { return r.p === p; })[0]; if (!a) return '';
-    return '<small class="t">' + (a.qua ? '<b>Quá hạn: ' + fmt(a.qua) + ' hồ sơ</b> · ' : '') + 'Chờ lâu nhất ' + fmt(a.max) + ' ngày</small>' + (a.sap ? '<small class="t s">Sắp hết hạn trong ' + sapD + ' ngày: ' + fmt(a.sap) + ' hồ sơ</small>' : '');
+    return '<div class="at-c"><span>Chờ lâu nhất <b>' + fmt(a.max) + '</b> ngày</span>' + (a.qua ? '<span class="q">Quá hạn <b>' + fmt(a.qua) + '</b></span>' : '') + (a.sap ? '<span class="s">Sắp hết hạn (' + sapD + ' ngày) <b>' + fmt(a.sap) + '</b></span>' : '') + '</div>';
   }
   function card(x) {
     var h = '<div class="at-row' + (x.ton ? x.sum >= 20 ? ' hi' : x.sum >= 10 ? ' md' : '' : ' ok') + '"><div class="at-h"><b>' + esc(x.unit) + '</b>' + (x.sum ? '<em>' + fmt(x.sum) + '</em>' : x.ton ? '' : '<em>✓</em>') + '</div>';
@@ -232,7 +239,7 @@
     var fin = x.fin.filter(function (r) { return r.need > 0 && !x.prev.some(function (q) { return q.p === r.p; }); });
     byProc([x]).concat(fin).sort(byOrder).forEach(function (q) {
       if (q.need) { h += '<div class="at-l ok"><span>✓ ' + esc(q.p) + '</span><strong>xong ' + fmt(q.done) + '/' + fmt(q.need) + '</strong></div>'; return; }
-      var t = oldM(q, ' hồ sơ'); h += '<div class="at-l"><span>' + esc(q.p) + (t ? '<small>' + t + '</small>' : '') + ageTxt(x, q.p) + '</span><strong>' + fmt(q.n) + '</strong></div>';
+      var t = oldM(q, ' hồ sơ'); h += '<div class="at-p p' + pIdx(q.p) + '"><div class="at-pt"><b>' + esc(q.p) + '</b><strong>' + fmt(q.n) + '</strong></div>' + ageTxt(x, q.p) + (t ? '<small>' + t + '</small>' : '') + '</div>';
     });
     if (!x.ton && !fin.length) h += '<div class="at-l ok"><span>Không có hồ sơ phải xử lý</span></div>';
     if (x.rej.length) h += '<div class="at-r"><i>Từ chối</i>' + x.rej.map(function (r) { return '<span>' + esc(r.p) + ' <b>' + fmt(r.rej) + '/' + fmt(r.rc) + '</b> (' + pc2(r.rate) + ')</span>'; }).join('') + '</div>';
