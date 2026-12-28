@@ -29,6 +29,9 @@
       tapHuan: 40, kiemNhiem: 32
     }
   };
+  /* mục tiêu năm sau, theo năm của báo cáo: td = tiến độ bình quân chung (%), dp = tỷ lệ đảng viên nộp đảng phí hằng tháng (%) */
+  const MUC_TIEU = { 2026: { td: 60, dp: 98 } };
+  root.rptGoal = y => MUC_TIEU[y] || null;
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
   const short = u => String(u).replace(/^Đảng bộ (xã |phường )/, ''), q = s => '“' + s + '”', num = v => Number(v || 0);
   const pts = v => rptPct(Math.abs(v)).replace('%', '') + ' điểm phần trăm';
@@ -81,8 +84,9 @@
 
     /* ----- Phương hướng năm sau ----- */
     const y1 = P.y + 1, noOwn = S(x => x.t.count - x.owners, m.procs), noGuide = S(x => x.t.count - x.guided, m.procs), goal = [], task = [];
-    goal.push(m.avg < .5 ? 'tiến độ bình quân chung đạt trên 50%' : 'nâng tiến độ bình quân chung cao hơn năm ' + P.y + ' (' + rptPct(m.avg) + ')');
-    goal.push('100% đơn vị phân công cán bộ phụ trách và hướng dẫn quy trình đủ 04 thủ tục', 'tỷ lệ đảng viên nộp đảng phí trên môi trường điện tử hằng tháng từ 95% trở lên', 'hồ sơ phải xử lý được giải quyết xong trong thời hạn quy định');
+    const mt = MUC_TIEU[P.y];
+    goal.push(mt ? 'tiến độ bình quân chung đạt từ ' + mt.td + '% trở lên (năm ' + P.y + ': ' + rptPct(m.avg) + ')' : m.avg < .5 ? 'tiến độ bình quân chung đạt trên 50%' : 'nâng tiến độ bình quân chung cao hơn năm ' + P.y + ' (' + rptPct(m.avg) + ')');
+    goal.push('100% đơn vị phân công cán bộ phụ trách và hướng dẫn quy trình đủ 04 thủ tục', 'tỷ lệ đảng viên nộp đảng phí trên môi trường điện tử hằng tháng từ ' + (mt ? mt.dp : 95) + '% trở lên' + (D && D.multi && D.multi.year ? ' (năm ' + P.y + ': ' + rptPctD(D.rate) + ')' : ''), 'hồ sơ phải xử lý được giải quyết xong trong thời hạn quy định');
     if (left > 0) task.push('«Xử lý dứt điểm hồ sơ tồn:» ' + fmt(left) + ' hồ sơ phải xử lý chuyển tiếp từ năm ' + P.y + ' (' + cs.filter(x => x.t.need > x.t.done).map(x => q(x.p.short) + ' ' + fmt(x.t.need - x.t.done)).join('; ') + '); phân tích nguyên nhân hồ sơ bị từ chối để hướng dẫn đảng viên làm đúng ngay từ đầu.');
     if (noOwn + noGuide > 0) task.push('«Kiện toàn đầu mối thực hiện:» hoàn thành phân công cán bộ ở ' + fmt(noOwn) + ' lượt và hướng dẫn quy trình ở ' + fmt(noGuide) + ' lượt đơn vị – thủ tục còn thiếu.');
     task.push('«Tập trung hỗ trợ nhóm đơn vị có tiến độ thấp:» ' + m.ranking.slice(-10).map(r => short(r.unit)).join('; ') + '.');
