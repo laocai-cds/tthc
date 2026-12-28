@@ -32,7 +32,8 @@
   function unitSection(list, name) {
     const s = unit(list, name); if (!s) return null;
     const live = list.some(x => x.live), paras = [];
-    paras.push('Thứ hạng cao nhất: «hạng ' + s.best + '/' + s.bestIn[0].x.total + '» (' + months(s.bestIn) + ').');
+    { const T = table(list), r = T.find(x => x.unit === name); if (r) paras.push('Xếp hạng cả năm' + (live ? ' (tạm tính)' : '') + ': «hạng ' + r.rank + '/' + T.length + '», tiến độ cả năm đạt «' + pc(r.avg) + '» (trung bình cộng của ' + r.n + ' tháng có số liệu).'); }
+    paras.push('Thứ hạng cao nhất trong tháng: «hạng ' + s.best + '/' + s.bestIn[0].x.total + '» (' + months(s.bestIn) + ').');
     if (s.hasCmp) paras.push(s.up ? 'Tháng tiến bộ nhất: «' + mon(s.up.x) + '», tiến độ bình quân tăng «' + pt(s.up.d).replace('+', '') + ' điểm phần trăm» so với tháng trước, đạt ' + pc(s.up.avg) + '.' : 'Chưa có tháng nào tiến độ bình quân tăng so với tháng trước.');
     paras.push('Hoàn thành 100% thu đảng phí: «' + s.full.length + '/' + s.rows.length + ' tháng»' + (s.full.length ? ' (' + months(s.full) + ')' : '') + '.');
     if (live) paras.push('Tháng đang chạy là số tạm tính, thứ hạng có thể thay đổi đến hết tháng.');
@@ -52,12 +53,22 @@
     if (ups.length) lines.push('Đơn vị tiến bộ nhất so với tháng trước: ' + ups.map(s => s.name + ' (' + mon(s.up.x) + ', tăng ' + pt(s.up.d).replace('+', '') + ' điểm phần trăm)').join('; ') + '.');
     const n = list.length, f = all.filter(s => s.full.length === n);
     lines.push(f.length ? 'Có «' + f.length + '/' + ranking.length + ' đơn vị» hoàn thành 100% thu đảng phí ở cả ' + n + ' tháng: ' + f.map(s => s.name).join('; ') + '.' : 'Chưa có đơn vị nào hoàn thành 100% thu đảng phí ở cả ' + n + ' tháng.');
-    if (list.some(x => x.live)) lines.push('Tháng đang chạy là số tạm tính.');
+    /* Bảng xếp hạng cả năm: cùng cách tính, cùng thứ tự với nút "Xếp hạng cả năm" trên trang */
+    const R = table(list), N = R.length, y = list[0].y, live = list.some(x => x.live), by = new Map(all.map(s => [s.name, s]));
+    lines.unshift('Dẫn đầu cả năm' + (live ? ' (tạm tính)' : '') + ': ' + R.slice(0, 3).map(r => '«' + r.unit + '» (' + pc(r.avg) + ')').join('; ') + '.');
+    const mh = x => 'Tháng ' + x.m + (x.live ? ' (tạm tính)' : ''), few = n <= 6, mc = q => q ? pc(q.avg) + ' (' + (few ? 'hạng\u00a0' : '') + q.rank + ')' : '—';
+    const upT = r => { const s = by.get(r.unit) || unit(list, r.unit); return s && s.up ? 'Tháng ' + s.up.x.m + ' (+' + pt(s.up.d).replace('+', '') + ')' : '—'; };
+    const mw = few ? 1650 : 800, fitW = (a, t) => { const k = t / a.reduce((x, v) => x + v, 0); return a.map(v => Math.floor(v * k)); }, h1 = ['Hạng', 'Đơn vị', 'Tiến độ cả năm'], h2 = ['Số tháng đạt 100% đảng phí', 'Hạng tháng cao nhất'];
+    const full = r => [r.rank, r.unit, pc(r.avg), ...r.rs.map(mc), r.full + '/' + r.n, r.best, ...(few ? [upT(r)] : [])];
+    /* bảng rút gọn đặt trong mục xếp hạng (trang dọc): nhiều hơn 4 tháng thì chỉ để điểm cả năm */
+    const four = n <= 4, sm = r => [r.rank, r.unit, pc(r.avg), ...(four ? r.rs.map(mc) : []), r.full + '/' + r.n, r.best], sh = [...h1, ...(four ? list.map(mh) : []), ...h2];
+    const gap = ['…', '… (các đơn vị ở giữa xem Phụ lục)', ...Array(sh.length - 2).fill('…')];
     return {
-      lines, title: 'Tổng kết năm ' + list[0].y + ' theo đơn vị' + (n < 12 ? ' (số liệu ' + cover(list) + ')' : ''),
-      head: ['Thứ tự', 'Đơn vị', 'Thứ hạng cao nhất', 'Đạt ở tháng', 'Tháng tiến bộ nhất', 'Mức tăng (điểm phần trăm)', 'Số tháng đạt 100% đảng phí', 'Tiến độ tháng gần nhất'],
-      rows: all.map((s, i) => [i + 1, s.name, s.best, s.bestIn.map(r => r.x.m).join(', '), s.up ? 'Tháng ' + s.up.x.m : '—', s.up ? pt(s.up.d) : '—', s.full.length + '/' + s.rows.length, pc(s.last.avg)]),
-      w: [700, 4600, 1300, 1500, 1600, 1700, 1800, 1700]
+      lines, rule: RULE + ' Vì vậy kết quả có thể khác bảng tiến độ bình quân ở trên, là bảng cộng hồ sơ của cả kỳ và lấy đảng phí của tháng gần nhất.' + (live ? ' Tháng đang chạy là số tạm tính.' : ''), title: 'Bảng xếp hạng cả năm ' + y + (n < 12 ? ' (số liệu ' + cover(list) + ')' : '') + ' (' + N + ' đơn vị' + (few ? '' : '; số trong ngoặc là thứ hạng của tháng') + ')',
+      head: [...h1, ...list.map(mh), ...h2, ...(few ? ['Tháng tiến bộ nhất (điểm phần trăm)'] : [])], rows: R.map(full),
+      w: fitW([700, few ? 3500 : 2500, 1100, ...list.map(() => mw), few ? 1300 : 900, few ? 1100 : 850, ...(few ? [1900] : [])], 15100),
+      mix: { cap: 'Bảng xếp hạng cả năm ' + y + (N > 20 ? ' (10 đơn vị dẫn đầu và 10 đơn vị thấp nhất)' : ''), head: sh, rows: N <= 20 ? R.map(sm) : [...R.slice(0, 10).map(sm), gap, ...R.slice(-10).map(sm)], w: fitW([650, four ? 2700 : 4900, 1050, ...(four ? list.map(() => 1150) : []), 1150, 1000], 9050) },
+      sheet: tableSheet(list, R, upT)
     };
   }
 
@@ -107,11 +118,14 @@
   /* ---------- Bảng xếp hạng cả năm (nút trong "Bảng xếp hạng tiến độ tổng") ----------
      Điểm năm = trung bình cộng tiến độ bình quân của các tháng có số liệu.
      Bằng điểm: nhiều tháng đạt 100% đảng phí hơn, rồi hạng tháng gần nhất cao hơn. */
+  const tblMem = new WeakMap();
   function table(list) {
+    if (tblMem.has(list)) return tblMem.get(list);
     const names = [...new Set(list.flatMap(x => [...x.by.keys()]))];
     const rows = names.map(n => { const s = unit(list, n), rs = list.map(x => x.by.get(n) || null), ok = rs.filter(Boolean); return { unit: n, rs, avg: ok.reduce((a, r) => a + r.avg, 0) / ok.length, full: s.full.length, n: ok.length, best: s.best, last: s.last.rank }; });
     rows.sort((a, b) => pctN(b.avg * 100) - pctN(a.avg * 100) || b.full - a.full || a.last - b.last || a.unit.localeCompare(b.unit, 'vi'));
     rows.forEach((r, i) => { r.rank = i + 1; });
+    tblMem.set(list, rows);
     return rows;
   }
   const z2 = n => String(n).padStart(2, '0');
@@ -184,14 +198,16 @@
       if (a === 'copy' && b) { const no = () => { cp.textContent = 'Không chép được, hãy tải ảnh'; }; try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => { cp.textContent = '✔ Đã chép'; }, no); } catch (_) { no(); } } };
     document.getElementById('ybOv').appendChild(bk); draw();
   }
-  function tableXlsx(list, rows) {
-    const H = v => ({ v, s: 3 }), T = v => ({ v, s: 4 }), N = v => ({ v, s: 5 }), y = list[0].y, nc = 5 + list.length * 2;
+  /* Trang Excel dùng chung cho nút "Xuất Excel" của bảng và cho báo cáo năm (upT: thêm cột tháng tiến bộ nhất) */
+  function tableSheet(list, rows, upT) {
+    const H = v => ({ v, s: 3 }), T = v => ({ v, s: 4 }), N = v => ({ v, s: 5 }), y = list[0].y, nc = 5 + list.length * 2 + (upT ? 1 : 0);
     let L = '', c = nc; while (c) { c--; L = String.fromCharCode(65 + c % 26) + L; c = Math.floor(c / 26); }
-    const head = ['Hạng', 'Đơn vị', 'Tiến độ cả năm', ...list.flatMap(x => ['Tháng ' + x.m + (x.live ? ' (tạm tính)' : ''), 'Hạng tháng ' + x.m]), 'Số tháng đạt 100% đảng phí', 'Hạng tháng cao nhất'];
-    const body = rows.map(r => [N(r.rank), { v: r.unit, s: 7 }, { v: r.avg, s: 9 }, ...r.rs.flatMap(q => q ? [{ v: q.avg, s: 6 }, N(q.rank)] : [T('—'), T('—')]), N(r.full), N(r.best)]);
-    return rptXlsxBlob([{ name: 'Xếp hạng năm ' + y, cols: [8, 44, 13, ...list.flatMap(() => [12, 9]), 15, 13], freeze: 5, filter: 'A5:' + L + (5 + rows.length), merges: ['A1:' + L + '1', 'A2:' + L + '2', 'A3:' + L + '3'], heights: { 0: 28, 2: 32, 4: 48 },
-      rows: [[{ v: 'BẢNG XẾP HẠNG TIẾN ĐỘ 04 THỦ TỤC HÀNH CHÍNH CẢ NĂM ' + y, s: 1 }], [{ v: scope(list) + ' · Xuất lúc ' + stamp(), s: 2 }], [{ v: RULE, s: 8 }], [], head.map(H), ...body] }]);
+    const head = ['Hạng', 'Đơn vị', 'Tiến độ cả năm', ...list.flatMap(x => ['Tháng ' + x.m + (x.live ? ' (tạm tính)' : ''), 'Hạng tháng ' + x.m]), 'Số tháng đạt 100% đảng phí', 'Hạng tháng cao nhất', ...(upT ? ['Tháng tiến bộ nhất (điểm phần trăm)'] : [])];
+    const body = rows.map(r => [N(r.rank), { v: r.unit, s: 7 }, { v: r.avg, s: 9 }, ...r.rs.flatMap(q => q ? [{ v: q.avg, s: 6 }, N(q.rank)] : [T('—'), T('—')]), N(r.full), N(r.best), ...(upT ? [T(upT(r))] : [])]);
+    return { name: 'Xếp hạng năm ' + y, cols: [8, 44, 13, ...list.flatMap(() => [12, 9]), 15, 13, ...(upT ? [22] : [])], freeze: 5, filter: 'A5:' + L + (5 + rows.length), merges: ['A1:' + L + '1', 'A2:' + L + '2', 'A3:' + L + '3'], heights: { 0: 28, 2: 32, 4: 48 },
+      rows: [[{ v: 'BẢNG XẾP HẠNG TIẾN ĐỘ 04 THỦ TỤC HÀNH CHÍNH CẢ NĂM ' + y, s: 1 }], [{ v: scope(list) + ' · Xuất lúc ' + stamp(), s: 2 }], [{ v: RULE, s: 8 }], [], head.map(H), ...body] };
   }
+  const tableXlsx = (list, rows) => rptXlsxBlob([tableSheet(list, rows)]);
   function tablePrint(list, rows) {
     const w = window.open('', '_blank'), y = list[0].y; if (!w) { alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.'); return; }
     w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>bang-xep-hang-nam-' + y + '</title><style>@page{size:A4 ' + (list.length > 4 ? 'landscape' : 'portrait') + ';margin:14mm 12mm}body{margin:0 auto;max-width:1100px;padding:12px;font-family:"Times New Roman",serif;color:#000}h1{margin:0;text-align:center;font-size:15pt;color:#8f0b12}p{margin:4pt 0;text-align:center;font-size:11pt}p.n{font-style:italic;font-size:10pt}table{width:100%;border-collapse:collapse;font-size:' + (list.length > 8 ? 8 : 10) + 'pt}th,td{border:1px solid #9aa5b5;padding:2.5pt 3pt;text-align:center}th{background:#8f0b12;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.l{text-align:left}.s{font-weight:bold}td small{display:block;font-size:.82em;color:#444}tr{break-inside:avoid}thead{display:table-header-group}' + RK_CSS + '</style></head><body><h1>BẢNG XẾP HẠNG CẢ NĂM ' + y + '</h1><p><b>Tiến độ 04 thủ tục hành chính của Đảng trên môi trường điện tử</b></p><p>' + esc(scope(list)) + ' · Xuất lúc ' + stamp() + '</p>' + tableHtml(list, rows) + '<p>' + LEGEND + '</p><p class="n">' + RULE + '</p><p class="n">Tổng hợp từ website: https://laocai-tthc.pages.dev/</p></body></html>');

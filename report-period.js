@@ -364,10 +364,10 @@
   /* ---------- Xem trước HTML ---------- */
   const PICKER = '<span class="per"><label for="rptType">Kỳ báo cáo</label><select id="rptType"><option value="all">Lũy kế đến nay</option><option value="month">Theo tháng</option><option value="quarter">Theo quý</option><option value="year">Theo năm</option></select><select id="rptNum"></select><select id="rptYear"></select><input id="rptUnitQ" type="search" placeholder="🔍 Tìm đơn vị…" autocomplete="off" title="Gõ tên đơn vị (không cần dấu), Enter để lập báo cáo"><select id="rptUnit" title="Lập báo cáo riêng cho một đơn vị"></select><button id="rptApply" type="button">Lập báo cáo</button></span>';
   const PICKER_CSS = '.per{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:10px;background:rgba(255,255,255,.14)}.per label{font-weight:700;font-size:12px}.per input{height:30px;width:150px;border:0;border-radius:7px;padding:0 8px;font:600 12.5px "Segoe UI",Arial,sans-serif;color:#1f2f45;background:#fff}.per select{height:30px;border:0;border-radius:7px;padding:0 8px;font:600 12.5px "Segoe UI",Arial,sans-serif;color:#1f2f45;background:#fff;cursor:pointer}.bar .per button,.per button{height:30px;padding:0 15px;border:0;border-radius:9px;font:700 12.5px "Segoe UI",Arial,sans-serif;background:#ffd76a;color:#5a3a00;cursor:pointer}@media print{.per{display:none}}';
-  function htmlTable(head, rows, widths) {
+  function htmlTable(head, rows, widths, bold) {
     const tw = widths.reduce((a, c) => a + c, 0);
     return '<table class="tb' + (rptSmall(rows) ? ' kt' : '') + '"><colgroup>' + widths.map(w => '<col style="width:' + (w / tw * 100).toFixed(2) + '%">').join('') + '</colgroup><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
-      rows.map(r => '<tr>' + r.map((t, i) => '<td' + (i === 1 ? '' : ' class="c"') + '>' + esc(t) + '</td>').join('') + '</tr>').join('') + '</tbody></table><p class="sp"></p>';
+      rows.map(r => '<tr>' + r.map((t, i) => '<td' + (i === 1 ? '' : ' class="c"') + '>' + (i === bold ? '<b>' + esc(t) + '</b>' : esc(t)) + '</td>').join('') + '</tr>').join('') + '</tbody></table><p class="sp"></p>';
   }
   root.rptHTML = function (m) {
     let h = orig.html(m);
@@ -381,8 +381,8 @@
     if (P.hasBase && hasCmp(m)) h = h.replace('<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>', '<p class="cap">' + esc(capOf(m)) + '</p>' + htmlTable(headOf(m), periodRows(m), WID) + '<h2>II. KẾT QUẢ TRIỂN KHAI TỪNG THỦ TỤC</h2>');
     { const ys = yearOf(m); if (ys) {   // tổng kết năm: nêu nổi bật sau bảng xếp hạng, bảng đầy đủ ở phụ lục cuối
       const no = '0' + (Math.max(1, ...[...h.matchAll(/<h2>Phụ lục 0(\d)/g)].map(z => +z[1])) + 1), at = h.indexOf('</h2>', h.indexOf('TỔNG TIẾN ĐỘ BÌNH QUÂN</h2>')), nx = at < 0 ? -1 : h.indexOf('<h2>', at + 5);
-      if (nx > 0) h = h.slice(0, nx) + '<h3>Tổng kết năm ' + P.y + '</h3>' + ys.lines.concat('Kết quả của từng đơn vị tại Phụ lục ' + no + '.').map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + h.slice(nx);
-      h = h.replace('</body>', () => '<section class="page land"><h2>Phụ lục ' + no + '. ' + esc(ys.title) + '</h2>' + htmlTable(ys.head, ys.rows, ys.w) + '</section></body>');
+      if (nx > 0) h = h.slice(0, nx) + '<h3>Tổng kết năm ' + P.y + '</h3>' + ys.lines.map(t => '<p class="i">- ' + bdh(t) + '</p>').join('') + '<p class="cap">' + esc(ys.mix.cap) + '</p>' + htmlTable(ys.mix.head, ys.mix.rows, ys.mix.w, 2) + '<p class="i"><i>' + esc(ys.rule + ' Danh sách đầy đủ tại Phụ lục ' + no + '.') + '</i></p>' + h.slice(nx);
+      h = h.replace('</body>', () => '<section class="page land"><h2>Phụ lục ' + no + '. ' + esc(ys.title) + '</h2>' + htmlTable(ys.head, ys.rows, ys.w, 2) + '</section></body>');
     } }
     return h;
   };
@@ -391,12 +391,12 @@
   const X = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const wRun = (t, o = {}) => '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + '<w:sz w:val="' + (o.sz || 26) + '"/></w:rPr><w:t xml:space="preserve">' + X(t) + '</w:t></w:r>';
   const wPara = (t, o = {}) => '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after == null ? 60 : o.after) + '"/><w:jc w:val="' + (o.jc || 'left') + '"/></w:pPr>' + wRun(t, o) + '</w:p>';
-  function wTable(head, rows, widths) {
+  function wTable(head, rows, widths, bold) {
     const cell = (t, w, o = {}) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + '<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr>' + (o.kn ? '<w:keepNext/>' : '') + '<w:spacing w:before="20" w:after="20"/><w:jc w:val="' + (o.jc || 'center') + '"/></w:pPr>' + wRun(t, { b: o.b, color: o.color, sz: o.sz || 20 }) + '</w:p></w:tc>';
     const bd = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => '<w:' + k + ' w:val="single" w:sz="4" w:color="B8C0CC"/>').join('') + '</w:tblBorders>';
     return '<w:tbl><w:tblPr><w:tblW w:w="' + widths.reduce((a, c) => a + c, 0) + '" w:type="dxa"/>' + bd + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
       '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + head.map((t, i) => cell(t, widths[i], { b: true, fill: '8F0B12', color: 'FFFFFF', sz: 19, kn: true })).join('') + '</w:tr>' +
-      rows.map((r, ri) => '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map((t, i) => cell(t, widths[i], { jc: i === 1 ? 'left' : 'center', fill: ri % 2 ? 'F4F6FA' : '', kn: ri < rows.length - 1 && rptSmall(rows) })).join('') + '</w:tr>').join('') + '</w:tbl>' + wPara('', {});
+      rows.map((r, ri) => '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map((t, i) => cell(t, widths[i], { b: i === bold, jc: i === 1 ? 'left' : 'center', fill: ri % 2 ? 'F4F6FA' : '', kn: ri < rows.length - 1 && rptSmall(rows) })).join('') + '</w:tr>').join('') + '</w:tbl>' + wPara('', {});
   }
   function patchDocXml(doc, m) {
     const P = m.period;
@@ -410,9 +410,9 @@
     }
     { const ys = yearOf(m), q = doc.indexOf('TỔNG TIẾN ĐỘ BÌNH QUÂN<'); if (ys) {
       const no = '0' + (Math.max(1, ...[...doc.matchAll(/>Phụ lục 0(\d)\. /g)].map(z => +z[1])) + 1), end = doc.lastIndexOf('<w:sectPr>');
-      if (end > 0) doc = doc.slice(0, end) + wPara('Phụ lục ' + no + '. ' + ys.title, { b: true, sz: 27, color: '8F0B12', keep: true, before: 160 }) + wTable(ys.head, ys.rows, ys.w) + doc.slice(end);
+      if (end > 0) doc = doc.slice(0, end) + wPara('Phụ lục ' + no + '. ' + ys.title, { b: true, sz: 27, color: '8F0B12', keep: true, before: 160 }) + wTable(ys.head, ys.rows, ys.w, 2) + doc.slice(end);
       const nx = q < 0 ? null : /<w:t[^>]*>[IVX]+\. /.exec(doc.slice(q)), p0 = nx ? doc.lastIndexOf('<w:p>', q + nx.index) : -1;
-      if (p0 > q) doc = doc.slice(0, p0) + wPara('Tổng kết năm ' + P.y, { b: true, keep: true, before: 80 }) + ys.lines.concat('Kết quả của từng đơn vị tại Phụ lục ' + no + '.').map(t => wPara('- ' + nb(t), { jc: 'both' })).join('') + doc.slice(p0);
+      if (p0 > q) doc = doc.slice(0, p0) + wPara('Tổng kết năm ' + P.y, { b: true, keep: true, before: 80 }) + ys.lines.map(t => wPara('- ' + nb(t), { jc: 'both' })).join('') + wPara(ys.mix.cap, { b: true, sz: 24, keep: true, before: 80 }) + wTable(ys.mix.head, ys.mix.rows, ys.mix.w, 2) + wPara(ys.rule + ' Danh sách đầy đủ tại Phụ lục ' + no + '.', { i: true, sz: 24, jc: 'both' }) + doc.slice(p0);
     } }
     return doc;
   }
@@ -448,7 +448,7 @@
         if (r[2] && r[2][0] && typeof r[2][0].v === 'string' && /^Lập lúc/.test(r[2][0].v)) r[2][0].v = r[2][0].v.replace(' · Nguồn số liệu', ' · Kỳ báo cáo: ' + P.label + ' (' + P.range + ') · Nguồn số liệu');
       });
       if (P.hasBase && sheets && sheets.length) sheets.splice(1, 0, periodSheet(m));
-      { const ys = yearOf(m); if (ys && sheets && sheets.length) sheets.splice(1, 0, { name: 'Tổng kết năm', cols: [7, 44, 13, 16, 16, 18, 18, 18], freeze: 3, filter: 'A3:H' + (3 + ys.rows.length), merges: ['A1:H1'], heights: { 0: 30, 2: 36 }, rows: [[{ v: ys.title.toUpperCase(), s: 1 }], [], ys.head.map(v => ({ v, s: 3 })), ...ys.rows.map(w => w.map((v, i) => i === 0 || i === 2 ? { v: Number(v), s: 5 } : { v: String(v), s: 4 }))] }); }
+      { const ys = yearOf(m); if (ys && sheets && sheets.length) sheets.splice(1, 0, ys.sheet); }
       return blob.apply(this, arguments);
     };
     try { return orig.xlsx(m, w); } finally { root.rptXlsxBlob = blob; }
