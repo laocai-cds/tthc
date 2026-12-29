@@ -121,6 +121,7 @@
       B.push({ tb: { sz: 22, w: [1050, 1640, 1640, 900, 1520, 1005, 1600], head: ['Kỳ', 'Tiền thu (đồng)', 'Đã phân bổ (đồng)', 'Tỷ lệ', 'Chưa phân bổ (đồng)', 'Đơn vị chưa xong', 'Đã chuyển lên Tỉnh ủy (đồng)'], sum: pb.length > 1,
         rows: pb.map(function (x) { return ['Tháng ' + x.m, fmt(x.thu), fmt(x.da), pc(x.da, x.thu - x.hoan), fmt(x.chua), x.dv + '/' + x.n, fmt(x.daTren)]; }).concat(pb.length < 2 ? [] : [['Cộng', fmt(Z('thu')), fmt(Z('da')), pc(Z('da'), Z('thu') - Z('hoan')), fmt(Z('chua')), '', fmt(Z('daTren'))]]) } });
       p('Tỷ lệ phân bổ tính trên số tiền thu, sau khi trừ tiền đã hoàn hoặc chờ hoàn. ' + (pb.length > 1 ? 'Kỳ tháng ' + wo.m + ' còn nhiều tiền chưa phân bổ nhất: **' : 'Còn chưa phân bổ **') + fmt(wo.chua) + ' đồng** tại ' + wo.dv + ' đơn vị' + (D.live && wo.m === L.m ? '; kỳ này đang thu và phân bổ' : '') + '. Số tiền phải chuyển lên Tỉnh ủy ' + (one ? '' : 'cộng các kỳ ') + 'là ' + fmt(Z('tren')) + ' đồng, đã chuyển ' + fmt(Z('daTren')) + ' đồng, đạt ' + pc(Z('daTren'), Z('tren')) + '.');
+      var df = pbDiff(D); if (df.length) p('Tiền thu ở bảng này lấy theo lượt đồng bộ phân bổ, khác thời điểm với Bảng 1 và có thể gồm cả tiền chờ hoàn, nên có chênh lệch: ' + df.map(function (x) { return (one ? '' : 'tháng ' + x.m + ' ') + (x.d > 0 ? 'cao hơn ' : 'thấp hơn ') + fmt(Math.abs(x.d)) + ' đồng'; }).join('; ') + '.');
     }
 
     h1(next() + 'ĐÁNH GIÁ CHUNG');
@@ -153,6 +154,8 @@
     B.push({ p: '**Ghi chú:** Tỷ lệ tính theo số đảng viên đã nộp trên số phải nộp (không tính người được miễn). Cột tiền tính theo mọi hồ sơ đã khai, nên có đơn vị đạt 100% vẫn còn tiền đã khai, chưa nộp. Một số đơn vị có số đã nộp cao hơn số phải nộp; phần vượt này nằm trong số cộng ở Bảng 1 nhưng không bù cho người chưa nộp ở đơn vị khác khi tính số lượt chưa nộp.' });
     return B;
   }
+  /* chênh lệch tiền thu giữa bảng phân bổ và bảng thu nộp, theo tháng */
+  function pbDiff(D) { return (D.pb || []).map(function (x) { var m = D.months.filter(function (y) { return y.k === x.k; })[0]; return { m: x.m, d: m ? x.thu - m.nop : 0, base: m ? m.nop : 0 }; }).filter(function (x) { return x.d; }); }
   function unitTable(L, D) {
     var nm = function (u) { return Cap(short(u.name)); }, nk = D.ks.length;
     if (D.P.one) {   // một tháng: số người và so với tháng trước
@@ -226,12 +229,15 @@
   var css = document.createElement('style');
   css.textContent = '#dyOv{position:fixed;inset:0;z-index:99999;background:rgba(15,25,40,.55);display:none;align-items:center;justify-content:center;padding:8px;font-family:"Segoe UI",system-ui,sans-serif}#dyOv.on{display:flex}#dyOv .dy-box{background:#e9edf3;border-radius:14px;width:min(1080px,100%);height:94vh;height:94dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}' +
     '#dyOv .dy-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(100deg,#142a4d,#244a80);color:#fff}#dyOv h3{margin:0;font-size:17px;color:#fff}#dyOv button{font:700 13px "Segoe UI",system-ui,sans-serif;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;color:#fff}#dyOv button:disabled{opacity:.5;cursor:default}#dyOv .dy-x{background:rgba(255,255,255,.18)}' +
-    '#dyOv .dy-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#f6f8fb;border-bottom:1px solid #dbe2ee;font-size:13px;color:#182b44}#dyOv .dy-bar input,#dyOv .dy-bar select{font:inherit;padding:6px 9px;border:1px solid #cdd6e2;border-radius:8px;background:#fff;color:#182b44}#dyOv .dy-bar input{width:170px}#dyOv .dy-bar .dy-ck input{width:auto;flex:none;margin:0 4px 0 0;vertical-align:-2px}#dyW{background:#1d4ed8}#dyP{background:#b3121f}#dyR{background:#3d5678}' +
+    '#dyOv .dy-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#f6f8fb;border-bottom:1px solid #dbe2ee;font-size:13px;color:#182b44}#dyOv .dy-bar input,#dyOv .dy-bar select{font:inherit;padding:6px 9px;border:1px solid #cdd6e2;border-radius:8px;background:#fff;color:#182b44}#dyOv .dy-bar input{width:145px}#dyOv .dy-bar button{padding:8px 11px;white-space:nowrap}#dyOv .dy-bar .dy-ck input{width:auto;flex:none;margin:0 4px 0 0;vertical-align:-2px}#dyW{background:#1d4ed8}#dyP{background:#b3121f}#dyR{background:#3d5678}' +
     '#dyOv .dy-warn{padding:8px 14px;background:#fff3d6;color:#6b4300;font-size:13px;border-bottom:1px solid #efd9a2}#dyOv .dy-sc{flex:1;overflow:auto;padding:16px 8px}#dyOv .dy-pp{background:#fff;max-width:21cm;margin:0 auto;padding:2cm 1.5cm 2cm 3cm;box-shadow:0 2px 14px rgba(20,40,70,.18)}@media(max-width:760px){#dyOv .dy-pp{padding:18px 14px;font-size:12.5pt}#dyOv .dy-pp h4,#dyOv .dy-pp h5{font-size:12.5pt}#dyOv .dy-q{font-size:10.5pt;white-space:normal}#dyOv .dy-hd,#dyOv .dy-sg{font-size:10.5pt}#dyOv .dy-pp table{font-size:8pt!important}#dyOv .dy-pp th,#dyOv .dy-pp td{padding:2px 0!important;font-size:7.4pt!important}#dyOv .dy-bar input{flex:1 1 130px;width:auto}}' + PAPER;
   document.head.appendChild(css);
   var cur = null, seq = 0;
   var sg = function () { return { cv: $('#dyCv').value.trim(), ten: $('#dyTen').value.trim() }; };
   function paint() { if (cur) $('#dyPp').innerHTML = html(cur.B, cur.D, sg()); }
+  /* Tháng 1 vẫn làm báo cáo năm trước: quý, năm đến hết tháng 1; tháng, lũy kế trong 10 ngày đầu. Người dùng đã tự chọn năm thì giữ nguyên */
+  var pickedY = false;
+  function defY() { if (pickedY) return; var n = new Date(), t = $('#dyT').value, y = n.getFullYear(); if (n.getMonth() === 0 && (t === 'quy' || t === 'nam' || n.getDate() <= 10)) y--; if (y >= 2026) $('#dyY').value = y; }
   /* Ô "Kỳ" theo loại báo cáo và năm: chỉ liệt kê tháng/quý đã có số liệu, mặc định kỳ mới nhất */
   function fillKy(keep) {
     var t = $('#dyT').value, y = +$('#dyY').value, now = new Date(), a = FROM[y] || 1, z = y < now.getFullYear() ? 12 : now.getMonth() + 1, o = '', i;
@@ -245,31 +251,34 @@
     try {
       var D = await collect(P); if (me !== seq) return; cur = { D: D, B: build(D, { kk: $('#dyK').checked }) }; paint(); $('#dyW').disabled = $('#dyP').disabled = false;
       var old = D.months.filter(function (x) { return !x.at || Date.now() - x.at > 36 * 3600e3; });
-      if (D.y === new Date().getFullYear() && old.length) { $('#dyWarn').hidden = false; $('#dyWarn').textContent = '⚠ Số liệu ' + old.map(function (x) { return 'tháng ' + x.m + (x.at ? ' (đồng bộ ' + dm(x.at) + ')' : ''); }).join(', ') + ' đã cũ, người nộp bù sau đó chưa được tính. Bấm 💰 Đồng bộ nợ ngay trong app ĐP, xong bấm “Cập nhật số liệu” rồi hãy xuất báo cáo.'; }
+var ms = []; if (D.y === new Date().getFullYear() && old.length) ms.push('Số thu nộp ' + old.map(function (x) { return 'tháng ' + x.m + (x.at ? ' (đồng bộ ' + dm(x.at) + ')' : ''); }).join(', ') + ' đã cũ: bấm 💰 Đồng bộ nợ ngay trong app ĐP.');
+      if (!D.pb) ms.push('Chưa đọc được số phân bổ nên báo cáo không có phần phân bổ.'); else { var lag = pbDiff(D).filter(function (x) { return x.d < 0 && -x.d > x.base * 2e-4; }); if (lag.length) ms.push('Số phân bổ ' + lag.map(function (x) { return 'tháng ' + x.m; }).join(', ') + ' cũ hơn số thu (thiếu ' + fmt(-sum(lag, function (x) { return x.d; })) + ' đồng): bấm Theo dõi phân bổ trong app ĐP.'); }
+      if (ms.length) { $('#dyWarn').hidden = false; $('#dyWarn').textContent = '⚠ ' + ms.join(' ') + ' Xong thì bấm “Cập nhật” rồi hãy xuất báo cáo.'; }
     } catch (e) { if (me === seq) $('#dyPp').innerHTML = '<p style="text-indent:0;text-align:center;color:#b3121f">Chưa tổng hợp được: ' + esc(e && e.message || e) + '</p>'; }
   }
+  var printHtml = function (cur) { return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>bao-cao-thu-nop-dang-phi-' + cur.D.P.slug + '</title><style>@page{size:A4;margin:2cm 1.5cm 2cm 3cm}body{margin:0}' + PAPER + '</style></head><body><div class="dy-pp">' + html(cur.B, cur.D, $('#dyCv') ? sg() : {}) + '</div></body></html>'; };
   function open() {
     var ov = $('#dyOv');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 'dyOv'; var ny = new Date().getFullYear(), o = ''; for (var y = ny; y >= 2026; y--) o += '<option value="' + y + '">' + y + '</option>';
-      ov.innerHTML = '<div class="dy-box" role="dialog" aria-modal="true" aria-label="Báo cáo đảng phí"><div class="dy-top"><h3>📄 Báo cáo thu, nộp đảng phí</h3><button class="dy-x" type="button">Đóng</button></div><div class="dy-bar"><label>Loại <select id="dyT"><option value="thang">Tháng</option><option value="quy">Quý</option><option value="luyke">Lũy kế</option><option value="nam">Năm</option></select></label><label id="dyVl">Kỳ <select id="dyV"></select></label><label>Năm <select id="dyY">' + o + '</select></label><label class="dy-ck" title="Kèm mục Khó khăn, vướng mắc và Kiến nghị tổng hợp từ ý kiến các đơn vị"><input type="checkbox" id="dyK" checked> Kèm khó khăn, kiến nghị</label><input id="dyCv" placeholder="Chức vụ người ký" aria-label="Chức vụ người ký"><input id="dyTen" placeholder="Họ và tên người ký" aria-label="Họ và tên người ký"><button id="dyR" type="button">↻ Cập nhật số liệu</button><button id="dyW" type="button">⬇ Tải Word</button><button id="dyP" type="button">🖨 In / lưu PDF</button></div><div class="dy-warn" id="dyWarn" hidden></div><div class="dy-sc"><div class="dy-pp" id="dyPp"></div></div></div>';
+      ov.innerHTML = '<div class="dy-box" role="dialog" aria-modal="true" aria-label="Báo cáo đảng phí"><div class="dy-top"><h3>📄 Báo cáo thu, nộp đảng phí</h3><button class="dy-x" type="button">Đóng</button></div><div class="dy-bar"><label>Loại <select id="dyT"><option value="thang">Tháng</option><option value="quy">Quý</option><option value="luyke">Lũy kế</option><option value="nam">Năm</option></select></label><label id="dyVl">Kỳ <select id="dyV"></select></label><label>Năm <select id="dyY">' + o + '</select></label><label class="dy-ck" title="Kèm mục Khó khăn, vướng mắc và Kiến nghị tổng hợp từ ý kiến các đơn vị"><input type="checkbox" id="dyK" checked> Kèm khó khăn</label><input id="dyCv" placeholder="Chức vụ người ký" aria-label="Chức vụ người ký"><input id="dyTen" placeholder="Họ và tên người ký" aria-label="Họ và tên người ký"><button id="dyR" type="button">↻ Cập nhật</button><button id="dyW" type="button">⬇ Word</button><button id="dyP" type="button">🖨 In / PDF</button></div><div class="dy-warn" id="dyWarn" hidden></div><div class="dy-sc"><div class="dy-pp" id="dyPp"></div></div></div>';
       document.body.appendChild(ov);
       var close = function () { ov.classList.remove('on'); }; $('.dy-x', ov).onclick = close; ov.onclick = function (e) { if (e.target === ov) close(); };
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) { e.stopPropagation(); close(); } }, true);
       try { var s = JSON.parse(localStorage.getItem('dy.sign') || '{}'); $('#dyCv').value = s.cv || ''; $('#dyTen').value = s.ten || ''; } catch (e) {}
       ['#dyCv', '#dyTen'].forEach(function (i) { $(i).oninput = function () { try { localStorage.setItem('dy.sign', JSON.stringify(sg())); } catch (e) {} paint(); }; });
-      try { $('#dyT').value = localStorage.getItem('dy.type') || 'nam'; } catch (e) {} if (!$('#dyT').value) $('#dyT').value = 'nam'; $('#dyK').checked = $('#dyT').value !== 'thang'; fillKy();
-      $('#dyT').onchange = function () { $('#dyK').checked = this.value !== 'thang'; fillKy(); load(); }; $('#dyY').onchange = function () { fillKy($('#dyV').value); load(); }; $('#dyV').onchange = load; $('#dyR').onclick = load;
+      try { $('#dyT').value = localStorage.getItem('dy.type') || 'nam'; } catch (e) {} if (!$('#dyT').value) $('#dyT').value = 'nam'; $('#dyK').checked = $('#dyT').value !== 'thang'; defY(); fillKy();
+      $('#dyT').onchange = function () { $('#dyK').checked = this.value !== 'thang'; defY(); fillKy(); load(); }; $('#dyY').onchange = function () { pickedY = true; fillKy($('#dyV').value); load(); }; $('#dyV').onchange = load; $('#dyR').onclick = load;
       $('#dyK').onchange = function () { if (cur) { cur.B = build(cur.D, { kk: this.checked }); paint(); } };
       $('#dyW').onclick = function () { if (cur) rptDownload(docx(cur.B, cur.D, sg()), 'bao-cao-thu-nop-dang-phi-' + cur.D.P.slug + '.docx'); };
       $('#dyP').onclick = function () {
         if (!cur) return; var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
-        var d = f.contentDocument; d.open(); d.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>bao-cao-thu-nop-dang-phi-' + cur.D.P.slug + '</title><style>@page{size:A4;margin:2cm 1.5cm 2cm 3cm}body{margin:0}' + PAPER + '</style></head><body><div class="dy-pp">' + html(cur.B, cur.D, sg()) + '</div></body></html>'); d.close();
+        var d = f.contentDocument; d.open(); d.write(printHtml(cur)); d.close();
         setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function () { f.remove(); }, 60000); }, 300);
       };
     }
     ov.classList.add('on'); load();
   }
-  window.DuesYearReport = { period: period, collect: collect, build: build, docx: docx, open: open };
+  window.DuesYearReport = { period: period, collect: collect, build: build, docx: docx, print: function (B, D) { return printHtml({ B: B, D: D }); }, open: open };
   var bt = document.createElement('button'); bt.type = 'button'; bt.id = 'duesYearOpen'; bt.hidden = true; bt.style.display = 'none'; bt.onclick = open; document.body.appendChild(bt);
 })();
