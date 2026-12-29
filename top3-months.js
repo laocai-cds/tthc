@@ -125,10 +125,11 @@
 
   async function compute(k) {
     if (cache.has(k)) return cache.get(k);
-    const [st, m03, t100] = await Promise.all([
+    const [st, m03, t100, end] = await Promise.all([
       root.DuesRanking && root.DuesRanking.stats ? root.DuesRanking.stats(k).catch(() => null) : Promise.resolve(null),
       load03(k),
-      root.DuesRanking && root.DuesRanking.doneTimes ? root.DuesRanking.doneTimes(k).catch(() => null) : Promise.resolve(null)
+      root.DuesRanking && root.DuesRanking.doneTimes ? root.DuesRanking.doneTimes(k).catch(() => null) : Promise.resolve(null),
+      root.ReportPeriod && root.ReportPeriod.monthEnd ? root.ReportPeriod.monthEnd(k).catch(() => null) : Promise.resolve(null)   // cán bộ, hướng dẫn, tài khoản theo ngày cuối tháng
     ]);
     const rates = st ? new Map([...st].map(([n, v]) => [n, Math.round(v.rate * 100) / 100])) : null;
     let out = null;
@@ -139,9 +140,9 @@
         const um = p.kind === 'case' ? m03 && m03[p.id] : null;
         p.units.forEach(u => {
           const unit = String(u.unit || '').trim(); if (!unit) return;
-          let v = null, f = null;
-          if (p.kind === 'fee') { if (rates) { const rt = rates.get(NF(unit)); f = { collected: (rt == null ? 0 : rt) + '%' }; v = progress(p, Object.assign({}, u, f)); } }
-          else if (m03) { const a = (um && um.get(NF(unit))) || [0, 0, 0], rc = a[0] + a[1] + a[2]; f = { received: rc, total: rc, processed: a[2], need: rc - a[1], done: a[2] }; v = progress(p, Object.assign({}, u, f)); }
+          let v = null, f = null; const e0 = end && end.get(p.id) && end.get(p.id).get(Number(u.id)) || {};
+          if (p.kind === 'fee') { if (rates) { const rt = rates.get(NF(unit)); f = Object.assign({}, e0, { collected: (rt == null ? 0 : rt) + '%' }); v = progress(p, Object.assign({}, u, f)); } }
+          else if (m03) { const a = (um && um.get(NF(unit))) || [0, 0, 0], rc = a[0] + a[1] + a[2]; f = Object.assign({}, e0, { received: rc, total: rc, processed: a[2], need: rc - a[1], done: a[2] }); v = progress(p, Object.assign({}, u, f)); }
           if (v == null) return;
           (ov[p.id] || (ov[p.id] = new Map())).set(unit, f);
           const r = rows.get(unit) || { unit, sum: 0, n: 0 }; r.sum += v; r.n++; rows.set(unit, r);

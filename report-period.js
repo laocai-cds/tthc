@@ -160,6 +160,24 @@
 
   /* "Hoàn thành thu trong kỳ" của đảng phí: trang tính lại = tỷ lệ đảng viên đã nộp (8)÷((2)+(3)−(4)−(5)) của tháng
      (applyFeeRates); ảnh chụp chỉ có giá trị thô trên Sheet nên áp lại theo bảng đảng phí của tháng chứa ngày ảnh chụp. */
+  /* Tình trạng cán bộ phụ trách, hướng dẫn quy trình, tài khoản vào ngày cuối của một tháng ĐÃ QUA ("yyyy-mm"):
+     Map(thủ tục → Map(mã đơn vị → các trường đó)). Tháng đang chạy hoặc không đọc được lịch sử: null (dùng số hiện nay).
+     Bảng xếp hạng tiến độ tổng và Top 03 các tháng dùng, để khớp bảng xếp hạng cả năm và báo cáo tháng. */
+  const endMem = new Map();
+  function monthEnd(k) {
+    const q = period('month', Number(k.slice(0, 4)), Number(k.slice(5, 7))); if (q.to >= ymd(new Date())) return Promise.resolve(null);
+    if (!endMem.has(k)) {
+      const p = readHistory(q.from, q.to).then(z => {
+        const e = z && z.end; if (!e || String(e.date).slice(0, 7) !== k) return null;
+        return new Map(data.procedures.map(x => {
+          const fee = x.kind === 'fee', rows = (fee ? e.fee : (e.procedures || {})[x.id]) || [], by = new Map(rows.map(r => [Number(r.id), r]));
+          return [x.id, new Map(x.units.map(u => { const r = by.get(Number(u.id)) || {}, o = { owner: r.owner || '', guided: r.guided || 'Chưa' }; if (fee) ['dvccreated', 'dvctotal', 'bankcreated', 'banktotal'].forEach(f => { o[f] = Number(r[f]) || 0; }); return [Number(u.id), o]; }))];
+        }));
+      }).catch(() => null);
+      endMem.set(k, p); p.then(v => { if (!v) endMem.delete(k); });
+    }
+    return endMem.get(k);
+  }
   const normName = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim().replace(/ tinh lao cai$/, ' tinh');
   function feeRate(d) { const den = d.ct + d.tt - chtOf(d) - d.mien; return (Math.round((den > 0 ? Math.min(100, d.dn / den * 100) : 0) * 100) / 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; }
   function procsFrom(snap, duesList) {
@@ -965,5 +983,5 @@
   }
   const btn = document.getElementById('buildReport');
   if (btn) btn.onclick = buildReport;
-  root.ReportPeriod = { period, context, render, buildReport, yearData };
+  root.ReportPeriod = { period, context, render, buildReport, yearData, monthEnd };
 })(window);
