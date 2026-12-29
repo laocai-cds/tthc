@@ -169,7 +169,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   ov.className = 'dr-ov'; ov.id = 'duesRankOverlay'; ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<section class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drTitle">' +
     '<header class="dr-head"><div><h2 id="drTitle">🏆 ' + TITLE + ' <span id="drPeriod"></span></h2><div class="dr-sub" id="drSub">Đang tải dữ liệu…</div></div><span class="sp"></span><button type="button" class="dr-x" id="drClose" aria-label="Đóng">✕</button></header>' +
-    '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-types" id="drTypes" role="group" aria-label="Chọn nhóm xã, phường"></div><div class="dr-row"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div><button type="button" class="dr-chip dr-img" id="drImg" title="Xuất ảnh danh sách nhóm đang chọn">🖼️ Xuất ảnh</button></div></div>' +
+    '<div class="dr-tools"><select class="dr-search" id="drMonth" aria-label="Chọn tháng" style="flex:0 0 auto;width:auto;min-width:130px"></select><input class="dr-search" id="drSearch" type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><div class="dr-types" id="drTypes" role="group" aria-label="Chọn nhóm xã, phường"></div><div class="dr-row"><div class="dr-chips" id="drChips" role="group" aria-label="Lọc theo nhóm tỷ lệ nộp"></div><button type="button" class="dr-chip dr-img" id="drImg" title="Xuất ảnh danh sách nhóm đang chọn">🖼️ Xuất ảnh</button><button type="button" class="dr-chip dr-img" id="drXlsx" title="Tải file Excel danh sách nhóm đang chọn">⬇ Xuất Excel</button></div></div>' +
     '<div class="dr-warn" id="drWarn" role="status" hidden></div><div class="dr-body"><table class="dr-tb"><thead><tr><th class="c">Hạng</th><th>Đơn vị</th><th class="r dr-hide-sm">ĐV đã nộp / phải nộp</th><th>Tỷ lệ nộp</th><th class="c dr-hide-sm dr-sortable" id="drTimeHead" role="button" tabindex="0" aria-sort="none" title="Bấm để xếp theo thời gian đạt 100% (sớm nhất lên đầu)">Thời gian đạt 100% <i>⇅</i></th><th class="r" id="drPrevHead">So với kỳ trước</th></tr></thead><tbody id="drRows"><tr><td colspan="6" class="dr-empty">Đang tải…</td></tr></tbody></table></div>' +
     '<footer class="dr-foot"><details class="dr-how"><summary>Cách tính</summary>Tỷ lệ nộp = số đảng viên đã duyệt, đã nộp (8) ÷ số đảng viên phải nộp ((2)+(3)−(4)−(5); không trừ (4) khi (1) ≥ (2)+(3)+(4)). "So với kỳ trước" là chênh lệch điểm % so với tháng liền trước; đơn vị bằng tỷ lệ được xếp theo thời gian đạt 100% (sớm hơn đứng trước), rồi số đảng viên đã nộp, rồi số tiền đã nộp. "Nguy cơ không kịp" (từ ngày 10 hằng tháng): lấy tỷ lệ hiện nay cộng mức tăng bình quân mỗi ngày của 7 ngày gần nhất nhân số ngày còn lại, nếu vẫn dưới 100% thì cảnh báo; đây là ước tính.</details><div id="drSyncs" style="margin-top:6px;font-weight:600;color:#3d4c63"></div></footer></section>';
   document.body.appendChild(ov);
@@ -233,6 +233,24 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     return { g, list };
   }
   const COLORS = { gh: '#0a7a3d', ga: '#0d8a62', gb: '#2f6df0', gc: '#d99412', gd: '#e07b2f', ge: '#e0623f', gz: '#9aa7b8' };
+  /* Excel: đúng danh sách đang lọc trên bảng, kèm dòng tổng; tháng đang chạy có thêm cột cảnh báo không kịp */
+  function exportXlsx() {
+    if (!ui.data || !ui.data.rows.length) return;
+    const { g, list } = view(); if (!list.length) { alert('Không có đơn vị nào để xuất Excel.'); return; }
+    const H = v => ({ v, s: 3 }), T = v => ({ v, s: 4 }), N = v => ({ v, s: 5 }), P = v => ({ v: pctN(v) / 10000, s: 6 }), z2 = n => String(n).padStart(2, '0'), d = new Date(), risk = ui.data.risk, S = f => list.reduce((a, r) => a + f(r), 0), miss = r => Math.max(0, r.need - r.dn);
+    const LB = { xa: 'Xã', phuong: 'Phường', tinh: 'Cơ quan tỉnh' }, prevL = monthLabel(ui.data.pk);
+    const head = ['Hạng', 'Đơn vị', 'Nhóm', 'Đảng viên phải nộp', 'Đảng viên đã nộp', 'Còn thiếu', 'Tỷ lệ nộp', 'Tiền đã nộp (đồng)', 'Thời gian đạt 100%', 'Tỷ lệ ' + prevL, 'Tăng, giảm so với ' + prevL + ' (điểm %)'].concat(risk ? ['Cảnh báo cuối tháng', 'Cần thu mỗi ngày (người)', 'Dự kiến cuối tháng'] : []);
+    const body = list.map(r => [N(rk(r)), { v: r.name, s: 7 }, T(LB[r.type] || ''), N(r.need), N(r.dn), N(miss(r)), { v: pctN(r.rate) / 10000, s: 9 }, N(r.nop), T(r.t100 > 0 ? fmtWhen(r.t100) : '–'), r.prev == null ? T('–') : P(r.prev), r.diff == null ? T('–') : { v: Math.round(r.diff * 100) / 10000, s: 6 }]
+      .concat(risk ? (r.risk ? [T(r.risk.late ? 'Nguy cơ không kịp' : 'Có thể kịp'), N(r.risk.day), P(r.risk.fc)] : [T(r.rate >= 100 - 1e-9 ? 'Đã đạt 100%' : '–'), T(''), T('')]) : []));
+    const need = S(r => r.need), dn = S(r => r.dn), B = v => ({ v, s: 7 });
+    const total = [B(''), B('Tổng cộng ' + list.length + ' đơn vị'), B(''), N(need), N(dn), N(S(miss)), { v: need ? pctN(Math.min(100, dn / need * 100)) / 10000 : 0, s: 9 }, N(S(r => r.nop)), B(''), B(''), B('')].concat(risk ? [B(''), B(''), B('')] : []);
+    const L = String.fromCharCode(64 + head.length), scope = TYPES.find(t => t.id === ui.type).name + (ui.risk ? (ui.risk === 'late' ? ' · Nguy cơ không thu đủ 100% trước hết ngày ' + risk.last : ' · Có thể kịp nếu giữ tốc độ hiện nay') : g.id === 'all' ? '' : ' · tỷ lệ nộp: ' + g.label) + (ui.q.trim() ? ' · tìm theo tên "' + ui.q.trim() + '"' : '') + ' · ' + list.length + ' đơn vị';
+    const note = 'Tỷ lệ nộp = đảng viên đã nộp ÷ đảng viên phải nộp. Cùng tỷ lệ thì đơn vị đạt 100% sớm hơn đứng trước, rồi đến số đảng viên đã nộp, số tiền đã nộp. "Còn thiếu" cộng theo từng đơn vị.' + (risk ? ' Dự kiến cuối tháng tính theo tốc độ thu 7 ngày gần nhất, là số ước tính.' : '');
+    const blob = root.rptXlsxBlob([{ name: 'Thu đảng phí ' + ui.data.k.slice(5) + '-' + ui.data.k.slice(0, 4), cols: [7, 46, 13, 12, 12, 10, 11, 17, 19, 12, 15].concat(risk ? [20, 14, 13] : []), freeze: 5, filter: 'A5:' + L + (5 + body.length), merges: ['A1:' + L + '1', 'A2:' + L + '2', 'A3:' + L + '3'], heights: { 0: 28, 2: 32, 4: 48 },
+      rows: [[{ v: 'BẢNG XẾP HẠNG THU ĐẢNG PHÍ TRONG KỲ – ' + monthLabel(ui.data.k).toUpperCase(), s: 1 }], [{ v: scope + ' · Xuất lúc ' + z2(d.getHours()) + ':' + z2(d.getMinutes()) + ' ' + z2(d.getDate()) + '/' + z2(d.getMonth() + 1) + '/' + d.getFullYear(), s: 2 }], [{ v: note, s: 8 }], [], head.map(H), ...body, total] }]);
+    const slug = norm((ui.type === 'all' ? '' : TYPES.find(t => t.id === ui.type).label + ' ') + (ui.risk ? (ui.risk === 'late' ? 'nguy co khong kip' : 'co the kip') : g.id === 'all' ? 'tat ca' : g.label)).replace(/ /g, '-');
+    root.rptDownload(blob, 'Thu-dang-phi-' + ui.data.k + '-' + slug + '.xlsx');
+  }
   function exportImage() {
     if (!ui.data || !ui.data.rows.length) return;
     const { g, list } = view();
@@ -379,6 +397,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   $('drMonth').addEventListener('change', e => { ui.month = e.target.value; refresh(); });
   $('drClose').addEventListener('click', close);
   $('drImg').addEventListener('click', exportImage);
+  $('drXlsx').addEventListener('click', () => { try { exportXlsx(); } catch (e) { console.error(e); alert('Không xuất được Excel: ' + ((e && e.message) || e)); } });
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
   $('drSearch').addEventListener('input', e => { ui.q = e.target.value; renderRows(); });
   const toggleSortT = () => { ui.sortT = !ui.sortT; renderRows(); };
