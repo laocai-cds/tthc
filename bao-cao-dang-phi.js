@@ -38,6 +38,7 @@
       'Tổ chức tập huấn trực tiếp, “cầm tay chỉ việc” đến cán bộ phụ trách và bí thư chi bộ; có video ngắn hướng dẫn từng bước. Đây là kiến nghị được nêu nhiều nhất: 40/61 đơn vị đề nghị tập huấn, hướng dẫn thêm.',
       'Bố trí kinh phí, máy tính và đường truyền cho cấp xã, chi bộ thôn (12 đơn vị đề nghị); xóa các điểm chưa có sóng (Đảng bộ các xã Minh Lương, Mỏ Vàng, Mường Hum).',
       'Bổ sung hoặc đào tạo cán bộ công nghệ thông tin cho cấp xã (Đảng bộ các xã Cao Sơn, Cát Thịnh, Minh Lương, Mường Hum, Ngũ Chỉ Sơn, Phúc Lợi, Thượng Bằng La).',
+      '^Làm việc với Ngân hàng Nông nghiệp để giữ ổn định tên chủ tài khoản của các chi bộ, đảng bộ; khi cần thay đổi phải báo trước cho đơn vị.',
       'Có giải pháp phù hợp cho nơi giao dịch ngân hàng khó khăn (Đảng bộ các xã Khao Mang, Bản Hồ).']]] } };
   var $ = function (s, r) { return (r || document).querySelector(s); }, pad = function (n) { return (n < 10 ? '0' : '') + n; };
   var fmt = function (n) { return Math.round(n || 0).toLocaleString('vi-VN'); };
@@ -192,7 +193,7 @@
     if (low.length) b('Tập trung hỗ trợ các đơn vị có tỷ lệ thấp: ' + low.map(function (u) { return short(u.name); }).join(', ') + '.');
     b('Phân công người hỗ trợ đảng viên cao tuổi, đảng viên chưa có điện thoại thông minh hoặc tài khoản ngân hàng.');
     b('Rà soát dữ liệu đảng viên chuyển sinh hoạt, sinh hoạt tạm thời, được miễn; sửa ngay các tài khoản nhận phân bổ không hợp lệ và đẩy nhanh việc phân bổ.');
-    if (op) op.kn.forEach(function (g, i) { h2((i + 2) + '. Kiến nghị ' + g[0].charAt(0).toLowerCase() + g[0].slice(1)); g[1].forEach(b); });
+    if (op) op.kn.forEach(function (g, i) { h2((i + 2) + '. Kiến nghị ' + g[0].charAt(0).toLowerCase() + g[0].slice(1)); g[1].forEach(function (t) { if (t.charAt(0) !== '^') b(t); else if (P.t === 'nam') b(t.slice(1)); }); });   // ^: chỉ báo cáo năm (đi với mục Lỗi phát sinh)
     B.slice(-2).forEach(function (x) { if (x.p) x.kn = 1; });   // hai ý cuối đi cùng phần ký, tránh trang chỉ có chữ ký
     B.push({ sign: 1 });
     B.push({ br: 1 }); B.push({ ct: 'PHỤ LỤC' }); B.push({ ct: 'Kết quả thu, nộp đảng phí ' + P.name + ' của ' + n + ' đơn vị' }); B.push({ it: one ? 'Xếp theo tỷ lệ nộp, sau đó theo số đảng viên đã nộp' : 'Xếp theo số kỳ đạt 100%, sau đó theo tỷ lệ ' + P.all });
