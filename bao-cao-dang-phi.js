@@ -83,11 +83,11 @@
     var hi = M.slice().sort(function (a, c) { return c.dn / c.need - a.dn / a.need; })[0], lo = M.slice().sort(function (a, c) { return a.dn / a.need - c.dn / c.need; })[0];
     p('Văn phòng Tỉnh ủy báo cáo kết quả thu, nộp đảng phí trên môi trường điện tử ' + P.name + ' của ' + n + ' đảng bộ, chi bộ trực thuộc Tỉnh ủy như sau:');
     h1(next() + 'TÌNH HÌNH CHUNG');
-    p(Cap(P.name) + ', việc thu, nộp đảng phí trên hệ thống giải quyết thủ tục hành chính của Đảng được theo dõi ' + (one ? 'trong kỳ ' : 'qua ' + M.length + ' kỳ, ') + range + ', tại **' + n + '/' + n + '** đơn vị.');
+    p(Cap(P.name) + ', việc thu, nộp đảng phí trên hệ thống giải quyết thủ tục hành chính của Đảng được theo dõi ' + (one ? '' : 'qua ' + M.length + ' kỳ, ' + range + ', ') + 'tại **' + n + '/' + n + '** đơn vị.');
     p((one ? 'Trong kỳ, có **' : 'Cộng các kỳ, có **') + fmt(dn) + '/' + fmt(need) + '** ' + (one ? '' : 'lượt ') + 'đảng viên đã nộp, đạt **' + pc(dn, need) + '**. Tổng số tiền đã nộp là **' + fmt(nop) + ' đồng**. Có **' + all.length + '/' + n + '** đơn vị hoàn thành 100%' + (one ? '' : ' ở tất cả các kỳ') + '.');
     if (D.prev) { var q = D.prev, dv = Math.round(dn / need * 1e4) / 100 - Math.round(q.dn / q.need * 1e4) / 100, dt = nop - q.nop; p('So với ' + q.name + ' (' + pc(q.dn, q.need) + '), tỷ lệ nộp ' + (Math.abs(dv) < .005 ? 'không đổi' : (dv > 0 ? 'tăng ' : 'giảm ') + Math.abs(dv).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' điểm phần trăm') + '; số tiền đã nộp ' + (dt === 0 ? 'không đổi' : (dt > 0 ? 'tăng ' : 'giảm ') + fmt(Math.abs(dt)) + ' đồng') + (D.live ? '. ' + 'Kỳ này đang thu nên so sánh chỉ là tạm thời.' : '.')); }
     var L = M[M.length - 1]; p('Đến kỳ tháng ' + L.m + ', hệ thống quản lý ' + fmt(L.t) + ' đảng viên; ' + fmt(L.mien) + ' đảng viên được miễn, ' + fmt(L.need) + ' đảng viên phải nộp.');
-    p('Số liệu tính đến lần đồng bộ gần nhất của từng kỳ: ' + M.map(function (x) { return 'tháng ' + x.m + (x.at ? ' lúc ' + dm(x.at) : ' chưa rõ thời điểm'); }).join('; ') + '. Số đã nộp gồm cả đảng viên nộp bù sau kỳ' + (D.live ? '. Kỳ báo cáo chưa kết thúc nên đây là số tạm tính.' : '.'));
+    p('Số liệu tính đến lần đồng bộ gần nhất' + (one ? ':' : ' của từng kỳ: ') + M.map(function (x) { return (one ? '' : 'tháng ' + x.m) + (x.at ? ' lúc ' + dm(x.at) : ' chưa rõ thời điểm'); }).join('; ') + '. Số đã nộp gồm cả đảng viên nộp bù sau kỳ' + (D.live ? '. Kỳ báo cáo chưa kết thúc nên đây là số tạm tính.' : '.'));
 
     h1(next() + 'KẾT QUẢ THỰC HIỆN');
     h2(one ? '1. Kết quả thu, nộp' : '1. Kết quả theo từng kỳ');
@@ -160,7 +160,11 @@
       return { sz: 22, left: 1, w: pu ? [600, 2955, 1100, 1100, 1000, 1200, 1400] : [600, 3655, 1200, 1200, 1100, 1600], head: ['STT', 'Đơn vị', 'Phải nộp', 'Đã nộp', 'Tỷ lệ'].concat(pu ? ['So với tháng trước (điểm %)'] : [], ['Đã khai, chưa nộp (đồng)']),
         rows: L.map(function (u, i) { var r = u.m[D.ks[0]], q = pu && pu.get(u.name), d = q && q.need ? (u.r - q.dn / q.need) * 100 : null; return [String(i + 1), nm(u), fmt(r.need), fmt(r.dn), pc(u.dn, u.need)].concat(pu ? [d == null ? '-' : Math.abs(d) < .005 ? '0,00' : (d > 0 ? '+' : '-') + Math.abs(d).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })] : [], [u.no ? fmt(u.no) : '-']); }) };
     }
-    if (nk > 4) return { sz: nk > 8 ? 15 : 18, left: 1, w: [450, 9355 - 450 - 1150 - (nk + 1) * Math.floor(6000 / (nk + 1))].concat(D.ks.map(function () { return Math.floor(6000 / (nk + 1)); }), [Math.floor(6000 / (nk + 1)), 1150]), head: ['STT', 'Đơn vị'].concat(D.months.map(function (x) { return 'T' + x.m; }), [D.P.col, 'Chưa nộp (đồng)']), rows: body() };
+    if (nk > 4) {   // nhiều tháng: gộp theo quý cho đọc được
+      var qs = Array.from(new Set(D.ks.map(function (k) { return Math.ceil(+k.slice(5) / 3); })));
+      return { sz: 22, left: 1, w: [600, 9355 - 600 - 950 * qs.length - 1000 - 1000 - 1400].concat(qs.map(function () { return 950; }), [1000, 1000, 1400]), head: ['STT', 'Đơn vị'].concat(qs.map(function (q) { return 'Quý ' + RM[q]; }), [D.P.col, 'Số kỳ đạt 100%', 'Đã khai, chưa nộp (đồng)']),
+        rows: L.map(function (u, i) { return [String(i + 1), nm(u)].concat(qs.map(function (q) { var R = D.ks.filter(function (k) { return Math.ceil(+k.slice(5) / 3) === q && u.m[k]; }).map(function (k) { return u.m[k]; }); return R.length ? pc(sum(R, function (r) { return Math.min(r.dn, r.need); }), sum(R, function (r) { return r.need; })) : '-'; }), [pc(u.dn, u.need), u.full + '/' + nk, u.no ? fmt(u.no) : '-']); }) };
+    }
     var c = Math.min(1050, Math.floor(3300 / nk));
     return { sz: 22, left: 1, w: [600, 9355 - 600 - c * nk - 1000 - 1500].concat(D.ks.map(function () { return c; }), [1000, 1500]), head: ['STT', 'Đơn vị'].concat(D.months.map(function (x) { return 'Tháng ' + x.m; }), [D.P.col, 'Đã khai, chưa nộp (đồng)']), rows: body() };
     function body() { return L.map(function (u, i) { return [String(i + 1), nm(u)].concat(D.ks.map(function (k) { var r = u.m[k]; return r ? pc(Math.min(r.dn, r.need), r.need) : '-'; }), [pc(u.dn, u.need), u.no ? fmt(u.no) : '-']); }); }
@@ -241,7 +245,7 @@
     try {
       var D = await collect(P); if (me !== seq) return; cur = { D: D, B: build(D, { kk: $('#dyK').checked }) }; paint(); $('#dyW').disabled = $('#dyP').disabled = false;
       var old = D.months.filter(function (x) { return !x.at || Date.now() - x.at > 36 * 3600e3; });
-      if (D.live && old.length) { $('#dyWarn').hidden = false; $('#dyWarn').textContent = '⚠ Số liệu ' + old.map(function (x) { return 'tháng ' + x.m + (x.at ? ' (đồng bộ ' + dm(x.at) + ')' : ''); }).join(', ') + ' đã cũ, người nộp bù sau đó chưa được tính. Bấm 💰 Đồng bộ nợ ngay trong app ĐP, xong bấm “Cập nhật số liệu” rồi hãy xuất báo cáo.'; }
+      if (D.y === new Date().getFullYear() && old.length) { $('#dyWarn').hidden = false; $('#dyWarn').textContent = '⚠ Số liệu ' + old.map(function (x) { return 'tháng ' + x.m + (x.at ? ' (đồng bộ ' + dm(x.at) + ')' : ''); }).join(', ') + ' đã cũ, người nộp bù sau đó chưa được tính. Bấm 💰 Đồng bộ nợ ngay trong app ĐP, xong bấm “Cập nhật số liệu” rồi hãy xuất báo cáo.'; }
     } catch (e) { if (me === seq) $('#dyPp').innerHTML = '<p style="text-indent:0;text-align:center;color:#b3121f">Chưa tổng hợp được: ' + esc(e && e.message || e) + '</p>'; }
   }
   function open() {
