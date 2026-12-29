@@ -412,6 +412,12 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     return rows ? new Map(rows.map(r => [norm(r.name), Math.round(r.rate * 100) / 100])) : null;
   }
   /* Mốc đồng bộ thành công gần nhất của tháng k (ms; 0 = chưa rõ): từ DANH MUC THANG và Nhật ký đồng bộ */
+  /* Lần đồng bộ gần nhất của từng tháng, theo Nhật ký đồng bộ (tên file "API gqtthc kỳ Tm/yyyy"). Map: "yyyy-mm" → mốc ms */
+  async function syncTimes() {
+    const p = await fetchSheet('Nhật ký đồng bộ', 1), m = new Map();
+    ((p && p.table && p.table.rows) || []).forEach(r => { const c = r.c || [], k = /kỳ T(\d{1,2})\/(\d{4})/.exec(cellText(c[1])); if (!k || !c[0]) return; const id = keyOf(+k[2], +k[1]), t = parseVN(String(c[0].f != null ? c[0].f : c[0].v)); if (t > (m.get(id) || 0)) m.set(id, t); });
+    return m;
+  }
   async function lastSync(k) {
     const [reg, log] = await Promise.all([fetchSheet('DANH MUC THANG', 1), fetchSheet('Nhật ký đồng bộ', 1)]);
     const txt = c => String(c ? (c.f != null ? c.f : (c.v == null ? '' : c.v)) : '').trim(), cands = [];
@@ -424,7 +430,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
     const rows = parse(await fetchTab(tabFor(k)));
     return rows ? new Map(rows.map(r => [norm(r.name), { rate: r.rate, dn: r.dn, nop: r.nop }])) : null;
   }
-  root.DuesRanking = { open, refresh, rates, load, doneTimes, lastSync, stats, norm };
+  root.DuesRanking = { open, refresh, rates, load, doneTimes, lastSync, syncTimes, stats, norm };
   /* Mở thẳng bảng xếp hạng khi vào từ liên kết 'Xếp hạng toàn tỉnh' của site xã (?xephang=1) */
   if (/[?&]xephang=1(?:&|$)/.test(root.location.search)) setTimeout(() => { try { open(); } catch (e) { /* bỏ qua */ } }, 900);
   /* Bản đồ giờ 100% của tháng đang xem, cho các nơi khác (Top 03 04 thủ tục) dùng làm tiêu chí phụ khi bằng điểm */
