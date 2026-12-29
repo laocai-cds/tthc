@@ -130,7 +130,7 @@
   }
   const z2 = n => String(n).padStart(2, '0');
   const stamp = () => { const d = new Date(); return z2(d.getHours()) + ':' + z2(d.getMinutes()) + ' ' + z2(d.getDate()) + '/' + z2(d.getMonth() + 1) + '/' + d.getFullYear(); };
-  const RULE = 'Điểm cả năm là trung bình cộng tiến độ bình quân 04 thủ tục của các tháng có số liệu. Đơn vị bằng điểm: xếp theo số tháng đạt 100% thu đảng phí, rồi thứ hạng tháng gần nhất.';
+  const RULE = 'Điểm cả năm là trung bình cộng tiến độ bình quân 04 thủ tục của các tháng có số liệu. Bằng điểm nhau: đơn vị có nhiều tháng đạt 100% thu đảng phí hơn xếp trên; vẫn bằng thì xét thứ hạng tháng gần nhất.';
   const scope = list => (list.length === 12 ? 'Số liệu cả năm' : 'Số liệu ' + cover(list)) + (list.some(x => x.live) ? ', tháng ' + list.find(x => x.live).m + ' là số tạm tính' : '');
   /* Màu hạng trong tháng: 1–3 huy chương, 4–10 xanh lá, nửa trên xanh dương, nửa dưới xám, 10 đơn vị cuối đỏ */
   const rkCls = (k, n) => k <= 3 ? 'k' + k : k <= 10 ? 'kt' : k > n - 10 ? 'kl' : k <= n / 2 ? 'ku' : 'kd';
