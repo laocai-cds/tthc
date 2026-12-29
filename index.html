@@ -3645,7 +3645,7 @@ function rptPctD(v){return pctF(Number(v||0)*100)}
 function rptDuesModel(now){
  const D=(window.__duesDetailData||[]).filter(d=>d.t>0);if(!D.length)return null;
  const den=d=>Math.max(0,d.ct+d.tt-(d.cht??d.chuyen)-d.mien);
- const rows=D.map(d=>({name:d.name,t:d.t,need:den(d),dn:d.dn,chua:d.chua,kb:d.kb,nop:d.nop,pn:d.pn||0,dc:d.dc||0,no:d.no||0,r:den(d)>0?Math.min(1,d.dn/den(d)):0})).sort((a,b)=>b.r-a.r||b.nop-a.nop||a.name.localeCompare(b.name,'vi'));
+ const rows=D.map(d=>({name:d.name,t:d.t,need:den(d),dn:d.dn,chua:d.chua,kb:d.kb,nop:d.nop,pn:d.pn||0,dc:d.dc||0,no:d.no||0,r:den(d)>0?Math.min(1,d.dn/den(d)):0})).sort((a,b)=>pctN(b.r*100)-pctN(a.r*100)||t100Cmp(a.name,b.name)||b.dn-a.dn||b.nop-a.nop||a.name.localeCompare(b.name,'vi'));/* cùng quy tắc với Bảng xếp hạng thu đảng phí trong kỳ */
  const S=k=>rows.reduce((s,x)=>s+x[k],0),need=S('need'),dn=S('dn');
  const band=(lo,hi)=>rows.filter(x=>x.r>=lo&&x.r<hi);
  let honor=rows.filter(x=>x.r>=RPT_HONOR),honorNote='từ 95% trở lên';
@@ -4644,7 +4644,7 @@ window.openUnitDetail=open;
 </script>
 <template data-css="hover-glow-effects"></template>
 
-<script src="dues-month.js?v=20261119a"></script><script src="dues-report.js?v=20261222b" defer></script><script src="tong-ket-nam.js?v=20261229c" defer></script><script src="bao-cao-nam.js?v=20261228p" defer></script><script src="cau-hinh.js?v=20261228za" defer></script><script src="dai-chay.js?v=20261225d" defer></script><script src="report-period.js?v=20261229b" defer></script><script src="dues-ranking.js?v=20261229d" defer></script>
+<script src="dues-month.js?v=20261119a"></script><script src="dues-report.js?v=20261229a" defer></script><script src="tong-ket-nam.js?v=20261229c" defer></script><script src="bao-cao-nam.js?v=20261228p" defer></script><script src="cau-hinh.js?v=20261228za" defer></script><script src="dai-chay.js?v=20261225d" defer></script><script src="report-period.js?v=20261229b" defer></script><script src="dues-ranking.js?v=20261229d" defer></script>
 <script id="top3-dues-script">
 (function(){const sheetId='1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g',gid='193289320',list=document.getElementById('top3DuesList'),status=document.getElementById('top3DuesStatus'),button=document.getElementById('top3DuesRefresh');const number=value=>{if(typeof value==='number')return value;const parsed=Number(String(value??'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'));return Number.isFinite(parsed)?parsed:0};function sync(){if(button)button.disabled=true;status.classList.remove('error');status.textContent='Đang tải dữ liệu mới nhất từ Google Sheets…';const callback='__top3Dues_'+Date.now()+'_'+Math.random().toString(36).slice(2),script=document.createElement('script');let finished=false;const timer=setTimeout(()=>finish(new Error('Google Sheets không phản hồi.')),20000);function finish(error,payload){if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();if(button)button.disabled=false;if(error){status.classList.add('error');status.textContent='Chưa tải được dữ liệu Google Sheets. Hãy kiểm tra quyền xem của bảng rồi đồng bộ lại.';return}try{const rows=payload?.table?.rows||[],records=rows.map(row=>{const cells=row.c||[],unit=String(cells[1]?.f??cells[1]?.v??'').trim(),rawRate=cells[13]?.f??cells[13]?.v;let rate=number(rawRate);return{unit,rate,hasRate:rawRate!==undefined&&rawRate!==null&&rawRate!==''}}).filter(r=>r.unit&&r.hasRate&&Number.isFinite(r.rate)&&!/^(tổng|cộng|grand total)$/i.test(r.unit));records.sort((a,b)=>b.rate-a.rate||a.unit.localeCompare(b.unit,'vi'));const top=records.slice(0,3);list.replaceChildren();if(!top.length){status.textContent='Google Sheets chưa có đơn vị có dữ liệu ở cột “Tỉ lệ”.';return}top.forEach((record,index)=>{const item=document.createElement('div'),medal=document.createElement('span'),copy=document.createElement('div'),name=document.createElement('span'),score=document.createElement('span');item.className='top3-dues-item';medal.className='top3-dues-medal';medal.textContent=String(index+1).padStart(2,'0');copy.className='top3-dues-copy';name.className='top3-dues-name';name.textContent=record.unit;name.title=record.unit;score.className='top3-dues-score';score.textContent=pctF(record.rate).replace('%','')+'% hoàn thành';copy.append(name,score);item.append(medal,copy);list.appendChild(item)});status.textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' · Nguồn: Google Sheets'}catch(error){status.classList.add('error');status.textContent='Dữ liệu Google Sheets chưa đúng định dạng dự kiến.'}}window[callback]=payload=>finish(null,payload);script.onerror=()=>finish(new Error('Không tải được Google Sheets.'));DuesMonth.attach(script,callback,'main');script.async=true;document.head.appendChild(script)}button?.addEventListener('click',sync)})();
 </script><script id="top3-dues-sheet-loader">
@@ -4806,8 +4806,8 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
  function render(){
   const qn=query.trim().toLowerCase();
   const rows=DATA.filter(d=>(filter==='all'||band(d.mrate)===filter)&&(!qn||d.name.toLowerCase().includes(qn)));
-  const RK=new Map([...DATA].sort((a,b)=>b.mrate-a.mrate||b.nop-a.nop||a.stt-b.stt).map((d,i)=>[d.stt,i+1]));
-  rows.sort((a,b)=>{const x=sortKey==='stt'?RK.get(a.stt):a[sortKey],y=sortKey==='stt'?RK.get(b.stt):b[sortKey];return(typeof x==='string'?x.localeCompare(y,'vi'):x-y)*sortDir||(sortKey==='rate'||sortKey==='mrate'?b.nop-a.nop:0)||a.stt-b.stt});lastRows=rows;
+  const RK=new Map([...DATA].sort(rkDues).map((d,i)=>[d.stt,i+1]));
+  rows.sort((a,b)=>{const x=sortKey==='stt'?RK.get(a.stt):a[sortKey],y=sortKey==='stt'?RK.get(b.stt):b[sortKey];return(typeof x==='string'?x.localeCompare(y,'vi'):x-y)*sortDir||(sortKey==='rate'||sortKey==='mrate'?RK.get(a.stt)-RK.get(b.stt):0)||a.stt-b.stt});lastRows=rows;
   $('ddBody').innerHTML=rows.map(d=>{const rk=RK.get(d.stt);return`<tr data-i="${d.stt}" tabindex="0" title="Bấm để xem thông tin ${esc(d.name)}"><td class="stt"><span class="dd-rank${rk<=3?' r'+rk:''}" title="Hạng ${rk}">${rk}</span></td><td class="nm"><span class="dd-link">${esc(d.name)}</span></td><td>${fmt(d.t)}</td><td>${fmt(d.need)}</td><td class="b">${fmt(d.dn)}</td><td class="${d.chua?'w':'mut'}">${fmt(d.chua)}</td><td class="mut">${fmt(d.kb)}</td><td class="dd-paid"><span>${fmt(d.nop)}</span></td><td class="c-rate"><div class="dd-rb"><span class="dd-rt dd-${band(d.mrate)}">${pct(d.mrate)}%</span><i><b class="dd-${band(d.mrate)}" style="width:${Math.min(100,d.mrate).toFixed(1)}%"></b></i></div></td></tr>`}).join('')
    ||`<tr><td colspan="9" class="dd-empty">${DATA.length?'Không có đơn vị phù hợp':(loading?'Đang tải dữ liệu…':'Chưa có dữ liệu')}</td></tr>`;
   const tot={};COLS.forEach(k=>tot[k]=rows.reduce((s,d)=>s+d[k],0));
@@ -4836,7 +4836,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
     const list=rows.map(c=>({stt:num(c[0]),name:String(c[1]?.v??c[1]?.f).trim(),t:num(c[2]),ct:num(c[3]),tt:num(c[4]),chuyen:num(c[5]),mien:num(c[6]),cd:num(c[7]),dcn:num(c[8]),dn:num(c[9]),chua:num(c[10]),kb:num(c[11]),nop:num(c[12]),pn:num(c[14]),dc:num(c[15]),no:num(c[16])}))
      .filter(d=>d.t>0).map(d=>({...d,cht:chtOf(d),need:Math.max(0,d.ct+d.tt-chtOf(d)-d.mien),rate:rateOf(d),mrate:mrateOf(d)}));
     if(!list.length){if(!DuesMonth.hasData(DuesMonth.state.month)&&!DuesMonth.state.stale){DATA=[];lastSync=new Date();setStatus(true,'');$('ddSub').textContent=DuesMonth.fullLabel()+' · chưa có số liệu của kỳ này';render();return}throw new Error('empty')}
-    DATA=list;lastSync=new Date();const __curView=DuesMonth.isCurrent()&&DuesMonth.state.mode==='month';if(__curView)window.__duesDetailData=DATA;setStatus(true);render();if(__curView){applyFeeRates();/* số đảng viên, số tiền vừa tải là tiêu chí phụ khi bằng điểm: thẻ Top 03 đang hiện sai thứ tự thì vẽ lại */try{const lb=[...document.querySelectorAll('#leaderboard .lb-item')].map(x=>x.dataset.unitDetail).join('|');if(lb&&lb!==getOverallRankingRows().slice(0,3).map(r=>r.unit).join('|'))renderOverview()}catch(e){}}
+    DATA=list;lastSync=new Date();loadT100();const __curView=DuesMonth.isCurrent()&&DuesMonth.state.mode==='month';if(__curView)window.__duesDetailData=DATA;setStatus(true);render();if(__curView){applyFeeRates();/* số đảng viên, số tiền vừa tải là tiêu chí phụ khi bằng điểm: thẻ Top 03 đang hiện sai thứ tự thì vẽ lại */try{const lb=[...document.querySelectorAll('#leaderboard .lb-item')].map(x=>x.dataset.unitDetail).join('|');if(lb&&lb!==getOverallRankingRows().slice(0,3).map(r=>r.unit).join('|'))renderOverview()}catch(e){}}
    }catch(e){setStatus(false,'Dữ liệu Google Sheets chưa đúng định dạng (cần các cột STT, Tên đơn vị … Tổng tiền đã nộp như Sheet1).');render()}
   };
   window[cb]=p=>finish(null,p);const timer=setTimeout(()=>finish(new Error('timeout')),20000);script.onerror=()=>finish(new Error('network'));
@@ -4848,6 +4848,11 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
  function close(){ov.classList.remove('open');ov.setAttribute('aria-hidden','true');document.documentElement.style.overflow='';btn.focus()}
  btn.addEventListener('click',open);
  $('ddClose').addEventListener('click',close);
+ /* Hạng: cùng quy tắc với Bảng xếp hạng thu đảng phí trong kỳ: tỷ lệ (số hiển thị) → đạt 100% sớm hơn → nhiều đảng viên đã nộp hơn → nhiều tiền hơn. Lũy kế: không xét giờ */
+ var T100=null;
+ function tOf(d){const v=T100&&window.DuesRanking&&T100.get(DuesRanking.norm(d.name));return v>0?v:Infinity}
+ function rkDues(a,b){const x=tOf(a),y=tOf(b);return pctN(b.mrate)-pctN(a.mrate)||(x===y?0:x<y?-1:1)||b.dn-a.dn||b.nop-a.nop||a.name.localeCompare(b.name,'vi')}
+ function loadT100(){const k=DuesMonth.state.mode==='month'?DuesMonth.state.month:'';if(!k||!window.DuesRanking){T100=null;return}const z=window.__t100;if(z&&z.k===k)T100=z.map;else T100=null;DuesRanking.doneTimes(k).then(m=>{if(DuesMonth.state.mode==='month'&&DuesMonth.state.month===k){T100=m;render()}}).catch(()=>{})}
  /* ===== Xuất Excel bảng thu đảng phí (định dạng đầy đủ, ghi ngày giờ xuất) ===== */
  function ddXlsx(){
   if(!DATA.length){alert('Chưa có dữ liệu để xuất. Hãy bấm Đồng bộ trước.');return}
@@ -4856,7 +4861,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   const C=n=>{let s='';n++;while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s};
   const NC=9,L=C(NC-1),stamp=`${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} ngày ${p2(now.getDate())}/${p2(now.getMonth()+1)}/${now.getFullYear()}`;
   const syncT=lastSync?`${p2(lastSync.getHours())}:${p2(lastSync.getMinutes())} ${p2(lastSync.getDate())}/${p2(lastSync.getMonth()+1)}/${lastSync.getFullYear()}`:'—';
-  const RK=new Map([...DATA].sort((a,b)=>b.mrate-a.mrate||b.nop-a.nop||a.stt-b.stt).map((d,i)=>[d.stt,i+1]));
+  const RK=new Map([...DATA].sort(rkDues).map((d,i)=>[d.stt,i+1]));
   const bi={g:0,y:1,o:2,r:3,z:4};
   const out=[],merges=[],H={};let r=0;const put=(cells,h)=>{r++;out.push({r,cells});if(h)H[r]=h;return r};const c=(i,v,st)=>({i,v,st});
   const fill=(v,st)=>[c(0,v,st),...Array.from({length:NC-1},(_,i)=>c(i+1,'',st))];
@@ -4874,7 +4879,7 @@ render(rows.filter(r=>mv(r,2)>0||r.metrics.length<14))};window[cb]=payload=>fini
   put([],10);
   const lg=['≥ 80%','50% – dưới 80%','20% – dưới 50%','Dưới 20%','0% (chưa có ĐV nộp)'];
   const lr=put([c(0,'Mức tỷ lệ:',25),c(1,'',25),...lg.map((t,i)=>c(2+i,t,26+i))],28);merges.push(`A${lr}:B${lr}`);
-  const nr=put(fill('Ghi chú: Tỷ lệ ĐV đã nộp = (8) ÷ ((2)+(3)−(4)−(5)); không trừ (4) khi (1) ≥ (2)+(3)+(4), vì người đã chuyển không nằm trong (2). Hạng xếp theo tỷ lệ ĐV đã nộp giảm dần, cùng tỷ lệ thì xét số tiền đã nộp. Bảng xuất theo bộ lọc, sắp xếp đang chọn trên hệ thống.',31),34);merges.push(`A${nr}:${L}${nr}`);
+  const nr=put(fill('Ghi chú: Tỷ lệ ĐV đã nộp = (8) ÷ ((2)+(3)−(4)−(5)); không trừ (4) khi (1) ≥ (2)+(3)+(4), vì người đã chuyển không nằm trong (2). Hạng xếp theo tỷ lệ ĐV đã nộp giảm dần, cùng tỷ lệ thì đơn vị đạt 100% sớm hơn xếp trên, rồi đến số đảng viên đã nộp, số tiền đã nộp. Bảng xuất theo bộ lọc, sắp xếp đang chọn trên hệ thống.',31),34);merges.push(`A${nr}:${L}${nr}`);
   const cols=[7,42,15,16,15,14,28,22,22];
   const sd=out.map(({r,cells})=>`<row r="${r}"${H[r]?` ht="${H[r]}" customHeight="1"`:''}>`+cells.map(x=>{const ref=C(x.i)+r;return typeof x.v==='number'&&isFinite(x.v)?`<c r="${ref}" s="${x.st}"><v>${x.v}</v></c>`:x.v===''?`<c r="${ref}" s="${x.st}"/>`:`<c r="${ref}" s="${x.st}" t="inlineStr"><is><t xml:space="preserve">${X(x.v)}</t></is></c>`}).join('')+'</row>').join('');
   const SN='Thu đảng phí';

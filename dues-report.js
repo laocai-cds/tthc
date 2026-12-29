@@ -103,7 +103,9 @@
     for (let i = 1; i < m; i++) prev.push(monthRows(keyOf(y, i)));
     const prevRows = await Promise.all(prev);
     const T = totals(rows), cum = prevRows.reduce((a, r) => a + (r ? totals(r).nop : 0), 0) + T.nop;
-    const sorted = rows.slice().sort((a, b) => b.r - a.r || b.nop - a.nop || a.name.localeCompare(b.name, 'vi'));
+    /* cùng quy tắc với Bảng xếp hạng thu đảng phí trong kỳ: tỷ lệ → đạt 100% sớm hơn → nhiều đảng viên đã nộp hơn → nhiều tiền hơn */
+    const DR = window.DuesRanking, t100 = DR && DR.doneTimes ? await DR.doneTimes(k).catch(() => null) : null, tOf = x => { const v = t100 && t100.get(DR.norm(x.name)); return v > 0 ? v : Infinity; };
+    const sorted = rows.slice().sort((a, b) => { const x = tOf(a), y = tOf(b); return pctN(b.r * 100) - pctN(a.r * 100) || (x === y ? 0 : x < y ? -1 : 1) || b.dn - a.dn || b.nop - a.nop || a.name.localeCompare(b.name, 'vi'); });
     const band = (lo, hi) => sorted.filter(x => x.r >= lo && x.r < hi);
     const honor = sorted.filter(x => x.r >= HONOR), zero = sorted.filter(x => x.r <= 0), weak = band(1e-9, .2);
     let body = '<h2>I. TÌNH HÌNH CHUNG</h2>' +
