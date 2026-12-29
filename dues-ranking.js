@@ -69,12 +69,17 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
       .filter(c => /^\d+$/.test(cellText(c[0]).replace(/\.0$/, '')) && cellText(c[1]))
       .map(c => {
         const d = { name: cellText(c[1]), t: cellNum(c[2]), ct: cellNum(c[3]), tt: cellNum(c[4]), chuyen: cellNum(c[5]), mien: cellNum(c[6]), cd: cellNum(c[7]), dcn: cellNum(c[8]), dn: cellNum(c[9]), kb: cellNum(c[11]), nop: cellNum(c[12]) };
-        xqAdj(d);
-        d.need = Math.max(0, d.ct + d.tt - chtOf(d) - d.mien);
-        d.rate = d.need > 0 ? Math.min(100, d.dn / d.need * 100) : 0;
-        return d;
+        return calc(d);
       }).filter(d => d.t > 0);
     return rows.length ? rows : null;
+  }
+  function calc(d) { xqAdj(d); d.need = Math.max(0, d.ct + d.tt - chtOf(d) - d.mien); d.rate = d.need > 0 ? Math.min(100, d.dn / d.need * 100) : 0; return d; }
+  /* Số của một tháng. Tháng đã qua và đã chốt: lấy bản chốt (chot/yyyy-mm.json) như báo cáo và bảng cả năm, để đồng bộ lại tháng cũ (nút "Đồng bộ nợ" trong app) không làm đổi xếp hạng.
+     live: lấy thẳng số mới nhất trên Google Sheets (mục Đơn vị còn nợ tiền). */
+  async function rowsOf(k, live) {
+    const z = !live && root.ReportPeriod && root.ReportPeriod.frozen ? await root.ReportPeriod.frozen(+k.slice(0, 4), +k.slice(5)).catch(() => null) : null;
+    if (z && z.cotDangPhi) { const F = z.cotDangPhi, L = z.dues.map(a => { const o = {}; F.forEach((f, i) => { o[f] = a[i]; }); return calc({ name: o.ten, t: o.t, ct: o.ct, tt: o.tt, chuyen: o.chuyen, mien: o.mien, cd: o.cd, dcn: o.dcn, dn: o.dn, kb: o.kb, nop: o.nop }); }).filter(d => d.t > 0); if (L.length) return L; }
+    return parse(await fetchTab(tabFor(k)));
   }
   /* Giờ đạt 100% đảng phí của từng đơn vị (sheet HT 100 THEO DON VI, do Apps Script ghi). Map: tên chuẩn hóa → mốc ms (0 = đã đạt nhưng chưa rõ giờ) */
   const doneCache = new Map();
@@ -94,9 +99,9 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   }
   const tOf = t => (t > 0 ? t : Infinity);
   const tCmp = (a, b) => { const x = tOf(a), y = tOf(b); return x === y ? 0 : x < y ? -1 : 1; };
-  async function load(k) {
+  async function load(k, live) {
     const pk = prevKey(k);
-    const [cur, prev, done] = await Promise.all([fetchTab(tabFor(k)).then(parse), fetchTab(tabFor(pk)).then(parse), doneTimes(k).catch(() => new Map())]);
+    const [cur, prev, done] = await Promise.all([rowsOf(k, live), rowsOf(pk, live), doneTimes(k).catch(() => new Map())]);
     if (!cur) throw new Error('Chưa đọc được số liệu đảng phí ' + monthLabel(k) + '.');
     const before = new Map((prev || []).map(d => [norm(d.name), d]));
     const rows = cur.map(d => { const b = before.get(norm(d.name)); return Object.assign({}, d, { prev: b ? b.rate : null, diff: b ? d.rate - b.rate : null, t100: done.get(norm(d.name)) }); })
@@ -408,7 +413,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   $('drChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; ui.group = b.dataset.g; ui.risk = ''; renderChips(); renderWarn(); renderRows(); });
   root.addEventListener('dues-month-change', () => { ui.month = null; if (ov.classList.contains('open')) refresh(); });
   async function rates(k) {
-    const rows = parse(await fetchTab(tabFor(k)));
+    const rows = await rowsOf(k);
     return rows ? new Map(rows.map(r => [norm(r.name), Math.round(r.rate * 100) / 100])) : null;
   }
   /* Mốc đồng bộ thành công gần nhất của tháng k (ms; 0 = chưa rõ): từ DANH MUC THANG và Nhật ký đồng bộ */
@@ -427,7 +432,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   }
   /* Số liệu từng đơn vị trong tháng k: tỷ lệ, số đảng viên đã nộp, số tiền đã nộp (dùng để phân hạng khi bằng tiến độ) */
   async function stats(k) {
-    const rows = parse(await fetchTab(tabFor(k)));
+    const rows = await rowsOf(k);
     return rows ? new Map(rows.map(r => [norm(r.name), { rate: r.rate, dn: r.dn, nop: r.nop }])) : null;
   }
   root.DuesRanking = { open, refresh, rates, load, doneTimes, lastSync, syncTimes, stats, norm };
