@@ -15,17 +15,26 @@
       'Chi bộ thôn thiếu máy tính, thiết bị nên phải làm trên điện thoại hoặc nhờ cán bộ xã làm hộ (Đảng bộ các xã Cốc Lầu, Gia Hội, Gia Phú, Phúc Khánh).']],
     ['Về dữ liệu và phần mềm', [
       '20 đơn vị phản ánh dữ liệu đảng viên từ phần mềm 4.0 sang hệ thống Dịch vụ công đồng bộ chậm hoặc chưa đúng. Có đảng viên đã chuyển đi vẫn còn tên ở chi bộ cũ (Đảng bộ các xã Văn Chấn, Bát Xát); tài khoản sai thông tin không tự xóa (Đảng bộ các xã Púng Luông, Mù Cang Chải); có đảng viên bị lặp tên hai lần (Đảng bộ xã Lùng Phình). Vì vậy một số đơn vị khó đạt 100%.',
+      '^Chi bộ mới chuyển về hoặc mới tách chưa khớp dữ liệu: một chi bộ chuyển về Đảng bộ phường Văn Phú chưa có dữ liệu đảng viên nên chưa nộp được; Đảng bộ xã Lùng Phình có chi bộ vừa tách, dữ liệu chưa đúng thực tế.',
       'Đảng viên đã nộp ở nơi đang học hoặc sinh hoạt tạm thời nhưng nơi quản lý vẫn hiện chưa nộp (Đảng bộ xã Võ Lao, Đảng bộ phường Văn Phú).',
-      '~Mức đảng phí do hệ thống tự đồng bộ, trong đó có dữ liệu bảo hiểm xã hội, có trường hợp chưa đúng, phải điều chỉnh (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng).',
+      '~Mức đảng phí do hệ thống tự đồng bộ, trong đó có dữ liệu bảo hiểm xã hội, có trường hợp chưa đúng, phải điều chỉnh (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng). Có đảng viên làm việc tại công ty không đồng ý đóng theo mức bảo hiểm xã hội (Đảng bộ xã Sín Chéng).',
       'Có đảng viên được miễn đã khai báo nhưng vẫn nằm trong danh sách chưa khai báo (Đảng bộ xã Bảo Nhai). Đảng viên bị đình chỉ sinh hoạt vẫn phải nộp nhưng không còn hiện trên hệ thống, dễ bỏ sót (Đảng bộ xã Văn Chấn).',
       'Tài khoản quản trị cấp xã chưa xem và xuất được danh sách đảng viên chưa nộp theo từng chi bộ nên khó đôn đốc (Đảng bộ xã Văn Chấn).',
       '10 đơn vị phản ánh phần mềm có lúc chậm, nghẽn hoặc lỗi đăng nhập.',
+      '^Đảng viên phải dùng ba ứng dụng iCPV khác nhau; điện thoại cũ có trường hợp lỗi liên kết với VNeID (Đảng bộ xã Thượng Bằng La).',
       '~Có giao dịch qua mã QR bị lỗi (Đảng bộ xã Phúc Khánh); có khoản nộp không vào chi bộ mà vào đảng bộ cơ sở (Đảng bộ xã Bảo Nhai).']],
     ['Về nghiệp vụ và phân bổ đảng phí', [
       'Chưa có hướng dẫn rõ về thời điểm phân bổ, trích lại đảng phí cho chi bộ và cách sử dụng phần được trích lại (Đảng bộ các xã Púng Luông, Khao Mang, Mù Cang Chải; Đảng bộ phường Cầu Thia).',
       'Chưa rõ thời hạn nộp trong tháng và cách truy nộp (Đảng bộ các xã Bảo Nhai, Púng Luông, Văn Chấn); thời gian đề nghị hoàn tiền còn ngắn (Đảng bộ các xã Púng Luông, Mù Cang Chải).',
       '@treo',
       'Xã Khao Mang không có ngân hàng trên địa bàn; ngân hàng gần nhất cách trung tâm xã 13 km, thôn xa nhất cách hơn 40 km nên giao dịch tốn thời gian, chi phí.']]],
+    /* chọn lọc từ trang Hỏi – đáp (hoi-dap-data.js: QA118, QA011, QA033, QA035, QA005, QA120, QA036, QA119, QA028, QA085, QA086); chỉ dùng ở báo cáo năm */
+    loi: [
+      'Về thanh toán: có giao dịch đã thanh toán thành công nhưng hệ thống vẫn báo chưa nộp (như sự cố ngày 15/10/2026), nếu nộp lại sẽ bị trùng; có trường hợp mã thanh toán hết hạn nhưng không tạo được mã mới.',
+      'Về nộp thiếu, nộp thừa: chưa có quy trình nộp bù khi nộp thiếu; hồ sơ đã thêm phần truy thu không tự hủy được; chỉ hoàn được tiền của kỳ chưa phân bổ.',
+      'Về hồ sơ: có lúc hệ thống chưa hiện đủ tổ chức đảng đến cấp chi bộ nên hồ sơ bị chuyển nhầm lên đảng bộ.',
+      'Về danh sách đảng viên: có đảng viên dự bị không hiện tên hoặc không khai được; có đảng viên bị nhân đôi; chi bộ đông người chỉ hiện khoảng 100 người khi khai hộ.',
+      'Về mức đóng: có người hưởng lương hưu hoặc đóng bảo hiểm xã hội tự nguyện bị hệ thống tính theo mức 1%, phải điều chỉnh trước khi duyệt.'],
     kn: [
     ['Với Trung ương', [
       'Đồng bộ kịp thời, chính xác dữ liệu đảng viên từ phần mềm 4.0; tự động xóa tài khoản sai thông tin; xử lý dứt điểm các trường hợp chuyển sinh hoạt, nộp ở nơi sinh hoạt tạm thời và được miễn đảng phí.',
@@ -174,7 +183,7 @@
       var treoT = q && 'có ' + fmt(q.dv) + ' tổ chức đảng thuộc ' + q.db + ' đảng bộ có hồ sơ nằm trong ' + (q.lo ? q.lo + ' lô' : 'các lô') + ' phân bổ bị treo', treoK = q && 'Kỳ ' + q.ky.map(function (k) { return 'tháng ' + (+k.slice(5)); }).join(', ') + '/' + y + ', ', treoL = q && q.ly ? 'ý do ghi trên hệ thống' : '';
       op.kk.forEach(function (g, i) { h2((i + 1) + '. ' + g[0]); g[1].forEach(function (t) {
         if (t === '@treo') { if (q && !yr) b(treoK + treoT + (treoL ? '; l' + treoL + ': ' + String(q.ly).toLowerCase() : '') + '.'); return; }
-        if (t.charAt(0) === '~') { t = t.slice(1); if (yr) { mv.push(t); return; } } b(t);
+        if (t.charAt(0) === '~') { t = t.slice(1); if (yr) { mv.push(t); return; } } if (t.charAt(0) === '^') { if (!yr) return; t = t.slice(1); } b(t);
       }); });
       if (yr) {   // báo cáo năm: mục riêng về lỗi phát sinh, số liệu lấy từ Sheet đảng phí
         h2((op.kk.length + 1) + '. Về lỗi phát sinh trong thu, nộp và phân bổ');
@@ -183,7 +192,9 @@
           if (tkn.ten) b(fmt(tkn.ten) + ' tổ chức đảng có tên chủ tài khoản chưa đúng kiểu chữ in hoa. Nguyên nhân do Ngân hàng Nông nghiệp thường xuyên thay đổi tên chủ tài khoản của các chi bộ, đảng bộ, làm sai lệch cấu hình trên hệ thống giải quyết thủ tục hành chính, gây khó khăn cho các đơn vị khi thực hiện.'); }
         var ho = (D.pb || []).filter(function (x) { return x.hoan > 0; }), hs = sum(ho, function (x) { return x.hoan; });
         if (hs) b('Số tiền đã hoàn hoặc chờ hoàn trong năm là **' + fmt(hs) + ' đồng**' + (ho.length > 4 ? ', nhiều nhất ở ' + (function (m) { return 'tháng ' + m.m + ' (' + fmt(m.hoan) + ' đồng)'; })(ho.slice().sort(function (a, c) { return c.hoan - a.hoan; })[0]) : ho.length > 1 ? ' (' + ho.map(function (x) { return 'tháng ' + x.m + ': ' + fmt(x.hoan) + ' đồng'; }).join('; ') + ')' : '') + '.');
-        mv.forEach(b); if (mv.length) b('Chưa có số liệu thống kê về số giao dịch thanh toán bị lỗi; các trường hợp trên do đơn vị phản ánh.');
+        mv.forEach(b);
+        if (op.loi) { p('Ngoài ra, theo tổng hợp hỏi – đáp hỗ trợ kỹ thuật, khi thực hiện trên hệ thống còn gặp một số lỗi:'); op.loi.forEach(b); }
+        if (mv.length || op.loi) p('Hiện chưa có số liệu thống kê về số lượng các lỗi thanh toán, hồ sơ nêu trên.');
       }
     }
     h1(next() + (P.t === 'nam' ? 'NHIỆM VỤ NĂM ' + (y + 1) : 'NHIỆM VỤ THỜI GIAN TỚI') + (op ? ' VÀ KIẾN NGHỊ' : ''));
