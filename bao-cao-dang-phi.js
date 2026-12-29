@@ -87,12 +87,12 @@
     p((one ? 'Trong kỳ, có **' : 'Cộng các kỳ, có **') + fmt(dn) + '/' + fmt(need) + '** ' + (one ? '' : 'lượt ') + 'đảng viên đã nộp, đạt **' + pc(dn, need) + '**. Tổng số tiền đã nộp là **' + fmt(nop) + ' đồng**. Có **' + all.length + '/' + n + '** đơn vị hoàn thành 100%' + (one ? '' : ' ở tất cả các kỳ') + '.');
     if (D.prev) { var q = D.prev, dv = Math.round(dn / need * 1e4) / 100 - Math.round(q.dn / q.need * 1e4) / 100, dt = nop - q.nop; p('So với ' + q.name + ' (' + pc(q.dn, q.need) + '), tỷ lệ nộp ' + (Math.abs(dv) < .005 ? 'không đổi' : (dv > 0 ? 'tăng ' : 'giảm ') + Math.abs(dv).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' điểm phần trăm') + '; số tiền đã nộp ' + (dt === 0 ? 'không đổi' : (dt > 0 ? 'tăng ' : 'giảm ') + fmt(Math.abs(dt)) + ' đồng') + (D.live ? '. ' + 'Kỳ này đang thu nên so sánh chỉ là tạm thời.' : '.')); }
     var L = M[M.length - 1]; p('Đến kỳ tháng ' + L.m + ', hệ thống quản lý ' + fmt(L.t) + ' đảng viên; ' + fmt(L.mien) + ' đảng viên được miễn, ' + fmt(L.need) + ' đảng viên phải nộp.');
-    p('Số liệu tính đến lần đồng bộ gần nhất' + (one ? ':' : ' của từng kỳ: ') + M.map(function (x) { return (one ? '' : 'tháng ' + x.m) + (x.at ? ' lúc ' + dm(x.at) : ' chưa rõ thời điểm'); }).join('; ') + '. Số đã nộp gồm cả đảng viên nộp bù sau kỳ' + (D.live ? '. Kỳ báo cáo chưa kết thúc nên đây là số tạm tính.' : '.'));
+    p('Số liệu tính đến lần đồng bộ gần nhất' + (one ? ':' : ' của từng kỳ: ') + (M.length > 4 && M.every(function (x) { return x.at; }) ? 'từ ' + dm(Math.min.apply(null, M.map(function (x) { return x.at; }))) + ' đến ' + dm(Math.max.apply(null, M.map(function (x) { return x.at; }))) : M.map(function (x) { return (one ? '' : 'tháng ' + x.m) + (x.at ? ' lúc ' + dm(x.at) : ' chưa rõ thời điểm'); }).join('; ')) + '. Số đã nộp gồm cả đảng viên nộp bù sau kỳ' + (D.live ? '. Kỳ báo cáo chưa kết thúc nên đây là số tạm tính.' : '.'));
 
     h1(next() + 'KẾT QUẢ THỰC HIỆN');
     h2(one ? '1. Kết quả thu, nộp' : '1. Kết quả theo từng kỳ');
     cap('Kết quả thu, nộp đảng phí ' + (one ? '' : 'theo từng kỳ, ') + P.name);
-    B.push({ tb: { w: [1080, 1080, 1080, 950, 965, 1900, 1500, 800], head: ['Kỳ', 'Phải nộp (đảng viên)', 'Đã nộp (đảng viên)', 'Tỷ lệ', 'Đơn vị đạt 100%', 'Tiền đã nộp (đồng)', 'Đã khai, chưa nộp (đồng)', 'Đơn vị còn nợ'], sum: !one,
+    B.push({ tb: { sz: M.length > 4 ? 22 : 24, w: [1080, 1080, 1080, 950, 965, 1900, 1500, 800], head: ['Kỳ', 'Phải nộp (đảng viên)', 'Đã nộp (đảng viên)', 'Tỷ lệ', 'Đơn vị đạt 100%', 'Tiền đã nộp (đồng)', 'Đã khai, chưa nộp (đồng)', 'Đơn vị còn nợ'], sum: !one,
       rows: M.map(function (x) { return ['Tháng ' + x.m, fmt(x.need), fmt(x.dn), pc(x.dn, x.need), x.full + '/' + x.n, fmt(x.nop), fmt(x.no), fmt(x.noU)]; }).concat(one ? [] : [['Cộng', fmt(need), fmt(dn), pc(dn, need), '', fmt(nop), fmt(no), fmt(U.filter(function (u) { return u.no > 0; }).length)]]) } });
     if (M.length > 1) p('Tỷ lệ nộp cao nhất ở kỳ tháng ' + hi.m + ' (' + pc(hi.dn, hi.need) + '), thấp nhất ở kỳ tháng ' + lo.m + ' (' + pc(lo.dn, lo.need) + (D.live && lo === M[M.length - 1] ? ', kỳ này đang thu' : '') + ').');
     h2('2. Kết quả của các đơn vị');
@@ -126,7 +126,7 @@
     h1(next() + 'ĐÁNH GIÁ CHUNG');
     h2('1. Kết quả đạt được');
     b('Việc thu, nộp đảng phí trên môi trường điện tử được thực hiện ở tất cả ' + n + ' đơn vị; tỷ lệ đảng viên nộp ' + (one ? '' : 'chung các kỳ ') + 'đạt ' + pc(dn, need) + '.');
-    b(all.length + (one ? ' đơn vị hoàn thành 100%; ' : ' đơn vị duy trì hoàn thành 100% ở tất cả các kỳ; ') + U.filter(function (u) { return u.r >= .95; }).length + '/' + n + ' đơn vị đạt từ 95% trở lên' + (one ? '' : ' tính ' + P.all) + '.');
+    if (all.length || one) b(all.length + (one ? ' đơn vị hoàn thành 100%; ' : ' đơn vị duy trì hoàn thành 100% ở tất cả các kỳ; ') + U.filter(function (u) { return u.r >= .95; }).length + '/' + n + ' đơn vị đạt từ 95% trở lên' + (one ? '' : ' tính ' + P.all) + '.');
     h2('2. Tồn tại, hạn chế');
     var never = U.filter(function (u) { return !u.full; }), b80 = U.filter(function (u) { return u.r < .8; });
     b('Cộng từng đơn vị, còn ' + fmt(T('miss')) + (one ? ' đảng viên' : ' lượt đảng viên') + ' chưa nộp, trong đó ' + fmt(T('dcn')) + ' hồ sơ đã duyệt nhưng chưa nộp tiền' + (never.length ? '; ' + never.length + (one ? ' đơn vị chưa đạt 100%' : ' đơn vị chưa có kỳ nào đạt 100%') : '') + '.');
