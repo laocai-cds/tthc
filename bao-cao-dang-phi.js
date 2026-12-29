@@ -17,6 +17,7 @@
   var pc = function (a, b) { var v = b > 0 ? a / b * 100 : 0, r = Math.round(v * 100) / 100; if (v < 100 && r >= 100) r = 99.99; return Math.min(100, r).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'; };
   var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
   var short = function (n) { return String(n).replace(/^Đảng bộ xã /, '').replace(/^Đảng bộ phường /, 'phường ').replace(/^Đảng bộ /, ''); };
+  var Cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
   var dm = function (t) { var d = new Date(t); return pad(d.getHours()) + ' giờ ' + pad(d.getMinutes()) + ' phút, ngày ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
   var sum = function (a, f) { return a.reduce(function (s, x) { return s + (+f(x) || 0); }, 0); };
 
@@ -69,7 +70,7 @@
       p('Đến lần đồng bộ gần nhất, còn **' + fmt(no) + ' đồng** đã khai nhưng chưa nộp tại **' + ow.length + ' đơn vị**, bằng ' + pc(no, kb) + ' số tiền đã khai. ' + (t10.length < ow.length ? t10.length + ' đơn vị nhiều nhất chiếm ' + pc(sum(t10, function (u) { return u.no; }), no) + ' số tiền này.' : ''));
       cap(t10.length + ' đơn vị còn nhiều tiền đã khai, chưa nộp nhất');
       var mw = Math.floor((9355 - 700 - 3155 - 1700) / M.length);
-      B.push({ tb: { w: [700, 3155].concat(M.map(function () { return mw; }), [1700]), left: 1, head: ['STT', 'Đơn vị'].concat(M.map(function (x) { return 'Tháng ' + x.m; }), ['Cộng (đồng)']), rows: t10.map(function (u, i) { return [String(i + 1), short(u.name)].concat(D.ks.map(function (k) { var r = u.m[k]; return r && r.kb > r.nop ? fmt(r.kb - r.nop) : '-'; }), [fmt(u.no)]); }) } });
+      B.push({ tb: { w: [700, 3155].concat(M.map(function () { return mw; }), [1700]), left: 1, head: ['STT', 'Đơn vị'].concat(M.map(function (x) { return 'Tháng ' + x.m; }), ['Cộng (đồng)']), rows: t10.map(function (u, i) { return [String(i + 1), Cap(short(u.name))].concat(D.ks.map(function (k) { var r = u.m[k]; return r && r.kb > r.nop ? fmt(r.kb - r.nop) : '-'; }), [fmt(u.no)]); }) } });
     } else p('Không còn đơn vị nào có tiền đã khai nhưng chưa nộp.');
 
     h1(next() + 'ĐÁNH GIÁ CHUNG');
@@ -98,12 +99,13 @@
     B.push({ sign: 1 });
     B.push({ br: 1 }); B.push({ ct: 'PHỤ LỤC' }); B.push({ ct: 'Kết quả thu, nộp đảng phí năm ' + y + ' của ' + n + ' đơn vị' }); B.push({ it: 'Xếp theo số kỳ đạt 100%, sau đó theo tỷ lệ cả năm' });
     B.push({ tb: unitTable(U, D) });
+    B.push({ p: '**Ghi chú:** Tỷ lệ tính theo số đảng viên đã nộp trên số phải nộp (không tính người được miễn). Cột tiền tính theo mọi hồ sơ đã khai, nên có đơn vị đạt 100% vẫn còn tiền đã khai, chưa nộp.' });
     return B;
   }
   function unitTable(L, D) {
     var c = Math.min(1050, Math.floor(3300 / D.ks.length)), rest = 9355 - 600 - c * D.ks.length - 1000 - 1500;
     return { sz: 22, left: 1, w: [600, rest].concat(D.ks.map(function () { return c; }), [1000, 1500]), head: ['STT', 'Đơn vị'].concat(D.months.map(function (x) { return 'Tháng ' + x.m; }), ['Cả năm', 'Đã khai, chưa nộp (đồng)']),
-      rows: L.map(function (u, i) { return [String(i + 1), short(u.name).replace(/^./, function (x) { return x.toUpperCase(); })].concat(D.ks.map(function (k) { var r = u.m[k]; return r ? pc(Math.min(r.dn, r.need), r.need) : '-'; }), [pc(u.dn, u.need), u.no ? fmt(u.no) : '-']); }) };
+      rows: L.map(function (u, i) { return [String(i + 1), Cap(short(u.name))].concat(D.ks.map(function (k) { var r = u.m[k]; return r ? pc(Math.min(r.dn, r.need), r.need) : '-'; }), [pc(u.dn, u.need), u.no ? fmt(u.no) : '-']); }) };
   }
 
   /* ---------- bản xem / in ---------- */
