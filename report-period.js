@@ -834,10 +834,12 @@
   }
   /* Thứ hạng từng tháng của một năm, nhớ lại 5 phút để bấm nhiều đơn vị không phải tải lại */
   const yearMem = new Map();
-  function yearData(y) {
-    const c = yearMem.get(y); if (c && Date.now() - c.at < 300000) return c.p;
+  /* fresh: bỏ bản nhớ, đọc lại hồ sơ và đảng phí từ Google Sheets (bảng xếp hạng cả năm dùng) */
+  function yearData(y, fresh) {
+    const c = yearMem.get(y); if (!fresh && c && Date.now() - c.at < 300000) return c.p;
+    if (fresh) [...duesMemo.keys()].forEach(k => { if (k.startsWith(y + '-')) duesMemo.delete(k); });
     const p = loadSum03(y, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).then(q => q.list.length ? yearRanks(q.list, ymd(new Date())) : null);
-    yearMem.set(y, { at: Date.now(), p }); p.then(v => { if (!v) yearMem.delete(y); }, () => yearMem.delete(y));
+    yearMem.set(y, { at: Date.now(), p }); const drop = () => { if ((yearMem.get(y) || {}).p === p) yearMem.delete(y); }; p.then(v => { if (!v) drop(); }, drop);
     return p;
   }
   /* Nút luôn hiện ở mọi kỳ báo cáo: chọn năm, đơn vị rồi tạo ảnh; đang xem báo cáo năm của một đơn vị thì tạo luôn */

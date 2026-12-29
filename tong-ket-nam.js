@@ -246,10 +246,11 @@
     const old = document.getElementById('ybOv'); if (old) old.remove();
     if (!document.getElementById('ybCss')) { const s = document.createElement('style'); s.id = 'ybCss'; s.textContent = CSS + RK_CSS; document.head.appendChild(s); }
     const Y = new Date().getFullYear(), ov = document.createElement('div'); ov.className = 'yb-ov'; ov.id = 'ybOv';
-    ov.innerHTML = '<section class="yb" role="dialog" aria-modal="true" aria-label="Bảng xếp hạng cả năm"><header class="yb-h"><div><h2>🏆 Bảng xếp hạng cả năm</h2><p></p></div><input type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><select aria-label="Chọn năm">' + Array.from({ length: Math.max(1, Y - 2025) }, (_, i) => '<option value="' + (Y - i) + '">Năm ' + (Y - i) + '</option>').join('') + '</select><button type="button" class="x" data-a="xlsx">⬇ Xuất Excel</button><button type="button" class="g" data-a="img">🖼 Xuất ảnh</button><button type="button" data-a="print">🖨 In / Lưu PDF</button><button type="button" data-a="close" aria-label="Đóng">✕</button></header><div class="yb-f" role="group" aria-label="Phạm vi xem" hidden>' + Object.keys(VIEW).map(k => '<button type="button" data-v="' + k + '">' + VIEW[k] + '</button>').join('') + '</div><div class="yb-b"></div><p class="yb-n">' + LEGEND + '<br>' + RULE + '</p></section>';
+    ov.innerHTML = '<section class="yb" role="dialog" aria-modal="true" aria-label="Bảng xếp hạng cả năm"><header class="yb-h"><div><h2>🏆 Bảng xếp hạng cả năm</h2><p></p></div><input type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị"><select aria-label="Chọn năm">' + Array.from({ length: Math.max(1, Y - 2025) }, (_, i) => '<option value="' + (Y - i) + '">Năm ' + (Y - i) + '</option>').join('') + '</select><button type="button" data-a="re" title="Đọc lại số mới nhất từ Google Sheets">⟳ Làm mới</button><button type="button" class="x" data-a="xlsx">⬇ Xuất Excel</button><button type="button" class="g" data-a="img">🖼 Xuất ảnh</button><button type="button" data-a="print">🖨 In / Lưu PDF</button><button type="button" data-a="close" aria-label="Đóng">✕</button></header><div class="yb-f" role="group" aria-label="Phạm vi xem" hidden>' + Object.keys(VIEW).map(k => '<button type="button" data-v="' + k + '">' + VIEW[k] + '</button>').join('') + '</div><div class="yb-b"></div><p class="yb-n">' + LEGEND + '<br>' + RULE + '</p></section>';
     document.body.appendChild(ov);
     const $ = q => ov.querySelector(q), body = $('.yb-b'), sub = $('.yb-h p'), sel = $('select'), inp = $('input'), acts = [$('[data-a=xlsx]'), $('[data-a=img]'), $('[data-a=print]')];
-    let list = null, rows = null, seq = 0;
+    let list = null, rows = null, seq = 0, at = '', busy = false;
+    const re = $('[data-a=re]'), hms = () => new Date().toLocaleTimeString('vi-VN', { hour12: false }), sum0 = () => { const x = list.find(q => q.live); return x ? ' · tháng ' + x.m + ': ' + [...x.by.values()].filter(v => v.full).length + ' đơn vị đạt 100% đảng phí' : ''; };
     let view = 'all'; const bf = $('.yb-f');
     /* đang gõ tìm thì tìm trong tất cả đơn vị, xoá ô tìm thì về lại phạm vi đang chọn */
     const filter = () => {
@@ -257,7 +258,7 @@
       if (body.dataset.v !== v) { body.innerHTML = tableHtml(list, rows, v); body.dataset.v = v; body.scrollTop = 0; }
       body.querySelectorAll('tr[data-n]').forEach(t => { t.hidden = !!k && !t.dataset.n.includes(k); });
       bf.hidden = rows.length <= TEN * 2; bf.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === v)); if (b.dataset.v === 'all') b.textContent = 'Tất cả ' + rows.length + ' đơn vị'; if (b.dataset.v === 'full') b.textContent = VIEW.full + ' (' + rows.filter(isFull).length + ')'; });
-      sub.textContent = scope(list) + ' · ' + (k ? rows.length + ' đơn vị' : vtxt(rows, v));
+      sub.textContent = scope(list) + ' · ' + (k ? rows.length + ' đơn vị' : vtxt(rows, v)) + sum0() + ' · cập nhật lúc ' + at;
     };
     const load = async () => {
       const id = ++seq, y = Number(sel.value); list = null; acts.forEach(b => { b.disabled = true; }); sub.textContent = ''; body.dataset.v = '';
@@ -266,23 +267,32 @@
       const sec = body.querySelector('.yb-w b'), slow = body.querySelector('.yb-sl');
       const tm = setInterval(() => { if (!sec.isConnected) { clearInterval(tm); return; } const s = Math.floor((Date.now() - t0) / 1000); sec.textContent = s < 60 ? s + ' giây' : Math.floor(s / 60) + ' phút ' + s % 60 + ' giây'; if (s >= 30) slow.hidden = false; }, 250);
       try {
-        const got = await window.ReportPeriod.yearData(y); if (id !== seq) return;
+        const got = await window.ReportPeriod.yearData(y, true); if (id !== seq) return;
         if (!got) { body.innerHTML = '<p class="yb-m">Năm ' + y + ' chưa có tháng nào đủ số liệu.</p>'; return; }
-        list = got; rows = table(list); filter(); acts.forEach(b => { b.disabled = false; });
+        list = got; rows = table(list); at = hms(); filter(); keep(y); acts.forEach(b => { b.disabled = false; });
       } catch (e) { console.error(e); if (id === seq) body.innerHTML = '<p class="yb-m">Không tải được số liệu, hãy đóng và mở lại.</p>'; }
     };
-    const close = () => { seq++; ov.remove(); window.removeEventListener('keydown', key, true); };
+    /* dải chạy ngoài Tổng quan dùng luôn số vừa tải */
+    const keep = y => { if (y !== Y) return; const o = { y, at: Date.now(), live: list.some(x => x.live), rows: rows.map(r => [r.unit, r.avg]) }; try { localStorage.setItem(LK, JSON.stringify(o)); } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ } useItems(o); };
+    /* tự đọc lại mỗi 2 phút khi bảng đang mở, giữ nguyên bảng cũ trong lúc tải */
+    const renew = async hand => {
+      if (busy || !list || (!hand && (document.hidden || ov.querySelector('.yb-img')))) return; const id = seq, y = Number(sel.value); busy = true; re.disabled = true; re.textContent = '⟳ Đang tải…'; let ok = false;
+      try { const got = await window.ReportPeriod.yearData(y, true); if (id === seq && got && got.length >= list.length) { const top = body.scrollTop; list = got; rows = table(list); at = hms(); body.dataset.v = ''; filter(); body.scrollTop = top; keep(y); ok = true; } } catch (e) { console.error(e); }
+      busy = false; re.textContent = ok ? '✔ Đã cập nhật' : id === seq ? 'Chưa tải được' : '⟳ Làm mới'; setTimeout(() => { if (!busy) { re.disabled = false; re.textContent = '⟳ Làm mới'; } }, 1800);
+    };
+    const auto = setInterval(() => { if (!ov.isConnected) clearInterval(auto); else renew(false); }, 120000);
+    const close = () => { seq++; clearInterval(auto); ov.remove(); window.removeEventListener('keydown', key, true); };
     const key = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); const im = ov.querySelector('.yb-img [data-i=x]'); if (im) im.click(); else close(); } else if (e.key === '/') e.stopPropagation(); };
     window.addEventListener('keydown', key, true);
     sel.onchange = load; inp.oninput = filter;
     bf.onclick = e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; inp.value = ''; filter(); } };
-    ov.onclick = e => { const b = e.target.closest('[data-a]'), a = e.target === ov ? 'close' : b && b.dataset.a; if (a === 'close') close(); else if (a === 'xlsx' && list) rptDownload(tableXlsx(list, rows, view), 'bang-xep-hang-nam-' + list[0].y + (rows.length > TEN * 2 ? VFILE[view] : '') + '.xlsx'); else if (a === 'img' && list) openImage(list, rows, view); else if (a === 'print' && list) tablePrint(list, rows, view); };
+    ov.onclick = e => { const b = e.target.closest('[data-a]'), a = e.target === ov ? 'close' : b && b.dataset.a; if (a === 'close') close(); else if (a === 're') { if (list) renew(true); else load(); } else if (a === 'xlsx' && list) rptDownload(tableXlsx(list, rows, view), 'bang-xep-hang-nam-' + list[0].y + (rows.length > TEN * 2 ? VFILE[view] : '') + '.xlsx'); else if (a === 'img' && list) openImage(list, rows, view); else if (a === 'print' && list) tablePrint(list, rows, view); };
     load();
   }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#tpYear,#yrBar')) openTable(); });
 
   /* ---------- Dải chạy "Xếp hạng cả năm" dưới dải Đánh giá mức độ hài lòng ----------
-     Lần lượt nháy 10 đơn vị đầu; bấm vào mở bảng. Nhớ kết quả 30 phút trên máy để không tải lại mỗi lần mở trang. */
+     Lần lượt nháy 10 đơn vị đầu; bấm vào mở bảng. Nhớ kết quả 5 phút trên máy để không tải lại mỗi lần mở trang. */
   const LK = 'tthc.xepHangNam.v2';
   let tick = 0, items = null, flash = null, bar = { n: 10, sec: 3.2, title: '', tam: true };
   function mountBar() {
@@ -315,7 +325,7 @@
   /* Quản trị → Điều khiển dải chạy (dai-chay.js) gọi khi cấu hình đổi */
   function setBar(c) { if (['n', 'sec', 'title', 'tam'].some(k => c[k] !== bar[k])) { bar = { n: c.n, sec: c.sec, title: c.title, tam: c.tam }; tick = 0; paintBar(); } }
   async function loadItems() {
-    try { const o = JSON.parse(localStorage.getItem(LK)); if (o && o.y === new Date().getFullYear() && Date.now() - o.at < 1800000 && o.rows.length) return useItems(o); } catch (e) { /* không đọc được bộ nhớ máy */ }
+    try { const o = JSON.parse(localStorage.getItem(LK)); if (o && o.y === new Date().getFullYear() && Date.now() - o.at < 300000 && o.rows.length) return useItems(o); } catch (e) { /* không đọc được bộ nhớ máy */ }
     const Y = new Date().getFullYear();
     for (const y of [Y, Y - 1]) {   // đầu năm mới chưa có số liệu: hiện kết quả năm trước
       if (y < 2026) continue;
