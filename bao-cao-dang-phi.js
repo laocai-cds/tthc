@@ -175,6 +175,7 @@
     b('Phân công người hỗ trợ đảng viên cao tuổi, đảng viên chưa có điện thoại thông minh hoặc tài khoản ngân hàng.');
     b('Rà soát dữ liệu đảng viên chuyển sinh hoạt, sinh hoạt tạm thời, được miễn; sửa ngay các tài khoản nhận phân bổ không hợp lệ và đẩy nhanh việc phân bổ.');
     if (op) op.kn.forEach(function (g, i) { h2((i + 2) + '. Kiến nghị ' + g[0].charAt(0).toLowerCase() + g[0].slice(1)); g[1].forEach(b); });
+    B.slice(-2).forEach(function (x) { if (x.p) x.kn = 1; });   // hai ý cuối đi cùng phần ký, tránh trang chỉ có chữ ký
     B.push({ sign: 1 });
     B.push({ br: 1 }); B.push({ ct: 'PHỤ LỤC' }); B.push({ ct: 'Kết quả thu, nộp đảng phí ' + P.name + ' của ' + n + ' đơn vị' }); B.push({ it: one ? 'Xếp theo tỷ lệ nộp, sau đó theo số đảng viên đã nộp' : 'Xếp theo số kỳ đạt 100%, sau đó theo tỷ lệ ' + P.all });
     B.push({ tb: unitTable(U, D) });
@@ -206,7 +207,7 @@
     return '<div class="dy-hd"><div>TỈNH ỦY LÀO CAI<br><b>VĂN PHÒNG</b><br><b>*</b><br>Số &emsp;&emsp;-BC/VPTU</div><div><b class="dy-q">ĐẢNG CỘNG SẢN VIỆT NAM</b><br><i>Lào Cai, ngày &emsp; tháng &emsp; năm ' + new Date().getFullYear() + '</i></div></div>' +
       '<p class="dy-t"><b style="font-size:16pt">BÁO CÁO</b><br><b>Kết quả thu, nộp đảng phí trên môi trường điện tử<br>' + esc(D.P.name) + '</b><br>-----</p>' +
       B.map(function (x) {
-        if (x.h1) return '<h4>' + esc(x.h1) + '</h4>'; if (x.h2) return '<h5>' + esc(x.h2) + '</h5>'; if (x.p) return '<p>' + bold(x.p) + '</p>'; if (x.cap) return '<p class="dy-c">' + esc(x.cap) + '</p>';
+        if (x.h1) return '<h4>' + esc(x.h1) + '</h4>'; if (x.h2) return '<h5>' + esc(x.h2) + '</h5>'; if (x.p) return '<p' + (x.kn ? ' style="break-after:avoid;break-inside:avoid"' : '') + '>' + bold(x.p) + '</p>'; if (x.cap) return '<p class="dy-c">' + esc(x.cap) + '</p>';
         if (x.ct) return '<p class="dy-c">' + esc(x.ct) + '</p>'; if (x.it) return '<p class="dy-c" style="font-weight:400;font-style:italic">' + esc(x.it) + '</p>'; if (x.br) return '<div class="dy-br"></div>';
         if (x.sign) return '<div class="dy-sg"><div><u>Nơi nhận:</u><br>- Thường trực Tỉnh ủy (để báo cáo),<br>- Các đảng bộ, chi bộ trực thuộc Tỉnh ủy,<br>- Lưu Văn phòng Tỉnh ủy.</div><div><b>' + esc(s.cv || '[CHỨC VỤ NGƯỜI KÝ]').toUpperCase() + '</b><br><br><br><br><b>' + esc(s.ten || '[Họ và tên]') + '</b></div></div>';
         var t = x.tb, tw = sum(t.w, Number);
@@ -236,7 +237,7 @@
       par(run('BÁO CÁO', { b: 1, sz: 32 }), { bf: 360 }) + par(run('Kết quả thu, nộp đảng phí trên môi trường điện tử', { b: 1 })) + par(run(D.P.name, { b: 1 })) + par(run('-----'), { af: 160 });
     var pb = false;
     B.forEach(function (x) {
-      if (x.h1) d += body(run(x.h1, { b: 1 }), { st: 'Heading1', keep: 1, bf: 160 }); else if (x.h2) d += body(run(x.h2, { b: 1, i: 1 }), { st: 'Heading2', keep: 1, bf: 120 }); else if (x.p) d += body(runs(x.p)); else if (x.cap) d += par(run(x.cap, { b: 1, sz: 26 }), { keep: 1, bf: 120, af: 80 });
+      if (x.h1) d += body(run(x.h1, { b: 1 }), { st: 'Heading1', keep: 1, bf: 160 }); else if (x.h2) d += body(run(x.h2, { b: 1, i: 1 }), { st: 'Heading2', keep: 1, bf: 120 }); else if (x.p) d += body(runs(x.p), x.kn ? { keep: 1 } : undefined); else if (x.cap) d += par(run(x.cap, { b: 1, sz: 26 }), { keep: 1, bf: 120, af: 80 });
       else if (x.br) pb = true; else if (x.ct) { d += par(run(x.ct, { b: 1 }), { keep: 1, pb: pb }); pb = false; } else if (x.it) d += par(run(x.it, { i: 1, sz: 26 }), { keep: 1, af: 120 });
       else if (x.sign) d += par('', { af: 60 }) + tbl([4655, 4700], ['<w:tr><w:trPr><w:cantSplit/></w:trPr>' + tct(4655, par(run('Nơi nhận:', { u: 1, sz: 24 }), { jc: 'left' }) + ['- Thường trực Tỉnh ủy (để báo cáo),', '- Các đảng bộ, chi bộ trực thuộc Tỉnh ủy,', '- Lưu Văn phòng Tỉnh ủy.'].map(function (t) { return par(run(t, { sz: 24 }), { jc: 'left' }); }).join('')) + tct(4700, par(run((s.cv || '[CHỨC VỤ NGƯỜI KÝ]').toUpperCase(), { b: 1 })) + par('') + par('') + par('') + par('') + par(run(s.ten || '[Họ và tên]', { b: 1 }))) + '</w:tr>'], 'nil');
       else if (x.tb) d += tab(x.tb);
