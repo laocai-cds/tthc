@@ -19,7 +19,6 @@
       'Đảng viên đã nộp ở nơi đang học hoặc sinh hoạt tạm thời nhưng nơi quản lý vẫn hiện chưa nộp (Đảng bộ xã Võ Lao, Đảng bộ phường Văn Phú).',
       '~Mức đảng phí do hệ thống tự đồng bộ, trong đó có dữ liệu bảo hiểm xã hội, có trường hợp chưa đúng, phải điều chỉnh (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng). Có đảng viên làm việc tại công ty không đồng ý đóng theo mức bảo hiểm xã hội (Đảng bộ xã Sín Chéng).',
       'Có đảng viên được miễn đã khai báo nhưng vẫn nằm trong danh sách chưa khai báo (Đảng bộ xã Bảo Nhai). Đảng viên bị đình chỉ sinh hoạt vẫn phải nộp nhưng không còn hiện trên hệ thống, dễ bỏ sót (Đảng bộ xã Văn Chấn).',
-      'Tài khoản quản trị cấp xã chưa xem và xuất được danh sách đảng viên chưa nộp theo từng chi bộ nên khó đôn đốc (Đảng bộ xã Văn Chấn).',
       '10 đơn vị phản ánh phần mềm có lúc chậm, nghẽn hoặc lỗi đăng nhập.',
       '^Đảng viên phải dùng ba ứng dụng iCPV khác nhau; điện thoại cũ có trường hợp lỗi liên kết với VNeID (Đảng bộ xã Thượng Bằng La).',
       '~Có giao dịch qua mã QR bị lỗi (Đảng bộ xã Phúc Khánh); có khoản nộp không vào chi bộ mà vào đảng bộ cơ sở (Đảng bộ xã Bảo Nhai).']],
@@ -40,7 +39,7 @@
       'Đồng bộ kịp thời, chính xác dữ liệu đảng viên từ phần mềm 4.0; tự động xóa tài khoản sai thông tin; xử lý dứt điểm các trường hợp chuyển sinh hoạt, nộp ở nơi sinh hoạt tạm thời và được miễn đảng phí.',
       'Cho phép chi bộ nơi đi chốt thu đảng phí theo ngày cấp giấy giới thiệu; tự động chuyển trạng thái hồ sơ khi nơi đến quá hạn tiếp nhận (Đảng bộ xã Bát Xát).',
       'Rà soát mức đảng phí đồng bộ từ bảo hiểm xã hội; hướng dẫn cách xử lý với đảng viên ở nông thôn làm việc tại công ty nhưng không đồng ý đóng theo mức này (Đảng bộ xã Sín Chéng).',
-      'Bổ sung chức năng để cấp xã xem, xuất danh sách đảng viên đã nộp, chưa nộp theo từng chi bộ; gộp ba ứng dụng iCPV thành một và cho tải nhiều biên lai cùng lúc (Đảng bộ các xã Văn Chấn, Thượng Bằng La).',
+      'Gộp ba ứng dụng iCPV thành một; cho tải nhiều biên lai thu đảng phí cùng lúc (Đảng bộ xã Thượng Bằng La).',
       'Quy định rõ thời hạn nộp, truy nộp, thời điểm phân bổ và cách sử dụng phần đảng phí được trích lại; kéo dài thời gian đề nghị hoàn tiền.',
       'Mở kỳ nộp trước ngày 03 hằng tháng để chi bộ đôn đốc tại buổi sinh hoạt (Đảng bộ xã Phúc Khánh); thông báo trước lịch bảo trì hoặc bảo trì ngoài giờ hành chính (Đảng bộ xã Mậu A).']],
     ['Với Tỉnh ủy', [
