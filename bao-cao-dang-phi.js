@@ -53,7 +53,7 @@
     h1(next() + 'KẾT QUẢ THỰC HIỆN');
     h2('1. Kết quả theo từng kỳ');
     cap('Kết quả thu, nộp đảng phí theo từng kỳ năm ' + y);
-    B.push({ tb: { w: [1150, 1150, 1150, 1000, 1005, 1600, 1500, 800], head: ['Kỳ', 'Phải nộp (đảng viên)', 'Đã nộp (đảng viên)', 'Tỷ lệ', 'Đơn vị đạt 100%', 'Tiền đã nộp (đồng)', 'Đã khai, chưa nộp (đồng)', 'Đơn vị còn nợ'], sum: 1,
+    B.push({ tb: { w: [1080, 1080, 1080, 950, 965, 1900, 1500, 800], head: ['Kỳ', 'Phải nộp (đảng viên)', 'Đã nộp (đảng viên)', 'Tỷ lệ', 'Đơn vị đạt 100%', 'Tiền đã nộp (đồng)', 'Đã khai, chưa nộp (đồng)', 'Đơn vị còn nợ'], sum: 1,
       rows: M.map(function (x) { return ['Tháng ' + x.m, fmt(x.need), fmt(x.dn), pc(x.dn, x.need), x.full + '/' + x.n, fmt(x.nop), fmt(x.no), fmt(x.noU)]; }).concat([['Cộng', fmt(need), fmt(dn), pc(dn, need), '', fmt(nop), fmt(no), fmt(U.filter(function (u) { return u.no > 0; }).length)]]) } });
     if (M.length > 1) p('Tỷ lệ nộp cao nhất ở kỳ tháng ' + hi.m + ' (' + pc(hi.dn, hi.need) + '), thấp nhất ở kỳ tháng ' + lo.m + ' (' + pc(lo.dn, lo.need) + (D.live && lo === M[M.length - 1] ? ', kỳ này đang thu' : '') + ').');
     h2('2. Kết quả của các đơn vị');
