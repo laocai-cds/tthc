@@ -111,7 +111,7 @@
     b('Cộng từng đơn vị, còn ' + fmt(T('miss')) + ' lượt đảng viên chưa nộp, trong đó ' + fmt(T('dcn')) + ' hồ sơ đã duyệt nhưng chưa nộp tiền' + (never.length ? '; ' + never.length + ' đơn vị chưa có kỳ nào đạt 100%' : '') + '.');
     if (b80.length) b(b80.length + ' đơn vị có tỷ lệ cả năm dưới 80%: ' + b80.sort(function (a, c) { return a.r - c.r; }).map(function (u) { return short(u.name) + ' (' + pc(u.dn, u.need) + ')'; }).join(', ') + '.');
     if (ow.length) b('Tiền đã khai nhưng chưa nộp tập trung ở ' + ow.slice(0, 3).map(function (u) { return short(u.name); }).join(', ') + '.');
-    if (D.pb && Z('chua') > 0) b('Phân bổ đảng phí còn chậm: ' + fmt(Z('chua')) + ' đồng chưa phân bổ, chủ yếu ở kỳ tháng ' + wo.m + '.');
+    if (D.pb && Z('chua') > 0) b('Còn ' + fmt(Z('chua')) + ' đồng đảng phí chưa phân bổ, chủ yếu ở kỳ tháng ' + wo.m + '.');
 
     var op = Y[y];
     if (op) {
