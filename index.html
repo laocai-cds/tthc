@@ -3203,7 +3203,7 @@ html body #adStrip{display:none!important}
  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  function draw(){
   if(typeof getOverallRankingRows!=='function'||typeof data==='undefined'||!data||!data.procedures||!data.procedures.length)return;
-  var rows=getOverallRankingRows().slice().sort(function(a,b){return a.average-b.average||a.unit.localeCompare(b.unit,'vi')}).slice(0,typeof ng==='function'?ng('n'):10);
+  var rows=getOverallRankingRows().slice().reverse().slice(0,typeof ng==='function'?ng('n'):10);
   el.innerHTML='<table class="hl-t"><thead><tr><th>#</th><th>Đơn vị</th><th>Tiến độ</th></tr></thead><tbody>'+rows.map(function(r,i){
    var v=Math.round(r.average*10000)/100,c=v<20?'r':v<50?'a':'g';
    return '<tr data-unit-detail="'+esc(r.unit)+'" title="Bấm để xem chi tiết"><td><span class="hl-rk">'+(i+1)+'</span></td><td class="hl-n">'+esc(r.unit)+'</td><td><span class="hl-v '+c+'">'+pctF(r.average*100)+'</span></td></tr>';
@@ -6618,9 +6618,9 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  const reduce=false; // bảng điện luôn chuyển động (kể cả khi Windows tắt hiệu ứng động)
  let bgLanes=[],lastNow=0,flash={},nextFlash=0,pausedAt=null,shiftT=0,mode='all',units=[],wave=[],waveMA=[],hoverName='',avg=0,t0=performance.now(),hover=-1,W=0,H=0,dpr=1,cols=[],bg=[];
  function load(){let rows=[];try{rows=getOverallRankingRows()}catch(e){}
-  units=rows.map(r=>{const vals=r.values.filter(v=>v!=null);const v=mode==='all'?r.average:(r.values[+mode]??0);
+  units=rows.map((r,ri)=>{const vals=r.values.filter(v=>v!=null);const v=mode==='all'?r.average:(r.values[+mode]??0);
    const lo=mode==='all'?(vals.length?Math.min(...vals):0):v*0.9,hi=mode==='all'?(vals.length?Math.max(...vals):0):Math.min(1,v*1.06+.01);
-   return{name:r.unit,v,lo,hi,values:r.values}}).sort((a,b)=>a.v-b.v||a.name.localeCompare(b.name,'vi'));
+   return{name:r.unit,v,lo,hi,values:r.values,ri}}).sort((a,b)=>(mode==='all'?0:a.v-b.v)||b.ri-a.ri);/* cùng thứ tự với Bảng xếp hạng tiến độ tổng, kể cả khi bằng điểm */
   avg=units.length?units.reduce((s,u)=>s+u.v,0)/units.length:0;
   wave=units.concat(units.slice(1,-1).reverse());
   waveMA=wave.map((_,i)=>{let s=0;for(let k=-4;k<=4;k++)s+=wave[((i+k)%wave.length+wave.length)%wave.length].v;return s/9});
@@ -6733,7 +6733,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
   if(!document.hidden)raf=requestAnimationFrame(frame)}
  let raf=0;const start=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)};
  function showTip(ev){const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,c=cols.find(c=>x>=c.x0&&x<c.x1);hover=c?cols.indexOf(c):-1;hoverName=c?c.u.name:'';if(!c){tip.classList.remove('show');return}
-  const u=c.u,rk=[...units].sort((a,b)=>b.v-a.v).indexOf(u)+1;
+  const u=c.u,rk=units.length-units.indexOf(u);
   tip.innerHTML=`<b>${esc(u.name)}</b><div class="r"><span>${mode==='all'?'Tiến độ tổng':esc(data.procedures[+mode].short)}</span><em>${pct(u.v)}</em></div>`+(mode==='all'?data.procedures.map((p,i)=>`<div class="r"><span>${esc(p.short)}</span><em>${u.values[i]==null?'—':pct(u.values[i])}</em></div>`).join(''):'')+`<div class="r"><span>So với bình quân</span><em style="color:${u.v>=avg?'#4dffb5':'#ff8da3'}">${u.v>=avg?'▲ +':'▼ '}${Math.abs((u.v-avg)*100).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})}</em></div><div class="r"><span>Xếp hạng</span><em>${rk}/${units.length}</em></div>`;
   tip.classList.add('show');let L=x+14,T=ev.clientY-r.top-10;if(L+tip.offsetWidth>r.width-8)L=x-tip.offsetWidth-14;tip.style.left=L+'px';tip.style.top=Math.max(8,Math.min(T,r.height-tip.offsetHeight-38))+'px'}
  cv.addEventListener('mousemove',showTip);cv.addEventListener('mouseleave',()=>{hover=-1;hoverName='';tip.classList.remove('show')});
@@ -6742,6 +6742,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  addEventListener('resize',()=>{W=0});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mkbOn)start()});
  try{new IntersectionObserver(es=>{const v=es.some(e=>e.isIntersecting);if(v&&!mkbOn){mkbOn=true;start()}else if(!v)mkbOn=false},{rootMargin:'100px'}).observe(box)}catch(e){}
  if(typeof window.render==='function'){const orig=window.render;window.render=function(...a){const r=orig.apply(this,a);try{const keep=mode;load();mode=keep}catch(e){}return r}}
+ window.addEventListener('t100-ready',()=>{try{load()}catch(e){}});
  load();start();
 })();
 </script>
