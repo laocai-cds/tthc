@@ -97,7 +97,7 @@
       var pb = D.pb, Z = function (f) { return sum(pb, function (x) { return x[f]; }); }, wo = pb.slice().sort(function (a, c) { return c.chua - a.chua; })[0];
       h2('4. Phân bổ đảng phí');
       cap('Kết quả phân bổ đảng phí theo từng kỳ');
-      B.push({ tb: { w: [950, 1720, 1720, 900, 1620, 885, 1560], head: ['Kỳ', 'Tiền thu (đồng)', 'Đã phân bổ (đồng)', 'Tỷ lệ', 'Chưa phân bổ (đồng)', 'Đơn vị chưa xong', 'Đã chuyển lên Tỉnh ủy (đồng)'], sum: 1,
+      B.push({ tb: { sz: 22, w: [1050, 1640, 1640, 900, 1520, 1005, 1600], head: ['Kỳ', 'Tiền thu (đồng)', 'Đã phân bổ (đồng)', 'Tỷ lệ', 'Chưa phân bổ (đồng)', 'Đơn vị chưa xong', 'Đã chuyển lên Tỉnh ủy (đồng)'], sum: 1,
         rows: pb.map(function (x) { return ['Tháng ' + x.m, fmt(x.thu), fmt(x.da), pc(x.da, x.thu - x.hoan), fmt(x.chua), x.dv + '/' + x.n, fmt(x.daTren)]; }).concat([['Cộng', fmt(Z('thu')), fmt(Z('da')), pc(Z('da'), Z('thu') - Z('hoan')), fmt(Z('chua')), '', fmt(Z('daTren'))]]) } });
       p('Tỷ lệ phân bổ tính trên số tiền thu, sau khi trừ tiền đã hoàn hoặc chờ hoàn. Kỳ tháng ' + wo.m + ' còn nhiều tiền chưa phân bổ nhất: **' + fmt(wo.chua) + ' đồng** tại ' + wo.dv + ' đơn vị' + (D.live && wo.m === L.m ? '; kỳ này đang thu và phân bổ' : '') + '. Số tiền phải chuyển lên Tỉnh ủy cộng các kỳ là ' + fmt(Z('tren')) + ' đồng, đã chuyển ' + fmt(Z('daTren')) + ' đồng, đạt ' + pc(Z('daTren'), Z('tren')) + '.');
     }
