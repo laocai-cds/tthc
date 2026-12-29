@@ -47,10 +47,15 @@
       sc.async = true; document.head.appendChild(sc);
     });
   }
+  /* Đính chính số nhập nhầm trong ảnh chụp cũ (không sửa tab lịch sử trên Sheet): chỉ thay khi đúng đơn vị và đúng số sai.
+     Phường Nghĩa Lộ, cuối tháng 11/2026: tổng tài khoản DVC gõ nhầm 3.128 (từ 31 sửa thành 28), đơn vị đã sửa lại 28 đầu tháng 12. Theo yêu cầu ngày 29/12/2026. */
+  const SUA_NHAM = [{ unit: 'Đảng bộ phường Nghĩa Lộ', field: 'dvctotal', wrong: 3128, right: 28 }];
+  const suaNham = e => { ((e && e.fee) || []).forEach(u => SUA_NHAM.forEach(x => { if (u.unit === x.unit && Number(u[x.field]) === x.wrong) u[x.field] = x.right; })); };
   async function readHistory(from, to) {
     const p = await jsonp(GS_ENDPOINT_URL + '?action=history&from=' + from + '&to=' + to, 'callback', 25000,
       'Apps Script chưa trả về lịch sử số liệu. Cần thêm tệp LichSu.gs vào Apps Script và triển khai lại (xem hướng dẫn trong LichSu.gs).');
     if (!p || !p.ok) throw new Error((p && p.error) || 'Không đọc được lịch sử số liệu.');
+    suaNham(p.end); suaNham(p.base);
     return p;
   }
   const cellText = c => String(c ? (c.v != null ? c.v : (c.f != null ? c.f : '')) : '').trim();
