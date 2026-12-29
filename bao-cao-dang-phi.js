@@ -16,10 +16,11 @@
     ['Về dữ liệu và phần mềm', [
       '20 đơn vị phản ánh dữ liệu đảng viên từ phần mềm 4.0 sang hệ thống Dịch vụ công đồng bộ chậm hoặc chưa đúng. Có đảng viên đã chuyển đi vẫn còn tên ở chi bộ cũ (Đảng bộ các xã Văn Chấn, Bát Xát); tài khoản sai thông tin không tự xóa (Đảng bộ các xã Púng Luông, Mù Cang Chải); có đảng viên bị lặp tên hai lần (Đảng bộ xã Lùng Phình). Vì vậy một số đơn vị khó đạt 100%.',
       'Đảng viên đã nộp ở nơi đang học hoặc sinh hoạt tạm thời nhưng nơi quản lý vẫn hiện chưa nộp (Đảng bộ xã Võ Lao, Đảng bộ phường Văn Phú).',
-      'Mức đảng phí do hệ thống tự đồng bộ, trong đó có dữ liệu bảo hiểm xã hội, có trường hợp chưa đúng, phải điều chỉnh (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng).',
-      'Có đảng viên được miễn đã khai báo nhưng vẫn nằm trong danh sách chưa khai báo; có khoản nộp không vào chi bộ mà vào đảng bộ cơ sở (Đảng bộ xã Bảo Nhai). Đảng viên bị đình chỉ sinh hoạt vẫn phải nộp nhưng không còn hiện trên hệ thống, dễ bỏ sót (Đảng bộ xã Văn Chấn).',
+      '~Mức đảng phí do hệ thống tự đồng bộ, trong đó có dữ liệu bảo hiểm xã hội, có trường hợp chưa đúng, phải điều chỉnh (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng).',
+      'Có đảng viên được miễn đã khai báo nhưng vẫn nằm trong danh sách chưa khai báo (Đảng bộ xã Bảo Nhai). Đảng viên bị đình chỉ sinh hoạt vẫn phải nộp nhưng không còn hiện trên hệ thống, dễ bỏ sót (Đảng bộ xã Văn Chấn).',
       'Tài khoản quản trị cấp xã chưa xem và xuất được danh sách đảng viên chưa nộp theo từng chi bộ nên khó đôn đốc (Đảng bộ xã Văn Chấn).',
-      '10 đơn vị phản ánh phần mềm có lúc chậm, nghẽn hoặc lỗi đăng nhập. Đảng bộ xã Phúc Khánh gặp lỗi khi thanh toán qua mã QR.']],
+      '10 đơn vị phản ánh phần mềm có lúc chậm, nghẽn hoặc lỗi đăng nhập.',
+      '~Có giao dịch qua mã QR bị lỗi (Đảng bộ xã Phúc Khánh); có khoản nộp không vào chi bộ mà vào đảng bộ cơ sở (Đảng bộ xã Bảo Nhai).']],
     ['Về nghiệp vụ và phân bổ đảng phí', [
       'Chưa có hướng dẫn rõ về thời điểm phân bổ, trích lại đảng phí cho chi bộ và cách sử dụng phần được trích lại (Đảng bộ các xã Púng Luông, Khao Mang, Mù Cang Chải; Đảng bộ phường Cầu Thia).',
       'Chưa rõ thời hạn nộp trong tháng và cách truy nộp (Đảng bộ các xã Bảo Nhai, Púng Luông, Văn Chấn); thời gian đề nghị hoàn tiền còn ngắn (Đảng bộ các xã Púng Luông, Mù Cang Chải).',
@@ -60,10 +61,13 @@
   var num = function (v) { return typeof v === 'number' ? v : +String(v || 0).replace(/\./g, '').replace(',', '.') || 0; }, kyOf = function (v) { var m = /(\d{1,2})\/(\d{4})/.exec(String(v)); return m ? m[2] + '-' + pad(+m[1]) : ''; };
   /* Phân bổ đảng phí (app ĐP → tab PhanBo, dòng cấp 1) và phân bổ treo (PhanBoTreo, PhanBoTreoLo) */
   async function alloc(ks) {
-    var g = await Promise.all([gv('PhanBo', 'select A,B,E,F,G,I,J,L,N').then(function (r) { return r && r.filter(function (x) { return String(x[1]) === '1'; }); }), gv('PhanBoTreo'), gv('PhanBoTreoLo')]), pb = null, treo = null;
+    var g = await Promise.all([gv('PhanBo', 'select A,B,E,F,G,I,J,L,N').then(function (r) { return r && r.filter(function (x) { return String(x[1]) === '1'; }); }), gv('PhanBoTreo'), gv('PhanBoTreoLo'), gv('PhanBo', 'select A,O,count(D) group by A,O')]), pb = null, treo = null, tk = null;
     if (g[0] && g[0].length) pb = ks.map(function (k) { var R = g[0].filter(function (r) { return kyOf(r[0]) === k; }), S = function (i) { return sum(R, function (r) { return num(r[i]); }); }; return { k: k, m: +k.slice(5), n: R.length, thu: S(3), hoan: S(4), tren: S(5), da: S(6), daTren: S(7), chua: S(8), dv: R.filter(function (r) { return num(r[8]) > 0; }).length, top: R.slice().sort(function (a, b) { return num(b[8]) - num(a[8]); }).slice(0, 5).map(function (r) { return [r[2], num(r[8])]; }) }; }).filter(function (x) { return x.n; });
-    if (g[1] && g[1].length) { var U = g[1].filter(function (r) { return r[2] && ks.indexOf(kyOf(r[0])) >= 0; }), cap1 = {}; U.forEach(function (r) { if (r[4]) cap1[r[4]] = 1; }); if (U.length) treo = { ky: Array.from(new Set(U.map(function (r) { return kyOf(r[0]); }))).sort(), dv: U.length, db: Object.keys(cap1).length, lo: (g[2] || []).filter(function (r) { return /treo/i.test(r[5]); }).length, ly: ((g[2] || [])[0] || [])[4] || '' }; }
-    return { pb: pb && pb.length ? pb : null, treo: treo };
+    var LO = (g[2] || []).filter(function (r) { return /treo/i.test(r[5]) && ks.indexOf(kyOf(r[0])) >= 0; });
+    /* tình trạng tài khoản nhận phân bổ của các tổ chức đảng, ở kỳ mới nhất: "… · TK: có|chưa có · XN: đã|chờ|chưa · Tên: HOA|thường" */
+    if (g[3] && g[3].length) { var kl = ks.filter(function (k) { return g[3].some(function (r) { return kyOf(r[0]) === k && /TK:/.test(r[1]); }); }).pop(), cn = function (re) { return sum(g[3], function (r) { return kyOf(r[0]) === kl && re.test(r[1]) ? num(r[2]) : 0; }); }; if (kl) tk = { thieu: cn(/TK: chưa có/), chuaXN: cn(/XN: chưa/), choXN: cn(/XN: chờ/), ten: cn(/Tên: thường/) }; }
+    if (g[1] && g[1].length) { var U = g[1].filter(function (r) { return r[2] && ks.indexOf(kyOf(r[0])) >= 0; }), cap1 = {}; U.forEach(function (r) { if (r[4]) cap1[r[4]] = 1; }); if (U.length) treo = { ky: Array.from(new Set(U.map(function (r) { return kyOf(r[0]); }))).sort(), dv: U.length, db: Object.keys(cap1).length, lo: LO.length, gd: sum(LO, function (r) { return num(r[2]); }), tien: sum(LO, function (r) { return num(r[3]); }), ly: ((g[2] || [])[0] || [])[4] || '' }; }
+    return { pb: pb && pb.length ? pb : null, treo: treo, tk: tk };
   }
 
   var RM = ['', 'I', 'II', 'III', 'IV'];
@@ -98,7 +102,7 @@
     units.sort(function (a, b) { return b.full - a.full || b.r - a.r || b.dn - a.dn || b.nop - a.nop; });
     al = await al; pv = pv && await pv;
     var prev = null; if (pv) { var pu = new Map(), A = []; pv.forEach(function (d) { d.rows.forEach(function (r) { A.push(r); var u = pu.get(r.name) || { need: 0, dn: 0 }; u.need += r.need; u.dn += Math.min(r.dn, r.need); pu.set(r.name, u); }); }); prev = { name: Q.name, need: sum(A, function (r) { return r.need; }), dn: sum(A, function (r) { return r.dn; }), nop: sum(A, function (r) { return r.nop; }), u: pu }; }
-    return { P: P, y: y, ks: ks, months: months, units: units, live: P.live, pb: al.pb, treo: al.treo, prev: prev };
+    return { P: P, y: y, ks: ks, months: months, units: units, live: P.live, pb: al.pb, treo: al.treo, tk: al.tk, prev: prev };
   }
 
   /* Dựng nội dung thành các khối dùng chung cho bản xem và bản Word: h1, h2, p, b (gạch đầu dòng), cap, tb. **chữ đậm** */
@@ -165,7 +169,20 @@
     var op = opt && opt.kk === false ? null : Y[y], mt = Y[y] || Y[2026];
     if (op) {
       h1(next() + 'KHÓ KHĂN, VƯỚNG MẮC'); p('Đến ngày ' + op.den + ', có ' + op.gui + '/' + op.tong + ' đơn vị gửi ý kiến về việc thực hiện thủ tục hành chính của Đảng trên môi trường điện tử. Phần này nêu các ý kiến liên quan đến thu, nộp đảng phí; một số vướng mắc cần rà soát lại kết quả khắc phục.');
-      op.kk.forEach(function (g, i) { h2((i + 1) + '. ' + g[0]); g[1].forEach(function (t) { if (t !== '@treo') return b(t); var q = D.treo; if (q) b('Kỳ ' + q.ky.map(function (k) { return 'tháng ' + (+k.slice(5)); }).join(', ') + '/' + y + ', có ' + fmt(q.dv) + ' tổ chức đảng thuộc ' + q.db + ' đảng bộ có hồ sơ nằm trong ' + (q.lo ? q.lo + ' lô' : 'các lô') + ' phân bổ bị treo' + (q.ly ? '; lý do ghi trên hệ thống: ' + String(q.ly).toLowerCase() : '') + '.'); }); });
+      var yr = P.t === 'nam', q = D.treo, tkn = D.tk, mv = [];
+      var treoT = q && 'có ' + fmt(q.dv) + ' tổ chức đảng thuộc ' + q.db + ' đảng bộ có hồ sơ nằm trong ' + (q.lo ? q.lo + ' lô' : 'các lô') + ' phân bổ bị treo', treoK = q && 'Kỳ ' + q.ky.map(function (k) { return 'tháng ' + (+k.slice(5)); }).join(', ') + '/' + y + ', ', treoL = q && q.ly ? 'ý do ghi trên hệ thống' : '';
+      op.kk.forEach(function (g, i) { h2((i + 1) + '. ' + g[0]); g[1].forEach(function (t) {
+        if (t === '@treo') { if (q && !yr) b(treoK + treoT + (treoL ? '; l' + treoL + ': ' + String(q.ly).toLowerCase() : '') + '.'); return; }
+        if (t.charAt(0) === '~') { t = t.slice(1); if (yr) { mv.push(t); return; } } b(t);
+      }); });
+      if (yr) {   // báo cáo năm: mục riêng về lỗi phát sinh, số liệu lấy từ Sheet đảng phí
+        h2((op.kk.length + 1) + '. Về lỗi phát sinh trong thu, nộp và phân bổ');
+        if (q) b(treoK + treoT + (q.gd ? ', gồm ' + fmt(q.gd) + ' giao dịch, số tiền **' + fmt(q.tien) + ' đồng**' : '') + '.' + (treoL ? ' L' + treoL + ': ' + String(q.ly).toLowerCase() + '.' : ''));
+        if (tkn) { var tl = []; if (tkn.thieu) tl.push(fmt(tkn.thieu) + ' tổ chức đảng chưa có tài khoản ngân hàng trên hệ thống'); if (tkn.chuaXN + tkn.choXN) tl.push(fmt(tkn.chuaXN + tkn.choXN) + ' tổ chức đảng chưa hoàn tất xác nhận tỷ lệ phân bổ (' + [tkn.chuaXN ? fmt(tkn.chuaXN) + ' chưa xác nhận' : '', tkn.choXN ? fmt(tkn.choXN) + ' đang chờ' : ''].filter(Boolean).join(', ') + ')'); if (tkn.ten) tl.push(fmt(tkn.ten) + ' tổ chức đảng ghi tên chủ tài khoản chưa đúng kiểu chữ in hoa'); if (tl.length) b('Thông tin tài khoản nhận phân bổ chưa đầy đủ: ' + tl.join('; ') + '.' + (tl.length > 1 ? ' Một tổ chức đảng có thể thuộc nhiều trường hợp.' : '')); }
+        var ho = (D.pb || []).filter(function (x) { return x.hoan > 0; }), hs = sum(ho, function (x) { return x.hoan; });
+        if (hs) b('Số tiền đã hoàn hoặc chờ hoàn trong năm là **' + fmt(hs) + ' đồng**' + (ho.length > 4 ? ', nhiều nhất ở ' + (function (m) { return 'tháng ' + m.m + ' (' + fmt(m.hoan) + ' đồng)'; })(ho.slice().sort(function (a, c) { return c.hoan - a.hoan; })[0]) : ho.length > 1 ? ' (' + ho.map(function (x) { return 'tháng ' + x.m + ': ' + fmt(x.hoan) + ' đồng'; }).join('; ') + ')' : '') + '.');
+        mv.forEach(b); if (mv.length) b('Chưa có số liệu thống kê về số giao dịch thanh toán bị lỗi; các trường hợp trên do đơn vị phản ánh.');
+      }
     }
     h1(next() + (P.t === 'nam' ? 'NHIỆM VỤ NĂM ' + (y + 1) : 'NHIỆM VỤ THỜI GIAN TỚI') + (op ? ' VÀ KIẾN NGHỊ' : ''));
     h2('1. Nhiệm vụ trọng tâm');
