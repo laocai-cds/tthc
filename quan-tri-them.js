@@ -98,6 +98,54 @@
     draw();
   }
 
+  /* ---------- 1b. Đơn vị còn tiền đảng phí chưa nộp: tiền theo hồ sơ đã khai − tiền đã nộp, từng tháng ---------- */
+  var NO_FROM = '2026-10';   // tháng đầu tiên triển khai thu trên hệ thống
+  function openNo() {
+    var my = show('💰 Đơn vị còn nợ tiền đảng phí'), money = function (v) { return Math.round(v).toLocaleString('vi-VN'); }, ks = [], cur = curKey(), y = +cur.slice(0, 4), m = +cur.slice(5);
+    while (ks.length < 12) { var k0 = y + '-' + pad(m); if (k0 < NO_FROM) break; ks.unshift(k0); if (--m < 1) { m = 12; y--; } }
+    var mon = ks.indexOf(cur) >= 0 ? cur : ks[ks.length - 1], type = 'all', q = '', D = new Map(), bad = [];
+    var TY = [['all', 'Tất cả'], ['xa', 'Xã'], ['phuong', 'Phường'], ['tinh', 'Cơ quan tỉnh']];
+    var one = function (r) { return r ? { no: Math.max(0, r.kb - r.nop), kb: r.kb, nop: r.nop, cho: r.dcn, duyet: r.cd, chua: Math.max(0, r.need - r.dn - r.dcn - r.cd) } : null; };
+    Promise.all(ks.map(function (k) { return DuesRanking.load(k).then(function (d) { d.rows.forEach(function (r) { var o = D.get(r.key) || { unit: r.name, type: r.type, m: {} }; o.unit = r.name; o.m[k] = one(r); D.set(r.key, o); }); }).catch(function () { bad.push(k); }); })).then(function () {
+      if (my !== seq) return; var good = ks.filter(function (k) { return bad.indexOf(k) < 0; });
+      if (!good.length) { body.innerHTML = '<div class="qt-msg">Chưa đọc được số liệu đảng phí. Kiểm tra mạng rồi mở lại.</div>'; return; }
+      if (good.indexOf(mon) < 0) mon = good[good.length - 1];
+      bar.innerHTML = '<select aria-label="Chọn tháng">' + good.slice().reverse().map(function (k) { return '<option value="' + k + '"' + (k === mon ? ' selected' : '') + '>' + mName(k) + '</option>'; }).join('') + (good.length > 1 ? '<option value="all">Cộng tất cả các tháng</option>' : '') + '</select><input type="search" placeholder="Tìm đơn vị…" aria-label="Tìm đơn vị">' + TY.map(function (t) { return '<button type="button" class="qt-b' + (t[0] === 'all' ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '<button type="button" class="qt-b go" data-copy>Chép Zalo</button><button type="button" class="qt-b g" data-xls>⬇ Xuất Excel</button>';
+      var list = function () {
+        var n = norm(q), use = mon === 'all' ? good : [mon];
+        return Array.from(D.values()).map(function (o) {
+          var r = { unit: o.unit, type: o.type, by: {}, no: 0, kb: 0, nop: 0, cho: 0, duyet: 0, chua: 0 };
+          use.forEach(function (k) { var x = o.m[k]; if (!x) return; r.by[k] = x.no; ['no', 'kb', 'nop', 'cho', 'duyet', 'chua'].forEach(function (f) { r[f] += x[f]; }); }); return r;
+        }).filter(function (r) { return r.no > 0 && (type === 'all' || r.type === type) && (!n || norm(r.unit).indexOf(n) >= 0); }).sort(function (a, b) { return b.no - a.no || a.unit.localeCompare(b.unit, 'vi'); });
+      };
+      var sum = function (l, f) { return l.reduce(function (a, r) { return a + r[f]; }, 0); }, lab = function () { return mon === 'all' ? 'CÁC THÁNG ' + good.map(function (k) { return +k.slice(5) + '/' + k.slice(0, 4); }).join(', ') : mName(mon).toUpperCase(); };
+      var draw = function () {
+        var l = list(), all = mon === 'all', w = all ? ' (lượt)' : '', no = sum(l, 'no');
+        body.innerHTML = l.length ? '<div style="padding:10px 14px;font-size:14px;background:#fff3ec;border-bottom:1px solid #f1c9b4"><b style="color:#b3131c;font-size:16px">' + l.length + ' đơn vị còn ' + money(no) + ' đồng chưa nộp</b> · 5 đơn vị đầu chiếm ' + pc(sum(l.slice(0, 5), 'no') / no) + '</div><table><thead><tr><th>STT</th><th>Đơn vị</th>' + (all ? good.map(function (k) { return '<th class="n">' + mName(k) + '</th>'; }).join('') : '<th class="n">Phải nộp theo hồ sơ (đ)</th><th class="n">Đã nộp (đ)</th>') + '<th class="n">Còn nợ (đ)</th><th class="n">Đảng viên đã duyệt, chưa nộp' + w + '</th><th class="n">Chờ duyệt' + w + '</th><th class="n">Chưa khai hồ sơ' + w + '</th></tr></thead><tbody>' +
+          l.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(r.unit) + '</b></td>' + (all ? good.map(function (k) { return '<td class="n">' + (r.by[k] ? money(r.by[k]) : '–') + '</td>'; }).join('') : '<td class="n">' + money(r.kb) + '</td><td class="n">' + money(r.nop) + '</td>') + '<td class="n"><b style="color:#b3131c;font-size:14px">' + money(r.no) + '</b></td><td class="n">' + (r.cho ? money(r.cho) : '–') + '</td><td class="n">' + (r.duyet ? money(r.duyet) : '–') + '</td><td class="n">' + (r.chua ? money(r.chua) : '–') + '</td></tr>'; }).join('') +
+          '<tr style="font-weight:800;background:#f6f8fb"><td></td><td>Tổng cộng</td>' + (all ? good.map(function (k) { return '<td class="n">' + money(l.reduce(function (a, r) { return a + (r.by[k] || 0); }, 0)) + '</td>'; }).join('') : '<td class="n">' + money(sum(l, 'kb')) + '</td><td class="n">' + money(sum(l, 'nop')) + '</td>') + '<td class="n">' + money(no) + '</td><td class="n">' + money(sum(l, 'cho')) + '</td><td class="n">' + money(sum(l, 'duyet')) + '</td><td class="n">' + money(sum(l, 'chua')) + '</td></tr></tbody></table>' : '<div class="qt-msg">Không có đơn vị nào còn nợ.</div>';
+      };
+      bar.oninput = function (e) { if (e.target.tagName === 'INPUT') { q = e.target.value; draw(); } };
+      bar.onchange = function (e) { if (e.target.tagName === 'SELECT') { mon = e.target.value; draw(); } };
+      bar.onclick = function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.t) { type = b.dataset.t; bar.querySelectorAll('[data-t]').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); return; }
+        var l = list(); if (!l.length) { alert('Không có đơn vị nào còn nợ.'); return; }
+        if (b.hasAttribute('data-copy')) { copy('💰 ĐẢNG PHÍ CHƯA NỘP – ' + lab() + '\n' + l.length + ' đơn vị còn ' + money(sum(l, 'no')) + ' đồng theo hồ sơ đã khai (tính đến ' + dt(Date.now()) + '):\n' + l.map(function (r, i) { return (i + 1) + '. ' + r.unit + ': ' + money(r.no) + ' đồng' + (r.cho && mon !== 'all' ? ' (' + money(r.cho) + ' đảng viên đã duyệt, chưa nộp)' : ''); }).join('\n') + '\nĐề nghị các đơn vị đôn đốc đảng viên hoàn thành việc nộp đảng phí.', b); return; }
+        var all = mon === 'all', w = all ? ' (lượt)' : '', T = function (v) { return { v: v, s: 4 }; }, N = function (v) { return { v: v, s: 5 }; }, B = function (v) { return { v: v, s: 7 }; };
+        var head = ['STT', 'Đơn vị'].concat(all ? good.map(mName) : ['Phải nộp theo hồ sơ (đồng)', 'Đã nộp (đồng)'], ['Còn nợ (đồng)', 'Đảng viên đã duyệt, chưa nộp' + w, 'Chờ duyệt' + w, 'Chưa khai hồ sơ' + w]), L = String.fromCharCode(64 + head.length);
+        var line = function (a, r, by) { return a.concat(all ? good.map(function (k) { return N(by(k)); }) : [N(r.kb), N(r.nop)], [N(r.no), N(r.cho), N(r.duyet), N(r.chua)]); };
+        var rows = l.map(function (r, i) { return line([N(i + 1), B(r.unit)], r, function (k) { return r.by[k] || 0; }); }), S = {}; ['kb', 'nop', 'no', 'cho', 'duyet', 'chua'].forEach(function (f) { S[f] = sum(l, f); });
+        rows.push(line([T(''), B('Tổng cộng ' + l.length + ' đơn vị')], S, function (k) { return l.reduce(function (a, r) { return a + (r.by[k] || 0); }, 0); }));
+        rptDownload(rptXlsxBlob([{ name: 'Còn nợ đảng phí', cols: [6, 46].concat(head.slice(2).map(function () { return 17; })), freeze: 5, filter: 'A5:' + L + (5 + l.length), merges: ['A1:' + L + '1', 'A2:' + L + '2', 'A3:' + L + '3'], heights: { 0: 28, 2: 32, 4: 48 },
+          rows: [[{ v: 'ĐƠN VỊ CÒN NỢ TIỀN ĐẢNG PHÍ – ' + lab(), s: 1 }], [{ v: 'Số liệu lúc ' + dt(Date.now()), s: 2 }], [{ v: NOTE, s: 8 }], [], head.map(function (h) { return { v: h, s: 3 }; })].concat(rows) }]), 'Con-no-dang-phi-' + (all ? 'cac-thang' : mon) + '.xlsx');
+      };
+      var NOTE = 'Còn nợ = tổng tiền theo hồ sơ đã khai − tổng tiền đã nộp. Đảng viên chưa khai hồ sơ thì chưa biết số tiền nên chưa tính vào cột này.';
+      note.textContent = NOTE + (bad.length ? ' Chưa đọc được: ' + bad.map(mName).join(', ') + '.' : '');
+      draw();
+    });
+  }
+
   /* ---------- 2. Tình trạng đồng bộ ---------- */
   function jsonp(url) {
     return new Promise(function (res) {
@@ -218,7 +266,7 @@
     load();
   }
 
-  var OPEN = { qtThieuOpen: openThieu, qtDongBoOpen: openDongBo, qtChotOpen: function () { openChot(); } };
+  var OPEN = { qtNoOpen: openNo, qtThieuOpen: openThieu, qtDongBoOpen: openDongBo, qtChotOpen: function () { openChot(); } };
   Object.keys(OPEN).forEach(function (id) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.hidden = true; b.style.display = 'none'; b.onclick = OPEN[id]; document.body.appendChild(b); });
 
 })();
