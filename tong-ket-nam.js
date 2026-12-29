@@ -315,7 +315,8 @@
     f.innerHTML = (n <= 3 ? ['🥇', '🥈', '🥉'][n - 1] + ' ' : '') + '<b>Hạng ' + n + '</b> · ' + esc(u) + ' · ' + pc(a); f.title = u;
   }
   function useItems(o) {
-    items = o; paintBar();
+    const old = items; items = o; if (old && JSON.stringify([old.y, old.live, old.rows]) === JSON.stringify([o.y, o.live, o.rows])) return;   // số không đổi: giữ nhịp đang chạy
+    paintBar();
   }
   function paintBar() {
     const t = document.querySelector('#yrBar .t'); if (!t || !items) return;
@@ -324,12 +325,18 @@
   }
   /* Quản trị → Điều khiển dải chạy (dai-chay.js) gọi khi cấu hình đổi */
   function setBar(c) { if (['n', 'sec', 'title', 'tam'].some(k => c[k] !== bar[k])) { bar = { n: c.n, sec: c.sec, title: c.title, tam: c.tam }; tick = 0; paintBar(); } }
+  let loading = false;
+  /* mở trang: hiện ngay số đã nhớ rồi đọc lại; sau đó 2 phút đọc lại một lần như bảng xếp hạng cả năm */
   async function loadItems() {
-    try { const o = JSON.parse(localStorage.getItem(LK)); if (o && o.y === new Date().getFullYear() && Date.now() - o.at < 300000 && o.rows.length) return useItems(o); } catch (e) { /* không đọc được bộ nhớ máy */ }
+    if (loading || document.getElementById('ybOv')) return; loading = true;   // bảng đang mở thì bảng tự cập nhật cho dải chạy
+    try { await readItems(); } finally { loading = false; }
+  }
+  async function readItems() {
+    if (!items) try { const o = JSON.parse(localStorage.getItem(LK)); if (o && o.y === new Date().getFullYear() && Date.now() - o.at < 300000 && o.rows.length) useItems(o); } catch (e) { /* không đọc được bộ nhớ máy */ }
     const Y = new Date().getFullYear();
     for (const y of [Y, Y - 1]) {   // đầu năm mới chưa có số liệu: hiện kết quả năm trước
       if (y < 2026) continue;
-      const list = await window.ReportPeriod.yearData(y).catch(() => null); if (!list) continue;
+      const list = await window.ReportPeriod.yearData(y, true).catch(() => null); if (!list) { if (items && items.y === y) return; continue; }
       const o = { y, at: Date.now(), live: list.some(x => x.live), rows: table(list).map(r => [r.unit, r.avg]) };
       try { localStorage.setItem(LK, JSON.stringify(o)); } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
       return useItems(o);
@@ -338,7 +345,7 @@
   let tries = 0, got = false;
   const boot = setInterval(() => {
     tries++; const on = mountBar(), ready = window.ReportPeriod && typeof sheetsLastSyncedAt !== 'undefined' && sheetsLastSyncedAt && window.__m03cur;
-    if (on && ready && !got) { got = true; loadItems().catch(e => console.error(e)); }
+    if (on && ready && !got) { got = true; const go = () => loadItems().catch(e => console.error(e)); go(); setInterval(() => { if (!document.hidden) go(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden && items && Date.now() - items.at > 120000) go(); }); }
     if ((on && got) || tries > 120) { clearInterval(boot); setInterval(mountBar, 3000); }
   }, 1000);
   root.YearSum = { cover, unit, unitSection, province, card, blob, table, openTable, setBar };

@@ -413,7 +413,7 @@
   }
   var tries = 0, t = setInterval(function () {
     tries++;
-    if (place() && typeof data !== 'undefined' && data && data.procedures) { clearInterval(t); renderCard(); load(); var ovw = $('overallRanking'); if (ovw) new MutationObserver(place).observe(ovw, { attributes: true, attributeFilter: ['hidden'] }); autoOpen(); }
+    if (place() && typeof data !== 'undefined' && data && data.procedures) { clearInterval(t); renderCard(); load(); setInterval(function () { if (!document.hidden) load(true); }, 180000); var ovw = $('overallRanking'); if (ovw) new MutationObserver(place).observe(ovw, { attributes: true, attributeFilter: ['hidden'] }); autoOpen(); }
     else if (tries > 120) clearInterval(t);
   }, 500);
   function autoOpen() {
