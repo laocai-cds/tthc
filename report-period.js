@@ -362,7 +362,8 @@
           : { received: N(r.u.received) - N(o.received), processed: N(r.u.processed) - N(o.processed), done: N(r.u.done) - N(o.done) };
       });
       x.base = b || null; x.mt = mt; x.al = per.type === 'all'; x.wd = WD[per.type] || 'tháng';
-      x.delta = fee ? { dvc: x.t.dvc - b.dvc, bank: x.t.bank - b.bank, paid: x.t.paid - b.paid, doneUnits: x.t.doneUnits - b.doneUnits, avg: x.t.average - b.average }
+      x.delta = fee ? { needChg: x.t.dvcNeed !== b.dvcNeed || x.t.bankNeed !== b.bankNeed,   // có đơn vị khai lại tổng số tài khoản cần tạo: số tăng/giảm tài khoản không còn ý nghĩa, không nêu
+        dvc: x.t.dvc - b.dvc, bank: x.t.bank - b.bank, paid: x.t.paid - b.paid, doneUnits: x.t.doneUnits - b.doneUnits, avg: x.t.average - b.average }
         : mt ? { received: x.t.received, processed: x.t.processed, done: x.t.done, doneUnits: b ? x.t.doneUnits - b.doneUnits : null, avg: b ? x.t.average - b.average : null }
         : { received: x.t.received - b.received, processed: x.t.processed - b.processed, done: x.t.done - b.done, doneUnits: x.t.doneUnits - b.doneUnits, avg: x.t.average - b.average };
     });
@@ -461,7 +462,7 @@
   };
   root.rptProcText = function (x) {
     const s = orig.procText(x), d = x && x.delta; if (!d) return s;
-    if (x.p.kind === 'fee') return s + ' So với kỳ trước: tài khoản DVC ' + chg(d.dvc) + ', tài khoản ngân hàng ' + chg(d.bank) + '; số đơn vị đã nộp ' + chg(d.paid) + '; tiến độ ' + chgP(d.avg) + '.';
+    if (x.p.kind === 'fee') return s + ' So với kỳ trước: ' + (d.needChg ? '' : 'tài khoản DVC ' + chg(d.dvc) + ', tài khoản ngân hàng ' + chg(d.bank) + '; ') + 'số đơn vị đã nộp ' + chg(d.paid) + '; tiến độ ' + chgP(d.avg) + '.';
     if (x.al) return s;
     if (x.mt && d.doneUnits == null) return s;   // chưa có kỳ trước: số trong kỳ trùng câu trên, không lặp lại
     return s + (x.mt ? ' So với ' + (x.wd || 'tháng') + ' trước, số đơn vị hoàn thành ' + chg(d.doneUnits) + '; tiến độ ' + chgP(d.avg) + '.'
