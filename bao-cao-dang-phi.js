@@ -75,14 +75,28 @@
   }
   var num = function (v) { return typeof v === 'number' ? v : +String(v || 0).replace(/\./g, '').replace(',', '.') || 0; }, kyOf = function (v) { var m = /(\d{1,2})\/(\d{4})/.exec(String(v)); return m ? m[2] + '-' + pad(+m[1]) : ''; };
   /* Phân bổ đảng phí (app ĐP → tab PhanBo, dòng cấp 1) và phân bổ treo (PhanBoTreo, PhanBoTreoLo) */
-  async function alloc(ks) {
-    var g = await Promise.all([gv('PhanBo', 'select A,B,E,F,G,I,J,L,N').then(function (r) { return r && r.filter(function (x) { return String(x[1]) === '1'; }); }), gv('PhanBoTreo'), gv('PhanBoTreoLo'), gv('PhanBo', 'select A,O,count(D) group by A,O')]), pb = null, treo = null, tk = null;
+  /* tiền còn kẹt ở các tháng đã hết: phần thuộc tổ chức đảng (cấp cuối, không cộng trùng cấp trên) chưa có tài khoản hoặc chưa xác nhận tỷ lệ, và đơn vị kẹt ở mọi tháng đó */
+  function ketOf(R, ks) {
+    if (!R || !R.length || !ks.length) return null; var tot = 0, bad = 0, U = {}, org = {};
+    ks.forEach(function (k) {
+      var A = R.filter(function (r) { return kyOf(r[0]) === k && num(r[4]) > 0; }), par = {};
+      A.forEach(function (r) { var c = String(r[2]).split('.'); for (var i = 1; i < c.length; i++) par[c.slice(0, i).join('.')] = 1; });
+      A.forEach(function (r) { var v = num(r[4]);
+        if (String(r[1]) === '1') { var u = U[r[2]] || (U[r[2]] = { name: String(r[3]).trim(), v: 0, n: 0 }); u.v += v; u.n++; }
+        if (!par[String(r[2])]) { tot += v; if (/TK: chưa|XN: ch/.test(r[5])) { bad += v; org[r[2]] = 1; } } });
+    });
+    var top = Object.keys(U).map(function (c) { return U[c]; }).filter(function (u) { return u.n === ks.length; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 7);
+    return tot && top.length ? { ks: ks, tl: bad / tot, org: Object.keys(org).length, top: top } : null;
+  }
+  async function alloc(ks, live) {
+    var done = live ? ks.slice(0, -1) : ks;
+    var g = await Promise.all([gv('PhanBo', 'select A,B,E,F,G,I,J,L,N').then(function (r) { return r && r.filter(function (x) { return String(x[1]) === '1'; }); }), gv('PhanBoTreo'), gv('PhanBoTreoLo'), gv('PhanBo', 'select A,O,count(D) group by A,O'), done.length ? gv('PhanBo', "select A,B,D,E,N,O where N <> '0' and (" + done.map(function (k) { return "A = '" + k.slice(5) + '/' + k.slice(0, 4) + "'"; }).join(' or ') + ')') : null]), pb = null, treo = null, tk = null;
     if (g[0] && g[0].length) pb = ks.map(function (k) { var R = g[0].filter(function (r) { return kyOf(r[0]) === k; }), S = function (i) { return sum(R, function (r) { return num(r[i]); }); }; return { k: k, m: +k.slice(5), n: R.length, thu: S(3), hoan: S(4), tren: S(5), da: S(6), daTren: S(7), chua: S(8), dv: R.filter(function (r) { return num(r[8]) > 0; }).length, top: R.slice().sort(function (a, b) { return num(b[8]) - num(a[8]); }).slice(0, 5).map(function (r) { return [r[2], num(r[8])]; }) }; }).filter(function (x) { return x.n; });
     var LO = (g[2] || []).filter(function (r) { return /treo/i.test(r[5]) && ks.indexOf(kyOf(r[0])) >= 0; });
     /* tình trạng tài khoản nhận phân bổ của các tổ chức đảng, ở kỳ mới nhất: "… · TK: có|chưa có · XN: đã|chờ|chưa · Tên: HOA|thường" */
     if (g[3] && g[3].length) { var kl = ks.filter(function (k) { return g[3].some(function (r) { return kyOf(r[0]) === k && /TK:/.test(r[1]); }); }).pop(), cn = function (re) { return sum(g[3], function (r) { return kyOf(r[0]) === kl && re.test(r[1]) ? num(r[2]) : 0; }); }; if (kl) tk = { thieu: cn(/TK: chưa có/), chuaXN: cn(/XN: chưa/), choXN: cn(/XN: chờ/), ten: cn(/Tên: thường/) }; }
     if (g[1] && g[1].length) { var U = g[1].filter(function (r) { return r[2] && ks.indexOf(kyOf(r[0])) >= 0; }), cap1 = {}; U.forEach(function (r) { if (r[4]) cap1[r[4]] = 1; }); if (U.length) treo = { ky: Array.from(new Set(U.map(function (r) { return kyOf(r[0]); }))).sort(), dv: U.length, db: Object.keys(cap1).length, lo: LO.length, gd: sum(LO, function (r) { return num(r[2]); }), tien: sum(LO, function (r) { return num(r[3]); }), ly: ((g[2] || [])[0] || [])[4] || '' }; }
-    return { pb: pb && pb.length ? pb : null, treo: treo, tk: tk };
+    return { pb: pb && pb.length ? pb : null, treo: treo, tk: tk, ket: ketOf(g[4], done) };
   }
 
   var RM = ['', 'I', 'II', 'III', 'IV'];
@@ -104,7 +118,7 @@
   }
   async function collect(P) {
     if (typeof P !== 'object') P = period('nam', P); var y = P.y, ks = P.ks, Q = before(P), pv = Q ? Promise.all(Q.ks.map(function (k) { return DuesRanking.load(k, true); })).catch(function () { return null; }) : null;
-    var al = alloc(ks).catch(function () { return {}; });
+    var al = alloc(ks, P.live).catch(function () { return {}; });
     var sync = await DuesRanking.syncTimes().catch(function () { return new Map(); });
     var got = await Promise.all(ks.map(function (k) { return Promise.all([DuesRanking.load(k, true), DuesRanking.load(k)]); }));
     var by = new Map(), months = got.map(function (g, i) {
@@ -117,7 +131,7 @@
     units.sort(function (a, b) { return b.full - a.full || b.r - a.r || b.dn - a.dn || b.nop - a.nop; });
     al = await al; pv = pv && await pv;
     var prev = null; if (pv) { var pu = new Map(), A = []; pv.forEach(function (d) { d.rows.forEach(function (r) { A.push(r); var u = pu.get(r.name) || { need: 0, dn: 0 }; u.need += r.need; u.dn += Math.min(r.dn, r.need); pu.set(r.name, u); }); }); prev = { name: Q.name, need: sum(A, function (r) { return r.need; }), dn: sum(A, function (r) { return r.dn; }), nop: sum(A, function (r) { return r.nop; }), u: pu }; }
-    return { P: P, y: y, ks: ks, months: months, units: units, live: P.live, pb: al.pb, treo: al.treo, tk: al.tk, prev: prev };
+    return { P: P, y: y, ks: ks, months: months, units: units, live: P.live, pb: al.pb, treo: al.treo, tk: al.tk, ket: al.ket, prev: prev };
   }
 
   /* Dựng nội dung thành các khối dùng chung cho bản xem và bản Word: h1, h2, p, b (gạch đầu dòng), cap, tb. **chữ đậm** */
@@ -169,6 +183,8 @@ p('**Các đơn vị dẫn đầu** (xếp theo tỷ lệ nộp, sau đó theo t
       B.push({ tb: { sz: 22, w: [1050, 1600, 1600, 900, 1480, 1225, 1500], head: ['Kỳ', 'Tiền thu (đồng)', 'Đã phân bổ (đồng)', 'Tỷ lệ', 'Chưa phân bổ (đồng)', 'Đơn vị chưa phân bổ hết', 'Đã chuyển lên Tỉnh ủy (đồng)'], sum: pb.length > 1,
         rows: pb.map(function (x) { return ['Tháng ' + x.m, fmt(x.thu), fmt(x.da), pc(x.da, x.thu - x.hoan), fmt(x.chua), x.dv + '/' + x.n, fmt(x.daTren)]; }).concat(pb.length < 2 ? [] : [['Cộng', fmt(Z('thu')), fmt(Z('da')), pc(Z('da'), Z('thu') - Z('hoan')), fmt(Z('chua')), '', fmt(Z('daTren'))]]) } });
       p('Tỷ lệ phân bổ tính trên số tiền thu, sau khi trừ tiền đã hoàn hoặc chờ hoàn. ' + (pb.length > 1 ? 'Số tiền chưa phân bổ lớn nhất ở tháng ' + wo.m + ': **' : 'Còn chưa phân bổ **') + fmt(wo.chua) + ' đồng** tại ' + wo.dv + ' đơn vị' + (D.live && wo.m === L.m ? ', do tháng này vẫn đang thu và phân bổ' : '') + '. Số tiền phải chuyển lên Tỉnh ủy ' + (one ? '' : 'của các kỳ ') + 'là ' + fmt(Z('tren')) + ' đồng, đã chuyển ' + fmt(Z('daTren')) + ' đồng, đạt ' + pc(Z('daTren'), Z('tren')) + '.');
+      var kt = P.t === 'nam' && D.ket;
+      if (kt) p('Số tiền chưa phân bổ của ' + (kt.ks.length > 4 ? 'các tháng đã kết thúc' : kt.ks.map(function (k) { return 'tháng ' + (+k.slice(5)); }).join(', ').replace(/, ([^,]*)$/, ' và $1')) + (kt.tl > .5 ? ' chủ yếu' : '') + ' thuộc các tổ chức đảng chưa có tài khoản ngân hàng hoặc chưa xác nhận xong tỷ lệ phân bổ (khoảng ' + Math.round(kt.tl * 100) + '%, ở ' + fmt(kt.org) + ' tổ chức đảng). Các đơn vị còn nhiều' + (kt.ks.length > 1 ? ', kéo dài qua các tháng' : '') + ': ' + kt.top.map(function (u) { return short(u.name) + ' (' + fmt(u.v) + ' đồng)'; }).join(', ') + '.');
       var df = pbDiff(D); if (df.length) p('Tiền thu ở bảng này được lấy khác thời điểm với Bảng 1 và có thể gồm cả tiền chờ hoàn nên có chênh lệch: ' + df.map(function (x) { return (one ? '' : 'tháng ' + x.m + ' ') + (x.d > 0 ? 'cao hơn ' : 'thấp hơn ') + fmt(Math.abs(x.d)) + ' đồng'; }).join('; ') + '.');
     }
 
@@ -214,7 +230,7 @@ p('**Các đơn vị dẫn đầu** (xếp theo tỷ lệ nộp, sau đó theo t
     if (sup.length) b('Tập trung hỗ trợ các đơn vị có tỷ lệ nộp ' + (one ? '' : 'tháng ' + L.m + ' ') + 'còn thấp: ' + sup.map(function (u) { return short(u.name); }).join(', ') + '.');
     b('Phân công người hỗ trợ đảng viên cao tuổi, đảng viên chưa có điện thoại thông minh hoặc tài khoản ngân hàng.');
     b('Rà soát dữ liệu đảng viên chuyển sinh hoạt, sinh hoạt tạm thời và được miễn đảng phí.');
-    b('Hoàn thành khai báo tài khoản nhận phân bổ, xác nhận tỷ lệ phân bổ; kịp thời sửa các tài khoản không hợp lệ để phân bổ hết số tiền còn lại.');
+    b('Hoàn thành khai báo tài khoản nhận phân bổ, xác nhận tỷ lệ phân bổ; kịp thời sửa các tài khoản không hợp lệ để phân bổ hết số tiền còn lại' + (P.t === 'nam' && D.ket ? ', trước hết ở các đơn vị nêu tại mục II.4' : '') + '.');
     if (op) op.kn.forEach(function (g, i) { h2((i + 2) + '. Kiến nghị ' + g[0].charAt(0).toLowerCase() + g[0].slice(1)); g[1].forEach(function (t) { if (t.charAt(0) !== '^') b(t); else if (P.t === 'nam') b(t.slice(1)); }); });   // ^: chỉ báo cáo năm (đi với mục Lỗi phát sinh)
     B.slice(-2).forEach(function (x) { if (x.p) x.kn = 1; });   // hai ý cuối đi cùng phần ký, tránh trang chỉ có chữ ký
     B.push({ sign: 1 });
