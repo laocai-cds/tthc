@@ -37,6 +37,8 @@
     kn: [
     ['Với Trung ương', [
       'Đồng bộ kịp thời, chính xác dữ liệu đảng viên từ phần mềm 4.0; tự động xóa tài khoản sai thông tin; xử lý dứt điểm các trường hợp chuyển sinh hoạt, nộp ở nơi sinh hoạt tạm thời và được miễn đảng phí.',
+      /* số tháng 7–9: tab Thang7, Thang8, Thang9 của Sheet đảng phí, đồng bộ 31/10/2026 */
+      '^Sớm phân bổ đảng phí các tháng 7, 8, 9/2026 cho 11 đơn vị trong tỉnh đã nộp trên hệ thống, với 123 lượt đảng viên, số tiền 23.243.000 đồng (chưa tính trong Bảng 1), gồm: Đảng bộ các phường Lào Cai, Cam Đường, Yên Bái; Đảng bộ các xã Lâm Thượng, Thượng Hà, Nghĩa Đô, Bảo Thắng, Sơn Lương, Việt Hồng, Xuân Quang, Nghĩa Tâm.',
       '^Khắc phục lỗi đã thanh toán nhưng hệ thống chưa ghi nhận; ban hành quy trình nộp bù khi nộp thiếu và hoàn tiền của kỳ đã phân bổ.',
       'Cho phép chi bộ nơi đi chốt thu đảng phí theo ngày cấp giấy giới thiệu; tự động chuyển trạng thái hồ sơ khi nơi đến quá hạn tiếp nhận (Đảng bộ xã Bát Xát).',
       'Chuẩn hóa dữ liệu bảo hiểm xã hội, thống nhất tên các ngân hàng trên hệ thống (Đảng bộ xã Trịnh Tường).',
