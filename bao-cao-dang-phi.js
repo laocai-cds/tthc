@@ -142,6 +142,8 @@
     if (M.length > 1) p('Tỷ lệ nộp cao nhất là tháng ' + hi.m + ' (' + pc(hi.dn, hi.need) + '), thấp nhất là tháng ' + lo.m + ' (' + pc(lo.dn, lo.need) + ')' + (D.live && lo === M[M.length - 1] ? '; tháng này vẫn đang thu.' : '.'));
     h2('2. Kết quả của các đơn vị');
     p('**Hoàn thành 100%' + (one ? '' : ' ở cả ' + M.length + ' kỳ') + ' (' + all.length + ' đơn vị):** ' + (all.length ? all.map(function (u) { return short(u.name); }).join(', ') + '.' : 'chưa có đơn vị.'));
+    var sao = all.filter(function (u) { return u.no > 0; }), saoT = sum(sao, function (u) { return u.no; });
+    if (sao.length) p('Trong đó, ' + sao.length + ' đơn vị đã đủ số người phải nộp nhưng còn hồ sơ đã khai chưa nộp tiền, tổng cộng ' + fmt(saoT) + ' đồng (đánh dấu * tại Phụ lục).');
 p('**Các đơn vị dẫn đầu** (xếp theo tỷ lệ nộp, sau đó theo thời điểm đạt 100%): ' + M.map(function (x) { return (one ? '' : 'tháng ' + x.m + ' gồm ') + x.top.map(function (r) { return short(r.name); }).join(', '); }).join('; ') + '.');
     var bands = [['Đạt 100%', function (r) { return r >= 1; }], ['Từ 95% đến dưới 100%', function (r) { return r >= .95 && r < 1; }], ['Từ 80% đến dưới 95%', function (r) { return r >= .8 && r < .95; }], ['Dưới 80%', function (r) { return r < .8; }]];
     cap('Phân nhóm đơn vị theo tỷ lệ nộp' + (one ? '' : ' ' + P.all));
@@ -216,14 +218,15 @@ p('**Các đơn vị dẫn đầu** (xếp theo tỷ lệ nộp, sau đó theo t
     B.slice(-2).forEach(function (x) { if (x.p) x.kn = 1; });   // hai ý cuối đi cùng phần ký, tránh trang chỉ có chữ ký
     B.push({ sign: 1 });
     B.push({ br: 1 }); B.push({ ct: 'PHỤ LỤC' }); B.push({ ct: 'Kết quả thu, nộp đảng phí ' + P.name + ' của ' + n + ' đơn vị' }); B.push({ it: one ? 'Xếp theo tỷ lệ nộp, sau đó theo số đảng viên đã nộp' : 'Xếp theo số kỳ đạt 100%, sau đó theo tỷ lệ ' + P.all });
+    if (sao.length) B.push({ it: '(*) Đủ số người phải nộp nhưng còn hồ sơ đã khai chưa nộp tiền' });
     B.push({ tb: unitTable(U, D) });
-    B.push({ p: '**Ghi chú:** Tỷ lệ tính theo số đảng viên đã nộp trên số phải nộp (không tính người được miễn). Cột tiền tính theo mọi hồ sơ đã khai, nên có đơn vị đạt 100% vẫn còn tiền đã khai, chưa nộp. Một số đơn vị có số đã nộp cao hơn số phải nộp; phần vượt này nằm trong số cộng ở Bảng 1 nhưng không bù cho người chưa nộp ở đơn vị khác khi tính số lượt chưa nộp.' });
+    B.push({ p: '**Ghi chú:** Tỷ lệ tính theo số đảng viên đã nộp trên số phải nộp (không tính người được miễn). Cột tiền tính theo mọi hồ sơ đã khai. Một số đơn vị có số đã nộp cao hơn số phải nộp; phần vượt này nằm trong số cộng ở Bảng 1 nhưng không bù cho người chưa nộp ở đơn vị khác khi tính số lượt chưa nộp.' });
     return B;
   }
   /* chênh lệch tiền thu giữa bảng phân bổ và bảng thu nộp, theo tháng */
   function pbDiff(D) { return (D.pb || []).map(function (x) { var m = D.months.filter(function (y) { return y.k === x.k; })[0]; return { m: x.m, d: m ? x.thu - m.nop : 0, base: m ? m.nop : 0 }; }).filter(function (x) { return x.d; }); }
   function unitTable(L, D) {
-    var nm = function (u) { return Cap(short(u.name)); }, nk = D.ks.length;
+    var nm = function (u) { return Cap(short(u.name)) + (u.all && u.no > 0 ? ' *' : ''); }   /* *: đủ số người nhưng còn hồ sơ đã khai chưa nộp tiền */, nk = D.ks.length;
     if (D.P.one) {   // một tháng: số người và so với tháng trước
       var pu = D.prev && D.prev.u;
       return { sz: 22, left: 1, w: pu ? [600, 3155, 1050, 1050, 1000, 1150, 1350] : [600, 3655, 1200, 1200, 1100, 1600], head: ['STT', 'Đơn vị', 'Phải nộp', 'Đã nộp', 'Tỷ lệ'].concat(pu ? ['So với tháng trước (điểm %)'] : [], ['Đã khai, chưa nộp (đồng)']),
