@@ -5,7 +5,7 @@
   'use strict';
   var SHEET = '1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g', FROM = { 2026: 10 };   // tháng đầu tiên thu trên hệ thống
   /* den: ngày đối chiếu Sheet; số đơn vị đếm trên các dòng "Đã gửi" ở ngày đó. Chỉ lấy ý kiến liên quan tới đảng phí */
-  var Y = { 2026: { gui: 61, tong: 103, den: '29/12/2026', muc: 98, kk: [
+  var Y = { 2026: { gui: 62, tong: 103, den: '30/12/2026', muc: 98, kk: [
     ['Về đảng viên và điều kiện ở cơ sở', [
       '24 đơn vị phản ánh kỹ năng số của bí thư chi bộ và đảng viên chưa đồng đều, nhiều người tuổi cao. Một số đảng viên chưa có điện thoại thông minh, chưa có tài khoản ngân hàng hoặc còn e ngại giao dịch trực tuyến; có nơi cán bộ xã phải thao tác hộ.',
       '8 đơn vị phản ánh có thôn chưa có điện, chưa có sóng hoặc mạng yếu (Đảng bộ các xã Bảo Thắng, Gia Hội, Khánh Hòa, Lao Chải, Lùng Phình, Minh Lương, Mỏ Vàng, Mường Hum). Tại xã Lùng Phình, bí thư chi bộ thôn phải đến Đảng ủy xã để khai hộ, nộp hộ.',
@@ -14,7 +14,7 @@
       '27 đơn vị chưa có cán bộ chuyên trách về chuyển đổi số. Người phụ trách kiêm nhiệm nhiều việc nên việc hướng dẫn các chi bộ còn hạn chế. Đây là khó khăn được nêu nhiều nhất.',
       'Chi bộ thôn thiếu máy tính, thiết bị nên phải làm trên điện thoại hoặc nhờ cán bộ xã làm hộ (Đảng bộ các xã Cốc Lầu, Gia Hội, Gia Phú, Phúc Khánh).']],
     ['Về dữ liệu và phần mềm', [
-      '20 đơn vị phản ánh dữ liệu đảng viên đồng bộ từ phần mềm quản lý đảng viên 4.0 sang hệ thống giải quyết thủ tục hành chính còn chậm hoặc chưa đúng. Có đảng viên đã chuyển đi vẫn còn tên ở chi bộ cũ (Đảng bộ các xã Văn Chấn, Bát Xát); tài khoản sai thông tin không tự xóa (Đảng bộ các xã Púng Luông, Mù Cang Chải); có đảng viên bị lặp tên hai lần (Đảng bộ xã Lùng Phình). Những trường hợp này có thể làm giảm tỷ lệ nộp của đơn vị.',
+      '21 đơn vị phản ánh hoặc đề nghị khắc phục việc dữ liệu đảng viên đồng bộ từ phần mềm quản lý đảng viên 4.0 sang hệ thống giải quyết thủ tục hành chính còn chậm, chưa đúng. Có đảng viên đã chuyển đi vẫn còn tên ở chi bộ cũ (Đảng bộ các xã Văn Chấn, Bát Xát); tài khoản sai thông tin không tự xóa (Đảng bộ các xã Púng Luông, Mù Cang Chải); có đảng viên bị lặp tên hai lần (Đảng bộ xã Lùng Phình). Những trường hợp này có thể làm giảm tỷ lệ nộp của đơn vị.',
       '^Chi bộ mới chuyển về hoặc mới tách chưa khớp dữ liệu: một chi bộ chuyển về Đảng bộ phường Văn Phú chưa có dữ liệu đảng viên nên chưa nộp được; Đảng bộ xã Lùng Phình có chi bộ vừa tách, dữ liệu chưa đúng thực tế.',
       'Đảng viên đã nộp ở nơi đang học hoặc sinh hoạt tạm thời nhưng nơi quản lý vẫn hiện chưa nộp (Đảng bộ xã Võ Lao, Đảng bộ phường Văn Phú).',
       '~Mức đảng phí do hệ thống tự đồng bộ, trong đó có dữ liệu bảo hiểm xã hội, có trường hợp chưa đúng, phải điều chỉnh (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng). Có đảng viên làm việc tại công ty không đồng ý đóng theo mức bảo hiểm xã hội (Đảng bộ xã Sín Chéng).',
@@ -39,12 +39,13 @@
       'Đồng bộ kịp thời, chính xác dữ liệu đảng viên từ phần mềm 4.0; tự động xóa tài khoản sai thông tin; xử lý dứt điểm các trường hợp chuyển sinh hoạt, nộp ở nơi sinh hoạt tạm thời và được miễn đảng phí.',
       '^Khắc phục lỗi đã thanh toán nhưng hệ thống chưa ghi nhận; ban hành quy trình nộp bù khi nộp thiếu và hoàn tiền của kỳ đã phân bổ.',
       'Cho phép chi bộ nơi đi chốt thu đảng phí theo ngày cấp giấy giới thiệu; tự động chuyển trạng thái hồ sơ khi nơi đến quá hạn tiếp nhận (Đảng bộ xã Bát Xát).',
+      'Chuẩn hóa dữ liệu bảo hiểm xã hội, thống nhất tên các ngân hàng trên hệ thống (Đảng bộ xã Trịnh Tường).',
       'Rà soát mức đảng phí đồng bộ từ bảo hiểm xã hội; hướng dẫn cách xử lý với đảng viên ở nông thôn làm việc tại công ty nhưng không đồng ý đóng theo mức này (Đảng bộ xã Sín Chéng).',
       'Gộp ba ứng dụng iCPV thành một; cho tải nhiều biên lai thu đảng phí cùng lúc (Đảng bộ xã Thượng Bằng La).',
       'Quy định rõ thời hạn nộp, truy nộp, thời điểm phân bổ và cách sử dụng phần đảng phí được trích lại; kéo dài thời gian đề nghị hoàn tiền.',
       'Mở kỳ nộp trước ngày 03 hằng tháng để chi bộ đôn đốc tại buổi sinh hoạt (Đảng bộ xã Phúc Khánh); thông báo trước lịch bảo trì hoặc bảo trì ngoài giờ hành chính (Đảng bộ xã Mậu A).']],
     ['Với Tỉnh ủy', [
-      'Tổ chức tập huấn trực tiếp, “cầm tay chỉ việc” đến cán bộ phụ trách và bí thư chi bộ; có video ngắn hướng dẫn từng bước. Đây là kiến nghị được nêu nhiều nhất: 40/61 đơn vị đề nghị tập huấn, hướng dẫn thêm.',
+      'Tổ chức tập huấn trực tiếp, “cầm tay chỉ việc” đến cán bộ phụ trách và bí thư chi bộ; có video ngắn hướng dẫn từng bước. Đây là kiến nghị được nêu nhiều nhất: 40/62 đơn vị đề nghị tập huấn, hướng dẫn thêm.',
       'Bố trí kinh phí, máy tính và đường truyền cho cấp xã, chi bộ thôn (12 đơn vị đề nghị); phủ sóng các thôn chưa có sóng (Đảng bộ các xã Minh Lương, Mỏ Vàng, Mường Hum).',
       'Bổ sung hoặc đào tạo cán bộ công nghệ thông tin cho cấp xã (Đảng bộ các xã Cao Sơn, Cát Thịnh, Minh Lương, Mường Hum, Ngũ Chỉ Sơn, Phúc Lợi, Thượng Bằng La).',
       '^Làm việc với Ngân hàng Nông nghiệp để giữ ổn định tên chủ tài khoản của các chi bộ, đảng bộ; khi cần thay đổi phải báo trước cho đơn vị.',
