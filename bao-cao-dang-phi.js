@@ -57,6 +57,8 @@
   var Cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
   /* dòng cuối phần ký: thời điểm xuất (lấy đúng lúc bấm Word / In) và nguồn số liệu */
   var SITE = 'https://laocai-tthc.pages.dev/', srcLine = function () { return ['Báo cáo xuất lúc ' + dm(Date.now()) + '.', 'Nguồn số liệu: Trang Theo dõi thủ tục hành chính tỉnh Lào Cai, ' + SITE]; };
+  /* địa danh, ngày tháng ở đầu trang = ngày xuất; ngày dưới 10 và tháng 1, 2 thêm số 0 theo thể thức văn bản */
+  var place = function () { var d = new Date(), m = d.getMonth() + 1; return 'Lào Cai, ngày ' + pad(d.getDate()) + ' tháng ' + (m < 3 ? pad(m) : m) + ' năm ' + d.getFullYear(); };
   var dm = function (t) { var d = new Date(t); return pad(d.getHours()) + ' giờ ' + pad(d.getMinutes()) + ' phút, ngày ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); };
   var sum = function (a, f) { return a.reduce(function (s, x) { return s + (+f(x) || 0); }, 0); };
 
@@ -235,7 +237,7 @@
   /* ---------- bản xem / in ---------- */
   var bold = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
   function html(B, D, s) {
-    return '<div class="dy-hd"><div>TỈNH ỦY LÀO CAI<br><b>VĂN PHÒNG</b><br><b>*</b><br>Số &emsp;&emsp;-BC/VPTU</div><div><b class="dy-q">ĐẢNG CỘNG SẢN VIỆT NAM</b><br><i>Lào Cai, ngày &emsp; tháng &emsp; năm ' + new Date().getFullYear() + '</i></div></div>' +
+    return '<div class="dy-hd"><div>TỈNH ỦY LÀO CAI<br><b>VĂN PHÒNG</b><br><b>*</b><br>Số &emsp;&emsp;-BC/VPTU</div><div><b class="dy-q">ĐẢNG CỘNG SẢN VIỆT NAM</b><br><i>' + place() + '</i></div></div>' +
       '<p class="dy-t"><b style="font-size:16pt">BÁO CÁO</b><br><b>Kết quả thu, nộp đảng phí trên môi trường điện tử<br>' + esc(D.P.name) + '</b><br>-----</p>' +
       B.map(function (x) {
         if (x.h1) return '<h4>' + esc(x.h1) + '</h4>'; if (x.h2) return '<h5>' + esc(x.h2) + '</h5>'; if (x.p) return '<p' + (x.kn ? ' style="break-after:avoid;break-inside:avoid"' : '') + '>' + bold(x.p) + '</p>'; if (x.cap) return '<p class="dy-c">' + esc(x.cap) + '</p>';
@@ -264,7 +266,7 @@
       return tbl(t.w, [row(t.head, 1)].concat(t.rows.map(function (r, i) { return row(r, 0, i === t.rows.length - 1, i); })), 'single') + par('', { af: 40, ln: 160, lr: 'exact' });
     };
     var line = par('', { bf: 20, ln: 120, lr: 'exact', bd: '<w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>', ind: '<w:ind w:left="560" w:right="560"/>' });
-    var d = tbl([4155, 5200], ['<w:tr>' + tct(4155, par(run('TỈNH ỦY LÀO CAI')) + par(run('VĂN PHÒNG', { b: 1 })) + par(run('*', { b: 1 })) + par(run('Số           -BC/VPTU'))) + tct(5200, par(run('ĐẢNG CỘNG SẢN VIỆT NAM', { b: 1, sz: 30 })) + line + par(run('Lào Cai, ngày       tháng       năm ' + new Date().getFullYear(), { i: 1 }))) + '</w:tr>'], 'nil') +
+    var d = tbl([4155, 5200], ['<w:tr>' + tct(4155, par(run('TỈNH ỦY LÀO CAI')) + par(run('VĂN PHÒNG', { b: 1 })) + par(run('*', { b: 1 })) + par(run('Số           -BC/VPTU'))) + tct(5200, par(run('ĐẢNG CỘNG SẢN VIỆT NAM', { b: 1, sz: 30 })) + line + par(run(place(), { i: 1 }))) + '</w:tr>'], 'nil') +
       par(run('BÁO CÁO', { b: 1, sz: 32 }), { bf: 360 }) + par(run('Kết quả thu, nộp đảng phí trên môi trường điện tử', { b: 1 })) + par(run(D.P.name, { b: 1 })) + par(run('-----'), { af: 160 });
     var pb = false;
     B.forEach(function (x) {
