@@ -9,16 +9,16 @@
     ['Về đảng viên và điều kiện ở cơ sở', [
       '24 đơn vị phản ánh kỹ năng số của bí thư chi bộ và đảng viên chưa đồng đều, nhiều người tuổi cao. Một số đảng viên chưa có điện thoại thông minh, chưa có tài khoản ngân hàng hoặc còn e ngại giao dịch trực tuyến; có nơi cán bộ xã phải thao tác hộ.',
       '8 đơn vị phản ánh có thôn chưa có điện, chưa có sóng hoặc mạng yếu (Đảng bộ các xã Bảo Thắng, Gia Hội, Khánh Hòa, Lao Chải, Lùng Phình, Minh Lương, Mỏ Vàng, Mường Hum). Tại xã Lùng Phình, bí thư chi bộ thôn phải đến Đảng ủy xã để khai hộ, nộp hộ.',
-      'Đảng viên ở thôn, bản hay thay đổi số điện thoại, có người không có SIM chính chủ nên khó khai báo (Đảng bộ các xã Tả Phìn, Mù Cang Chải).']],
+      'Đảng viên ở thôn, bản thường thay đổi số điện thoại, có người không có SIM chính chủ nên khó khai báo (Đảng bộ các xã Tả Phìn, Mù Cang Chải).']],
     ['Về cán bộ và trang thiết bị', [
-      '27 đơn vị chưa có cán bộ chuyên trách về chuyển đổi số. Người phụ trách kiêm nhiệm nhiều việc nên việc hướng dẫn các chi bộ còn hạn chế. Đây là khó khăn được nhiều đơn vị nêu nhất.',
+      '27 đơn vị chưa có cán bộ chuyên trách về chuyển đổi số. Người phụ trách kiêm nhiệm nhiều việc nên việc hướng dẫn các chi bộ còn hạn chế. Đây là khó khăn được nêu nhiều nhất.',
       'Chi bộ thôn thiếu máy tính, thiết bị nên phải làm trên điện thoại hoặc nhờ cán bộ xã làm hộ (Đảng bộ các xã Cốc Lầu, Gia Hội, Gia Phú, Phúc Khánh).']],
     ['Về dữ liệu và phần mềm', [
-      '20 đơn vị phản ánh dữ liệu đảng viên từ phần mềm 4.0 sang hệ thống Dịch vụ công đồng bộ chậm hoặc chưa đúng. Có đảng viên đã chuyển đi vẫn còn tên ở chi bộ cũ (Đảng bộ các xã Văn Chấn, Bát Xát); tài khoản sai thông tin không tự xóa (Đảng bộ các xã Púng Luông, Mù Cang Chải); có đảng viên bị lặp tên hai lần (Đảng bộ xã Lùng Phình). Vì vậy một số đơn vị khó đạt 100%.',
+      '20 đơn vị phản ánh dữ liệu đảng viên đồng bộ từ phần mềm quản lý đảng viên 4.0 sang hệ thống giải quyết thủ tục hành chính còn chậm hoặc chưa đúng. Có đảng viên đã chuyển đi vẫn còn tên ở chi bộ cũ (Đảng bộ các xã Văn Chấn, Bát Xát); tài khoản sai thông tin không tự xóa (Đảng bộ các xã Púng Luông, Mù Cang Chải); có đảng viên bị lặp tên hai lần (Đảng bộ xã Lùng Phình). Những trường hợp này làm giảm tỷ lệ nộp của đơn vị.',
       '^Chi bộ mới chuyển về hoặc mới tách chưa khớp dữ liệu: một chi bộ chuyển về Đảng bộ phường Văn Phú chưa có dữ liệu đảng viên nên chưa nộp được; Đảng bộ xã Lùng Phình có chi bộ vừa tách, dữ liệu chưa đúng thực tế.',
       'Đảng viên đã nộp ở nơi đang học hoặc sinh hoạt tạm thời nhưng nơi quản lý vẫn hiện chưa nộp (Đảng bộ xã Võ Lao, Đảng bộ phường Văn Phú).',
       '~Mức đảng phí do hệ thống tự đồng bộ, trong đó có dữ liệu bảo hiểm xã hội, có trường hợp chưa đúng, phải điều chỉnh (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng). Có đảng viên làm việc tại công ty không đồng ý đóng theo mức bảo hiểm xã hội (Đảng bộ xã Sín Chéng).',
-      'Có đảng viên được miễn đã khai báo nhưng vẫn nằm trong danh sách chưa khai báo (Đảng bộ xã Bảo Nhai). Đảng viên bị đình chỉ sinh hoạt vẫn phải nộp nhưng không còn hiện trên hệ thống, dễ bỏ sót (Đảng bộ xã Văn Chấn).',
+      'Có đảng viên được miễn đã khai báo nhưng vẫn nằm trong danh sách chưa khai báo (Đảng bộ xã Bảo Nhai). Đảng viên bị đình chỉ sinh hoạt vẫn phải nộp nhưng không còn tên trên hệ thống nên dễ bị bỏ sót (Đảng bộ xã Văn Chấn).',
       '10 đơn vị phản ánh phần mềm có lúc chậm, nghẽn hoặc lỗi đăng nhập.',
       '^Đảng viên phải dùng ba ứng dụng iCPV khác nhau; điện thoại cũ có trường hợp lỗi liên kết với VNeID (Đảng bộ xã Thượng Bằng La).',
       '~Có giao dịch qua mã QR bị lỗi (Đảng bộ xã Phúc Khánh); có khoản nộp không vào chi bộ mà vào đảng bộ cơ sở (Đảng bộ xã Bảo Nhai).']],
@@ -26,17 +26,18 @@
       'Chưa có hướng dẫn rõ về thời điểm phân bổ, trích lại đảng phí cho chi bộ và cách sử dụng phần được trích lại (Đảng bộ các xã Púng Luông, Khao Mang, Mù Cang Chải; Đảng bộ phường Cầu Thia).',
       'Chưa rõ thời hạn nộp trong tháng và cách truy nộp (Đảng bộ các xã Bảo Nhai, Púng Luông, Văn Chấn); thời gian đề nghị hoàn tiền còn ngắn (Đảng bộ các xã Púng Luông, Mù Cang Chải).',
       '@treo',
-      'Xã Khao Mang không có ngân hàng trên địa bàn; ngân hàng gần nhất cách trung tâm xã 13 km, thôn xa nhất cách hơn 40 km nên giao dịch tốn thời gian, chi phí.']]],
+      'Xã Khao Mang không có ngân hàng trên địa bàn; ngân hàng gần nhất cách trung tâm xã 13 km, thôn xa nhất cách hơn 40 km nên việc giao dịch mất nhiều thời gian và chi phí.']]],
     /* chọn lọc từ trang Hỏi – đáp (hoi-dap-data.js: QA118, QA011, QA033, QA035, QA005, QA120, QA036, QA119, QA028, QA085, QA086); chỉ dùng ở báo cáo năm */
     loi: [
-      'Về thanh toán: có giao dịch đã thanh toán thành công nhưng hệ thống vẫn báo chưa nộp (như sự cố ngày 15/10/2026), nếu nộp lại sẽ bị trùng; có trường hợp mã thanh toán hết hạn nhưng không tạo được mã mới.',
-      'Về nộp thiếu, nộp thừa: chưa có quy trình nộp bù khi nộp thiếu; hồ sơ đã thêm phần truy thu không tự hủy được; chỉ hoàn được tiền của kỳ chưa phân bổ.',
-      'Về hồ sơ: có lúc hệ thống chưa hiện đủ tổ chức đảng đến cấp chi bộ nên hồ sơ bị chuyển nhầm lên đảng bộ.',
-      'Về danh sách đảng viên: có đảng viên dự bị không hiện tên hoặc không khai được; có đảng viên bị nhân đôi; chi bộ đông người chỉ hiện khoảng 100 người khi khai hộ.',
-      'Về mức đóng: có người hưởng lương hưu hoặc đóng bảo hiểm xã hội tự nguyện bị hệ thống tính theo mức 1%, phải điều chỉnh trước khi duyệt.'],
+      '**Về thanh toán:** có giao dịch qua mã QR bị lỗi (Đảng bộ xã Phúc Khánh); có giao dịch đã thanh toán thành công nhưng hệ thống vẫn báo chưa nộp (như sự cố ngày 15/10/2026), nếu nộp lại sẽ bị trùng; có trường hợp mã thanh toán hết hạn nhưng không tạo được mã mới.',
+      '**Về mức đóng:** mức hệ thống tự tính theo dữ liệu bảo hiểm xã hội có trường hợp chưa đúng, phải điều chỉnh trước khi duyệt (Đảng bộ các xã Lâm Giang, Lùng Phình, Mù Cang Chải, Phúc Khánh, Sín Chéng), nhất là với người hưởng lương hưu hoặc đóng bảo hiểm xã hội tự nguyện. Có đảng viên làm việc tại công ty không đồng ý đóng theo mức này (Đảng bộ xã Sín Chéng).',
+      '**Về hồ sơ:** có khoản nộp không vào chi bộ mà vào đảng bộ cơ sở (Đảng bộ xã Bảo Nhai); một nguyên nhân là có lúc hệ thống chưa hiện đủ tổ chức đảng đến cấp chi bộ nên hồ sơ bị chuyển nhầm cấp.',
+      '**Về nộp thiếu, nộp thừa:** chưa có quy trình nộp bù khi nộp thiếu; hồ sơ đã thêm phần truy thu không tự hủy được; chỉ hoàn được tiền của kỳ chưa phân bổ.',
+      '**Về danh sách đảng viên:** có đảng viên dự bị không hiện tên hoặc không khai được; khi khai hộ, chi bộ đông người chỉ hiện khoảng 100 người.'],
     kn: [
     ['Với Trung ương', [
       'Đồng bộ kịp thời, chính xác dữ liệu đảng viên từ phần mềm 4.0; tự động xóa tài khoản sai thông tin; xử lý dứt điểm các trường hợp chuyển sinh hoạt, nộp ở nơi sinh hoạt tạm thời và được miễn đảng phí.',
+      '^Khắc phục lỗi đã thanh toán nhưng hệ thống chưa ghi nhận; ban hành quy trình nộp bù khi nộp thiếu và hoàn tiền của kỳ đã phân bổ.',
       'Cho phép chi bộ nơi đi chốt thu đảng phí theo ngày cấp giấy giới thiệu; tự động chuyển trạng thái hồ sơ khi nơi đến quá hạn tiếp nhận (Đảng bộ xã Bát Xát).',
       'Rà soát mức đảng phí đồng bộ từ bảo hiểm xã hội; hướng dẫn cách xử lý với đảng viên ở nông thôn làm việc tại công ty nhưng không đồng ý đóng theo mức này (Đảng bộ xã Sín Chéng).',
       'Gộp ba ứng dụng iCPV thành một; cho tải nhiều biên lai thu đảng phí cùng lúc (Đảng bộ xã Thượng Bằng La).',
@@ -44,7 +45,7 @@
       'Mở kỳ nộp trước ngày 03 hằng tháng để chi bộ đôn đốc tại buổi sinh hoạt (Đảng bộ xã Phúc Khánh); thông báo trước lịch bảo trì hoặc bảo trì ngoài giờ hành chính (Đảng bộ xã Mậu A).']],
     ['Với Tỉnh ủy', [
       'Tổ chức tập huấn trực tiếp, “cầm tay chỉ việc” đến cán bộ phụ trách và bí thư chi bộ; có video ngắn hướng dẫn từng bước. Đây là kiến nghị được nêu nhiều nhất: 40/61 đơn vị đề nghị tập huấn, hướng dẫn thêm.',
-      'Bố trí kinh phí, máy tính và đường truyền cho cấp xã, chi bộ thôn (12 đơn vị đề nghị); xóa các điểm chưa có sóng (Đảng bộ các xã Minh Lương, Mỏ Vàng, Mường Hum).',
+      'Bố trí kinh phí, máy tính và đường truyền cho cấp xã, chi bộ thôn (12 đơn vị đề nghị); phủ sóng các thôn chưa có sóng (Đảng bộ các xã Minh Lương, Mỏ Vàng, Mường Hum).',
       'Bổ sung hoặc đào tạo cán bộ công nghệ thông tin cho cấp xã (Đảng bộ các xã Cao Sơn, Cát Thịnh, Minh Lương, Mường Hum, Ngũ Chỉ Sơn, Phúc Lợi, Thượng Bằng La).',
       '^Làm việc với Ngân hàng Nông nghiệp để giữ ổn định tên chủ tài khoản của các chi bộ, đảng bộ; khi cần thay đổi phải báo trước cho đơn vị.',
       'Có giải pháp phù hợp cho nơi giao dịch ngân hàng khó khăn (Đảng bộ các xã Khao Mang, Bản Hồ).']]] } };
@@ -128,20 +129,20 @@
     p('Văn phòng Tỉnh ủy báo cáo kết quả thu, nộp đảng phí trên môi trường điện tử ' + P.name + ' của ' + n + ' đảng bộ, chi bộ trực thuộc Tỉnh ủy như sau:');
     h1(next() + 'TÌNH HÌNH CHUNG');
     p(Cap(P.name) + ', việc thu, nộp đảng phí trên hệ thống giải quyết thủ tục hành chính của Đảng được theo dõi ' + (one ? '' : 'qua ' + M.length + ' kỳ, ' + range + ', ') + 'tại **' + n + '/' + n + '** đơn vị.');
-    p((one ? 'Trong kỳ, có **' : 'Cộng các kỳ, có **') + fmt(dn) + '/' + fmt(need) + '** ' + (one ? '' : 'lượt ') + 'đảng viên đã nộp, đạt **' + pc(dn, need) + '**. Tổng số tiền đã nộp là **' + fmt(nop) + ' đồng**. Có **' + all.length + '/' + n + '** đơn vị hoàn thành 100%' + (one ? '' : ' ở tất cả các kỳ') + '.');
+    p((one ? 'Trong kỳ, có **' : 'Tính chung các kỳ, có **') + fmt(dn) + '/' + fmt(need) + '** ' + (one ? '' : 'lượt ') + 'đảng viên đã nộp, đạt **' + pc(dn, need) + '**. Tổng số tiền đã nộp là **' + fmt(nop) + ' đồng**. Có **' + all.length + '/' + n + '** đơn vị hoàn thành 100%' + (one ? '' : ' ở tất cả các kỳ') + '.');
     if (D.prev) { var q = D.prev, dv = Math.round(dn / need * 1e4) / 100 - Math.round(q.dn / q.need * 1e4) / 100, dt = nop - q.nop; p('So với ' + q.name + ' (' + pc(q.dn, q.need) + '), tỷ lệ nộp ' + (Math.abs(dv) < .005 ? 'không đổi' : (dv > 0 ? 'tăng ' : 'giảm ') + Math.abs(dv).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' điểm phần trăm') + '; số tiền đã nộp ' + (dt === 0 ? 'không đổi' : (dt > 0 ? 'tăng ' : 'giảm ') + fmt(Math.abs(dt)) + ' đồng') + (D.live ? '. ' + 'Kỳ này đang thu nên so sánh chỉ là tạm thời.' : '.')); }
-    var L = M[M.length - 1]; p('Đến kỳ tháng ' + L.m + ', hệ thống quản lý ' + fmt(L.t) + ' đảng viên; ' + fmt(L.mien) + ' đảng viên được miễn, ' + fmt(L.need) + ' đảng viên phải nộp.');
-    p('Số liệu tính đến lần đồng bộ gần nhất' + (one ? ':' : ' của từng kỳ: ') + (M.length > 4 && M.every(function (x) { return x.at; }) ? 'từ ' + dm(Math.min.apply(null, M.map(function (x) { return x.at; }))) + ' đến ' + dm(Math.max.apply(null, M.map(function (x) { return x.at; }))) : M.map(function (x) { return (one ? '' : 'tháng ' + x.m) + (x.at ? ' lúc ' + dm(x.at) : ' chưa rõ thời điểm'); }).join('; ')) + '. Số đã nộp gồm cả đảng viên nộp bù sau kỳ' + (D.live ? '. Kỳ báo cáo chưa kết thúc nên đây là số tạm tính.' : '.'));
+    var L = M[M.length - 1]; p('Đến kỳ tháng ' + L.m + ', hệ thống quản lý ' + fmt(L.t) + ' đảng viên. ' + (L.t - L.mien - L.need > 0 ? 'Sau khi trừ ' + fmt(L.mien) + ' người được miễn và ' + fmt(L.t - L.mien - L.need) + ' người đã chuyển đi hoặc chưa xác định hình thức sinh hoạt, còn ' + fmt(L.need) + ' đảng viên phải nộp.' : fmt(L.mien) + ' người được miễn, ' + fmt(L.need) + ' người phải nộp.'));
+    p('Số liệu tính đến lần đồng bộ gần nhất' + (one ? ':' : ' của từng kỳ: ') + (M.length > 4 && M.every(function (x) { return x.at; }) ? 'từ ' + dm(Math.min.apply(null, M.map(function (x) { return x.at; }))) + ' đến ' + dm(Math.max.apply(null, M.map(function (x) { return x.at; }))) : M.map(function (x) { return (one ? '' : 'tháng ' + x.m) + (x.at ? ' lúc ' + dm(x.at) : ' chưa rõ thời điểm'); }).join('; ')) + '. Số đã nộp gồm cả đảng viên nộp muộn sau khi hết tháng' + (D.live ? '. Do kỳ báo cáo chưa kết thúc, đây là số tạm tính.' : '.'));
 
     h1(next() + 'KẾT QUẢ THỰC HIỆN');
     h2(one ? '1. Kết quả thu, nộp' : '1. Kết quả theo từng kỳ');
     cap('Kết quả thu, nộp đảng phí ' + (one ? '' : 'theo từng kỳ, ') + P.name);
-    B.push({ tb: { sz: M.length > 4 ? 22 : 24, w: [1080, 1080, 1080, 950, 965, 1900, 1500, 800], head: ['Kỳ', 'Phải nộp (đảng viên)', 'Đã nộp (đảng viên)', 'Tỷ lệ', 'Đơn vị đạt 100%', 'Tiền đã nộp (đồng)', 'Đã khai, chưa nộp (đồng)', 'Đơn vị còn nợ'], sum: !one,
+    B.push({ tb: { sz: M.length > 4 ? 22 : 24, w: [1080, 1080, 1080, 950, 965, 1900, 1500, 800], head: ['Kỳ', 'Phải nộp (đảng viên)', 'Đã nộp (đảng viên)', 'Tỷ lệ', 'Đơn vị đạt 100%', 'Tiền đã nộp (đồng)', 'Đã khai, chưa nộp (đồng)', 'Đơn vị chưa nộp hết'], sum: !one,
       rows: M.map(function (x) { return ['Tháng ' + x.m, fmt(x.need), fmt(x.dn), pc(x.dn, x.need), x.full + '/' + x.n, fmt(x.nop), fmt(x.no), fmt(x.noU)]; }).concat(one ? [] : [['Cộng', fmt(need), fmt(dn), pc(dn, need), '', fmt(nop), fmt(no), fmt(U.filter(function (u) { return u.no > 0; }).length)]]) } });
-    if (M.length > 1) p('Tỷ lệ nộp cao nhất ở kỳ tháng ' + hi.m + ' (' + pc(hi.dn, hi.need) + '), thấp nhất ở kỳ tháng ' + lo.m + ' (' + pc(lo.dn, lo.need) + (D.live && lo === M[M.length - 1] ? ', kỳ này đang thu' : '') + ').');
+    if (M.length > 1) p('Tỷ lệ nộp cao nhất là tháng ' + hi.m + ' (' + pc(hi.dn, hi.need) + '), thấp nhất là tháng ' + lo.m + ' (' + pc(lo.dn, lo.need) + ')' + (D.live && lo === M[M.length - 1] ? ' do tháng này vẫn đang thu.' : '.'));
     h2('2. Kết quả của các đơn vị');
     p('**Hoàn thành 100%' + (one ? '' : ' ở cả ' + M.length + ' kỳ') + ' (' + all.length + ' đơn vị):** ' + (all.length ? all.map(function (u) { return short(u.name); }).join(', ') + '.' : 'chưa có đơn vị.'));
-    p('**Dẫn đầu ' + (one ? 'trong kỳ' : 'từng kỳ') + '** (theo bảng xếp hạng: tỷ lệ nộp, sau đó đơn vị đạt 100% sớm hơn): ' + M.map(function (x) { return (one ? '' : 'tháng ' + x.m + ': ') + x.top.map(function (r) { return short(r.name); }).join(', '); }).join('; ') + '.');
+p('**Các đơn vị dẫn đầu** (xếp theo tỷ lệ nộp, sau đó theo thời điểm đạt 100%): ' + M.map(function (x) { return (one ? '' : 'tháng ' + x.m + ' gồm ') + x.top.map(function (r) { return short(r.name); }).join(', '); }).join('; ') + '.');
     var bands = [['Đạt 100%', function (r) { return r >= 1; }], ['Từ 95% đến dưới 100%', function (r) { return r >= .95 && r < 1; }], ['Từ 80% đến dưới 95%', function (r) { return r >= .8 && r < .95; }], ['Dưới 80%', function (r) { return r < .8; }]];
     cap('Phân nhóm đơn vị theo tỷ lệ nộp' + (one ? '' : ' ' + P.all));
     B.push({ tb: { w: [3400, 1800, 4155], head: ['Nhóm', 'Số đơn vị', 'Tỷ trọng'], rows: bands.map(function (g) { var c = U.filter(function (u) { return g[1](u.r); }).length; return [g[0], String(c), pc(c, n)]; }) } });
@@ -150,8 +151,8 @@
     h2('3. Tiền đã khai nhưng chưa nộp');
     var ow = U.filter(function (u) { return u.no > 0; }).sort(function (a, c) { return c.no - a.no; }), t10 = ow.slice(0, 10);
     if (ow.length) {
-      p('Đến lần đồng bộ gần nhất, còn **' + fmt(no) + ' đồng** đã khai nhưng chưa nộp tại **' + ow.length + ' đơn vị**, bằng ' + pc(no, kb) + ' số tiền đã khai. ' + (t10.length < ow.length ? t10.length + ' đơn vị nhiều nhất chiếm ' + pc(sum(t10, function (u) { return u.no; }), no) + ' số tiền này.' : ''));
-      cap(t10.length + ' đơn vị còn nhiều tiền đã khai, chưa nộp nhất');
+      p('Đến lần đồng bộ gần nhất, còn **' + fmt(no) + ' đồng** đã khai nhưng chưa nộp tại **' + ow.length + ' đơn vị**, bằng ' + pc(no, kb) + ' số tiền đã khai. ' + (t10.length < ow.length ? 'Riêng ' + t10.length + ' đơn vị có số tiền lớn nhất chiếm ' + pc(sum(t10, function (u) { return u.no; }), no) + ' tổng số này.' : ''));
+      cap(t10.length + ' đơn vị có số tiền đã khai nhưng chưa nộp lớn nhất');
       var mw = Math.min(1250, Math.floor((9355 - 600 - 2600 - 1450) / M.length)), mz = M.length > 4;
       if (one) B.push({ tb: { w: [700, 4155, 2000, 2500], left: 1, head: ['STT', 'Đơn vị', 'Số hồ sơ chưa nộp', 'Số tiền (đồng)'], rows: t10.map(function (u, i) { return [String(i + 1), Cap(short(u.name)), fmt(u.m[D.ks[0]].dcn), fmt(u.no)]; }) } });
       else if (mz) B.push({ tb: { w: [700, 5155, 3500], left: 1, head: ['STT', 'Đơn vị', 'Cộng các kỳ (đồng)'], rows: t10.map(function (u, i) { return [String(i + 1), Cap(short(u.name)), fmt(u.no)]; }) } });
@@ -162,26 +163,29 @@
       var pb = D.pb, Z = function (f) { return sum(pb, function (x) { return x[f]; }); }, wo = pb.slice().sort(function (a, c) { return c.chua - a.chua; })[0];
       h2('4. Phân bổ đảng phí');
       cap('Kết quả phân bổ đảng phí' + (pb.length > 1 ? ' theo từng kỳ' : ', tháng ' + pb[0].m + '/' + y));
-      B.push({ tb: { sz: 22, w: [1050, 1640, 1640, 900, 1520, 1005, 1600], head: ['Kỳ', 'Tiền thu (đồng)', 'Đã phân bổ (đồng)', 'Tỷ lệ', 'Chưa phân bổ (đồng)', 'Đơn vị chưa xong', 'Đã chuyển lên Tỉnh ủy (đồng)'], sum: pb.length > 1,
+      B.push({ tb: { sz: 22, w: [1050, 1640, 1640, 900, 1520, 1005, 1600], head: ['Kỳ', 'Tiền thu (đồng)', 'Đã phân bổ (đồng)', 'Tỷ lệ', 'Chưa phân bổ (đồng)', 'Đơn vị chưa phân bổ hết', 'Đã chuyển lên Tỉnh ủy (đồng)'], sum: pb.length > 1,
         rows: pb.map(function (x) { return ['Tháng ' + x.m, fmt(x.thu), fmt(x.da), pc(x.da, x.thu - x.hoan), fmt(x.chua), x.dv + '/' + x.n, fmt(x.daTren)]; }).concat(pb.length < 2 ? [] : [['Cộng', fmt(Z('thu')), fmt(Z('da')), pc(Z('da'), Z('thu') - Z('hoan')), fmt(Z('chua')), '', fmt(Z('daTren'))]]) } });
-      p('Tỷ lệ phân bổ tính trên số tiền thu, sau khi trừ tiền đã hoàn hoặc chờ hoàn. ' + (pb.length > 1 ? 'Kỳ tháng ' + wo.m + ' còn nhiều tiền chưa phân bổ nhất: **' : 'Còn chưa phân bổ **') + fmt(wo.chua) + ' đồng** tại ' + wo.dv + ' đơn vị' + (D.live && wo.m === L.m ? '; kỳ này đang thu và phân bổ' : '') + '. Số tiền phải chuyển lên Tỉnh ủy ' + (one ? '' : 'cộng các kỳ ') + 'là ' + fmt(Z('tren')) + ' đồng, đã chuyển ' + fmt(Z('daTren')) + ' đồng, đạt ' + pc(Z('daTren'), Z('tren')) + '.');
-      var df = pbDiff(D); if (df.length) p('Tiền thu ở bảng này lấy theo lượt đồng bộ phân bổ, khác thời điểm với Bảng 1 và có thể gồm cả tiền chờ hoàn, nên có chênh lệch: ' + df.map(function (x) { return (one ? '' : 'tháng ' + x.m + ' ') + (x.d > 0 ? 'cao hơn ' : 'thấp hơn ') + fmt(Math.abs(x.d)) + ' đồng'; }).join('; ') + '.');
+      p('Tỷ lệ phân bổ tính trên số tiền thu, sau khi trừ tiền đã hoàn hoặc chờ hoàn. ' + (pb.length > 1 ? 'Số tiền chưa phân bổ lớn nhất ở tháng ' + wo.m + ': **' : 'Còn chưa phân bổ **') + fmt(wo.chua) + ' đồng** tại ' + wo.dv + ' đơn vị' + (D.live && wo.m === L.m ? ', do tháng này vẫn đang thu và phân bổ' : '') + '. Số tiền phải chuyển lên Tỉnh ủy ' + (one ? '' : 'của các kỳ ') + 'là ' + fmt(Z('tren')) + ' đồng, đã chuyển ' + fmt(Z('daTren')) + ' đồng, đạt ' + pc(Z('daTren'), Z('tren')) + '.');
+      var df = pbDiff(D); if (df.length) p('Tiền thu ở bảng này được lấy khác thời điểm với Bảng 1 và có thể gồm cả tiền chờ hoàn nên có chênh lệch: ' + df.map(function (x) { return (one ? '' : 'tháng ' + x.m + ' ') + (x.d > 0 ? 'cao hơn ' : 'thấp hơn ') + fmt(Math.abs(x.d)) + ' đồng'; }).join('; ') + '.');
     }
 
     h1(next() + 'ĐÁNH GIÁ CHUNG');
     h2('1. Kết quả đạt được');
-    b('Việc thu, nộp đảng phí trên môi trường điện tử được thực hiện ở tất cả ' + n + ' đơn vị; tỷ lệ đảng viên nộp ' + (one ? '' : 'chung các kỳ ') + 'đạt ' + pc(dn, need) + '.');
-    if (all.length || one) b(all.length + (one ? ' đơn vị hoàn thành 100%; ' : ' đơn vị duy trì hoàn thành 100% ở tất cả các kỳ; ') + U.filter(function (u) { return u.r >= .95; }).length + '/' + n + ' đơn vị đạt từ 95% trở lên' + (one ? '' : ' tính ' + P.all) + '.');
+    b('Việc thu, nộp đảng phí trên môi trường điện tử được thực hiện ở tất cả ' + n + ' đơn vị; tỷ lệ đảng viên nộp ' + (one ? '' : 'tính chung các kỳ ') + 'đạt ' + pc(dn, need) + '.');
+    if (all.length || one) b(all.length + (one ? ' đơn vị hoàn thành 100%; ' : ' đơn vị hoàn thành 100% ở tất cả các kỳ; ') + U.filter(function (u) { return u.r >= .95; }).length + '/' + n + ' đơn vị đạt từ 95% trở lên' + (one ? '' : ' tính ' + P.all) + '.');
+    if (D.pb && Z('da') > 0) b('Đã phân bổ ' + fmt(Z('da')) + ' đồng, đạt ' + pc(Z('da'), Z('thu') - Z('hoan')) + ' số tiền thu; số tiền chuyển lên Tỉnh ủy đạt ' + pc(Z('daTren'), Z('tren')) + '.');
     h2('2. Tồn tại, hạn chế');
     var never = U.filter(function (u) { return !u.full; }), b80 = U.filter(function (u) { return u.r < .8; });
-    b('Cộng từng đơn vị, còn ' + fmt(T('miss')) + (one ? ' đảng viên' : ' lượt đảng viên') + ' chưa nộp, trong đó ' + fmt(T('dcn')) + ' hồ sơ đã duyệt nhưng chưa nộp tiền' + (never.length ? '; ' + never.length + (one ? ' đơn vị chưa đạt 100%' : ' đơn vị chưa có kỳ nào đạt 100%') : '') + '.');
+    var ovr = T('miss') - (need - dn);
+    b('Còn ' + fmt(T('miss')) + (one ? ' đảng viên' : ' lượt đảng viên') + ' chưa nộp, trong đó ' + fmt(T('dcn')) + ' hồ sơ đã duyệt nhưng chưa nộp tiền.' + (ovr > 0 ? ' Số này cộng theo từng đơn vị, nhiều hơn ' + fmt(ovr) + (one ? '' : ' lượt') + ' so với chênh lệch ở Bảng 1 vì một số đơn vị có số đã nộp cao hơn số phải nộp.' : ''));
+    if (never.length) b(never.length + (one ? ' đơn vị chưa đạt 100%.' : ' đơn vị chưa đạt 100% ở kỳ nào.'));
     if (b80.length) b(b80.length + ' đơn vị có tỷ lệ ' + (one ? '' : P.all + ' ') + 'dưới 80%: ' + b80.sort(function (a, c) { return a.r - c.r; }).map(function (u) { return short(u.name) + ' (' + pc(u.dn, u.need) + ')'; }).join(', ') + '.');
-    if (ow.length) b('Tiền đã khai nhưng chưa nộp tập trung ở ' + ow.slice(0, 3).map(function (u) { return short(u.name); }).join(', ') + '.');
-    if (D.pb && Z('chua') > 0) b('Còn ' + fmt(Z('chua')) + ' đồng đảng phí chưa phân bổ' + (one ? '' : ', chủ yếu ở kỳ tháng ' + wo.m) + '.');
+    if (ow.length) b('Tiền đã khai nhưng chưa nộp còn nhiều ở ' + ow.slice(0, 3).map(function (u) { return short(u.name); }).join(', ') + '.');
+    if (D.pb && Z('chua') > 0) b('Còn ' + fmt(Z('chua')) + ' đồng chưa phân bổ' + (one ? '' : ', chủ yếu của tháng ' + wo.m) + '.');
 
     var op = opt && opt.kk === false ? null : Y[y], mt = Y[y] || Y[2026];
     if (op) {
-      h1(next() + 'KHÓ KHĂN, VƯỚNG MẮC'); p('Đến ngày ' + op.den + ', có ' + op.gui + '/' + op.tong + ' đơn vị gửi ý kiến về việc thực hiện thủ tục hành chính của Đảng trên môi trường điện tử. Phần này nêu các ý kiến liên quan đến thu, nộp đảng phí; một số vướng mắc cần rà soát lại kết quả khắc phục.');
+      h1(next() + 'KHÓ KHĂN, VƯỚNG MẮC'); p('Đến ngày ' + op.den + ', có ' + op.gui + '/' + op.tong + ' đơn vị gửi ý kiến về việc thực hiện thủ tục hành chính của Đảng trên môi trường điện tử. Phần này tổng hợp các ý kiến liên quan đến thu, nộp đảng phí; một số vướng mắc có thể đã được khắc phục, cần rà soát lại.');
       var yr = P.t === 'nam', q = D.treo, tkn = D.tk, mv = [];
       var treoT = q && 'có ' + fmt(q.dv) + ' tổ chức đảng thuộc ' + q.db + ' đảng bộ có hồ sơ nằm trong ' + (q.lo ? q.lo + ' lô' : 'các lô') + ' phân bổ bị treo', treoK = q && 'Kỳ ' + q.ky.map(function (k) { return 'tháng ' + (+k.slice(5)); }).join(', ') + '/' + y + ', ', treoL = q && q.ly ? 'ý do ghi trên hệ thống' : '';
       op.kk.forEach(function (g, i) { h2((i + 1) + '. ' + g[0]); g[1].forEach(function (t) {
@@ -190,23 +194,24 @@
       }); });
       if (yr) {   // báo cáo năm: mục riêng về lỗi phát sinh, số liệu lấy từ Sheet đảng phí
         h2((op.kk.length + 1) + '. Về lỗi phát sinh trong thu, nộp và phân bổ');
-        if (q) b(treoK + treoT + (q.gd ? ', gồm ' + fmt(q.gd) + ' giao dịch, số tiền **' + fmt(q.tien) + ' đồng**' : '') + '.' + (treoL ? ' L' + treoL + ': ' + String(q.ly).toLowerCase() + '.' : ''));
-        if (tkn) { var tl = []; if (tkn.thieu) tl.push(fmt(tkn.thieu) + ' tổ chức đảng chưa có tài khoản ngân hàng trên hệ thống'); if (tkn.chuaXN + tkn.choXN) tl.push(fmt(tkn.chuaXN + tkn.choXN) + ' tổ chức đảng chưa hoàn tất xác nhận tỷ lệ phân bổ (' + [tkn.chuaXN ? fmt(tkn.chuaXN) + ' chưa xác nhận' : '', tkn.choXN ? fmt(tkn.choXN) + ' đang chờ' : ''].filter(Boolean).join(', ') + ')'); if (tl.length) b('Thông tin tài khoản nhận phân bổ chưa đầy đủ: ' + tl.join('; ') + '.' + (tl.length > 1 ? ' Một tổ chức đảng có thể thuộc cả hai trường hợp.' : ''));
-          if (tkn.ten) b(fmt(tkn.ten) + ' tổ chức đảng có tên chủ tài khoản chưa đúng kiểu chữ in hoa. Nguyên nhân do Ngân hàng Nông nghiệp thường xuyên thay đổi tên chủ tài khoản của các chi bộ, đảng bộ, làm sai lệch cấu hình trên hệ thống giải quyết thủ tục hành chính, gây khó khăn cho các đơn vị khi thực hiện.'); }
+        if (q) b('**Phân bổ bị treo:** ' + treoK.charAt(0).toLowerCase() + treoK.slice(1) + treoT + (q.gd ? ', gồm ' + fmt(q.gd) + ' giao dịch, số tiền **' + fmt(q.tien) + ' đồng**' : '') + '.' + (treoL ? ' L' + treoL + ': ' + String(q.ly).toLowerCase() + '.' : ''));
+        if (tkn) { var tl = []; if (tkn.thieu) tl.push(fmt(tkn.thieu) + ' tổ chức đảng chưa có tài khoản ngân hàng trên hệ thống'); if (tkn.chuaXN + tkn.choXN) tl.push(fmt(tkn.chuaXN + tkn.choXN) + ' tổ chức đảng chưa hoàn tất xác nhận tỷ lệ phân bổ (' + [tkn.chuaXN ? fmt(tkn.chuaXN) + ' chưa xác nhận' : '', tkn.choXN ? fmt(tkn.choXN) + ' đang chờ' : ''].filter(Boolean).join(', ') + ')'); if (tl.length) b('**Tài khoản nhận phân bổ chưa đủ thông tin:** ' + tl.join('; ') + '.' + (tl.length > 1 ? ' Một tổ chức đảng có thể thuộc cả hai trường hợp.' : ''));
+          if (tkn.ten) b('**Tên chủ tài khoản:** ' + fmt(tkn.ten) + ' tổ chức đảng có tên chủ tài khoản chưa đúng kiểu chữ in hoa. Nguyên nhân do Ngân hàng Nông nghiệp thường xuyên thay đổi tên chủ tài khoản của các chi bộ, đảng bộ, làm sai lệch cấu hình trên hệ thống giải quyết thủ tục hành chính, gây khó khăn cho các đơn vị khi thực hiện.'); }
         var ho = (D.pb || []).filter(function (x) { return x.hoan > 0; }), hs = sum(ho, function (x) { return x.hoan; });
-        if (hs) b('Số tiền đã hoàn hoặc chờ hoàn trong năm là **' + fmt(hs) + ' đồng**' + (ho.length > 4 ? ', nhiều nhất ở ' + (function (m) { return 'tháng ' + m.m + ' (' + fmt(m.hoan) + ' đồng)'; })(ho.slice().sort(function (a, c) { return c.hoan - a.hoan; })[0]) : ho.length > 1 ? ' (' + ho.map(function (x) { return 'tháng ' + x.m + ': ' + fmt(x.hoan) + ' đồng'; }).join('; ') + ')' : '') + '.');
-        mv.forEach(b);
-        if (op.loi) { p('Ngoài ra, theo tổng hợp hỏi – đáp hỗ trợ kỹ thuật, khi thực hiện trên hệ thống còn gặp một số lỗi:'); op.loi.forEach(b); }
-        if (mv.length || op.loi) p('Hiện chưa có số liệu thống kê về số lượng các lỗi thanh toán, hồ sơ nêu trên.');
+        if (hs) b('**Hoàn tiền:** số tiền đã hoàn hoặc chờ hoàn trong năm là **' + fmt(hs) + ' đồng**' + (ho.length > 4 ? ', nhiều nhất ở ' + (function (m) { return 'tháng ' + m.m + ' (' + fmt(m.hoan) + ' đồng)'; })(ho.slice().sort(function (a, c) { return c.hoan - a.hoan; })[0]) : ho.length > 1 ? ' (' + ho.map(function (x) { return 'tháng ' + x.m + ': ' + fmt(x.hoan) + ' đồng'; }).join('; ') + ')' : '') + '.');
+        (op.loi || mv).forEach(b);
+        p('Các lỗi về thanh toán, mức đóng, hồ sơ nêu trên được tổng hợp từ phản ánh của đơn vị và tài liệu hỏi – đáp hỗ trợ kỹ thuật; hiện chưa có số liệu thống kê về số lượng.');
       }
     }
     h1(next() + (P.t === 'nam' ? 'NHIỆM VỤ NĂM ' + (y + 1) : 'NHIỆM VỤ THỜI GIAN TỚI') + (op ? ' VÀ KIẾN NGHỊ' : ''));
     h2('1. Nhiệm vụ trọng tâm');
     b('Phấn đấu tỷ lệ đảng viên nộp đảng phí trên môi trường điện tử hằng tháng đạt từ ' + mt.muc + '% trở lên' + ' (' + P.name + ': ' + pc(dn, need) + ').');
-    if (ow.length) b('Đôn đốc nộp dứt điểm số tiền đã khai nhưng chưa nộp của ' + P.name + ', nhất là ở các đơn vị nêu tại mục II.3.');
-    if (low.length) b('Tập trung hỗ trợ các đơn vị có tỷ lệ thấp: ' + low.map(function (u) { return short(u.name); }).join(', ') + '.');
+    if (ow.length) b('Đôn đốc nộp hết số tiền đã khai nhưng chưa nộp của ' + P.name + ', nhất là ở các đơn vị nêu tại mục II.3.');
+    var lk = D.ks[D.ks.length - 1], rl = function (u) { var x = u.m[lk]; return x && x.need ? x.dn / x.need : 1; }, sup = U.filter(function (u) { return rl(u) < .95; }).sort(function (a, c) { return rl(a) - rl(c); }).slice(0, 10);   // theo kỳ gần nhất: không nêu đơn vị đã khắc phục
+    if (sup.length) b('Tập trung hỗ trợ các đơn vị có tỷ lệ nộp ' + (one ? '' : 'tháng ' + L.m + ' ') + 'còn thấp: ' + sup.map(function (u) { return short(u.name); }).join(', ') + '.');
     b('Phân công người hỗ trợ đảng viên cao tuổi, đảng viên chưa có điện thoại thông minh hoặc tài khoản ngân hàng.');
-    b('Rà soát dữ liệu đảng viên chuyển sinh hoạt, sinh hoạt tạm thời, được miễn; sửa ngay các tài khoản nhận phân bổ không hợp lệ và đẩy nhanh việc phân bổ.');
+    b('Rà soát dữ liệu đảng viên chuyển sinh hoạt, sinh hoạt tạm thời và được miễn đảng phí.');
+    b('Hoàn thành khai báo tài khoản nhận phân bổ, xác nhận tỷ lệ phân bổ; kịp thời sửa các tài khoản không hợp lệ để phân bổ hết số tiền còn lại.');
     if (op) op.kn.forEach(function (g, i) { h2((i + 2) + '. Kiến nghị ' + g[0].charAt(0).toLowerCase() + g[0].slice(1)); g[1].forEach(function (t) { if (t.charAt(0) !== '^') b(t); else if (P.t === 'nam') b(t.slice(1)); }); });   // ^: chỉ báo cáo năm (đi với mục Lỗi phát sinh)
     B.slice(-2).forEach(function (x) { if (x.p) x.kn = 1; });   // hai ý cuối đi cùng phần ký, tránh trang chỉ có chữ ký
     B.push({ sign: 1 });
