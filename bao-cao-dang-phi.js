@@ -345,7 +345,9 @@ var ms = []; if (D.y === new Date().getFullYear() && old.length) ms.push('Số t
       if (ms.length) { $('#dyWarn').hidden = false; $('#dyWarn').textContent = '⚠ ' + ms.join(' ') + ' Xong thì bấm “Cập nhật” rồi hãy xuất báo cáo.'; }
     } catch (e) { if (me === seq) $('#dyPp').innerHTML = '<p style="text-indent:0;text-align:center;color:#b3121f">Chưa tổng hợp được: ' + esc(e && e.message || e) + '</p>'; }
   }
-  var printHtml = function (cur) { return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>bao-cao-thu-nop-dang-phi-' + cur.D.P.slug + '</title><style>@page{size:A4;margin:2cm 1.5cm 2cm 3cm;@top-center{content:counter(page);font:14pt "Times New Roman",Times,serif}}@page:first{@top-center{content:none}}body{margin:0}' + PAPER + '</style></head><body><div class="dy-pp">' + html(cur.B, cur.D, {}) + '</div></body></html>'; };
+  /* Tên tệp khi lưu PDF, Word: "Báo cáo thu nộp đảng phí quý IV năm 2026 - 31-12-2026 09h15" (giờ xuất; tên tệp không được có / và :) */
+  function fileName(P) { var n = new Date(); return 'Báo cáo thu nộp đảng phí ' + P.name + ' - ' + pad(n.getDate()) + '-' + pad(n.getMonth() + 1) + '-' + n.getFullYear() + ' ' + pad(n.getHours()) + 'h' + pad(n.getMinutes()); }
+  var printHtml = function (cur) { return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + esc(fileName(cur.D.P)) + '</title><style>@page{size:A4;margin:2cm 1.5cm 2cm 3cm;@top-center{content:counter(page);font:14pt "Times New Roman",Times,serif}}@page:first{@top-center{content:none}}body{margin:0}' + PAPER + '</style></head><body><div class="dy-pp">' + html(cur.B, cur.D, {}) + '</div></body></html>'; };
   function open() {
     var ov = $('#dyOv');
     if (!ov) {
@@ -357,11 +359,15 @@ var ms = []; if (D.y === new Date().getFullYear() && old.length) ms.push('Số t
       try { $('#dyT').value = localStorage.getItem('dy.type') || 'nam'; } catch (e) {} if (!$('#dyT').value) $('#dyT').value = 'nam'; $('#dyK').checked = $('#dyT').value !== 'thang'; defY(); fillKy();
       $('#dyT').onchange = function () { $('#dyK').checked = this.value !== 'thang'; defY(); fillKy(); load(); }; $('#dyY').onchange = function () { pickedY = true; fillKy($('#dyV').value); load(); }; $('#dyV').onchange = load; $('#dyR').onclick = load;
       $('#dyK').onchange = function () { if (cur) { cur.B = build(cur.D, { kk: this.checked }); paint(); } };
-      $('#dyW').onclick = function () { if (cur) rptDownload(docx(cur.B, cur.D, {}), 'bao-cao-thu-nop-dang-phi-' + cur.D.P.slug + '.docx'); };
+      $('#dyW').onclick = function () { if (cur) rptDownload(docx(cur.B, cur.D, {}), fileName(cur.D.P) + '.docx'); };
       $('#dyP').onclick = function () {
         if (!cur) return; var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
         var d = f.contentDocument; d.open(); d.write(printHtml(cur)); d.close();
-        setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function () { f.remove(); }, 60000); }, 300);
+        /* Trình duyệt đặt tên tệp PDF theo tiêu đề trang ngoài: đổi tạm khi in, đóng cửa sổ in thì trả lại */
+        setTimeout(function () {
+          var w = f.contentWindow, t0 = document.title, t1 = d.title, back = function () { if (document.title === t1) document.title = t0; };
+          w.addEventListener('afterprint', back); document.title = t1; w.focus(); w.print(); setTimeout(function () { back(); f.remove(); }, 60000);
+        }, 300);
       };
     }
     ov.classList.add('on'); load();
