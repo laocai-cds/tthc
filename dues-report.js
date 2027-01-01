@@ -65,7 +65,7 @@
     // Danh mục có thể cũ (trang mở trước khi đồng bộ tháng đó) → không có trong danh mục thì đọc thẳng tab theo tên
     const tab = (dm.hasData(k) && dm.sourceFor(k).spec.tab) || ('Thang' + m + (y === 2026 ? '' : '_' + y));
     if (k !== dm.currentKey() && cache.has(tab)) return cache.get(tab);
-    const pr = fetchTab(tab).then(parseRows).then(r => (r && r.length ? r : null)).catch(() => null);
+    const pr = (dm.ready || Promise.resolve()).then(() => (dm.sourceFor(k).spec.zero ? dm.fetchMonth(k) : fetchTab((dm.hasData(k) && dm.sourceFor(k).spec.tab) || tab))).then(parseRows).then(r => (r && r.length ? r : null)).catch(() => null);
     if (k !== dm.currentKey()) cache.set(tab, pr);
     return pr;
   }

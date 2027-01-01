@@ -139,6 +139,7 @@
     const z = await frozen(y, m);
     if (z) return z.dues.map(a => xqAdj({ name: a[0], t: a[1], ct: a[2], tt: a[3], chuyen: a[4], mien: a[5], cd: a[6], dcn: a[7], dn: a[8], chua: a[9], kb: a[10], nop: a[11] })).map(d => { d.cht = chtOf(d); return d; }).filter(d => d.t > 0);
     const k = y + '-' + String(m).padStart(2, '0'), dm = root.DuesMonth;
+    if (dm && dm.ready) { await dm.ready; if (dm.sourceFor(k).spec.zero) { const z0 = await dm.fetchMonth(k).catch(() => null); if (z0) duesMiss.delete(k); else duesMiss.add(k); return z0 ? parseDues(z0) : null; } }   // tháng chưa đồng bộ: số thu để 0
     let tab = 'Thang' + m + (y === 2026 ? '' : '_' + y);
     try { if (dm && dm.hasData(k)) tab = dm.sourceFor(k).spec.tab || tab; } catch (e) { /* dùng tên tab mặc định */ }
     const p = (await gvizTab(tab)) || (await gvizTab(tab));   // tải lại một lần: lỗi mạng không được làm rơi mất tháng khỏi báo cáo

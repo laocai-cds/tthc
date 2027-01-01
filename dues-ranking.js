@@ -79,6 +79,7 @@ const xqAdj = d => { /* Xuân Quang: không tính Chi bộ thôn Cóc Mằn (1 �
   async function rowsOf(k, live) {
     const z = !live && root.ReportPeriod && root.ReportPeriod.frozen ? await root.ReportPeriod.frozen(+k.slice(0, 4), +k.slice(5)).catch(() => null) : null;
     if (z && z.cotDangPhi) { const F = z.cotDangPhi, L = z.dues.map(a => { const o = {}; F.forEach((f, i) => { o[f] = a[i]; }); return calc({ name: o.ten, t: o.t, ct: o.ct, tt: o.tt, chuyen: o.chuyen, mien: o.mien, cd: o.cd, dcn: o.dcn, dn: o.dn, kb: o.kb, nop: o.nop }); }).filter(d => d.t > 0); if (L.length) return L; }
+    const dm = root.DuesMonth; if (dm && dm.ready) { await dm.ready; if (dm.sourceFor(k).spec.zero) return parse(await dm.fetchMonth(k).catch(() => null)); }   // tháng chưa đồng bộ: số thu để 0
     return parse(await fetchTab(tabFor(k)));
   }
   /* Giờ đạt 100% đảng phí của từng đơn vị (sheet HT 100 THEO DON VI, do Apps Script ghi). Map: tên chuẩn hóa → mốc ms (0 = đã đạt nhưng chưa rõ giờ) */

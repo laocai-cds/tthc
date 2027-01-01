@@ -5,8 +5,9 @@
  * năm khác 2026 thì "Thang{M}_{YYYY}"), cùng một bố cục 14 cột, 2 dòng tiêu đề.
  *  - Tab "DANH MUC THANG" liệt kê 12 tab tháng (THANG yyyy-MM | TEN TAB | CAP NHAT | SO DON VI); chỉ tháng có dữ liệu (SO DON VI > 0) mới hiện trong bộ chọn.
  *  - Excel luôn đồng bộ vào tab của THÁNG HIỆN TẠI (giờ Việt Nam); các tab tháng trước chỉ xem.
- *  - Chưa có tab của tháng hiện tại (đầu tháng, Excel chưa đồng bộ) → hiển thị tab gần nhất kèm cảnh báo.
- *  - Không đọc được danh mục → dùng tab gid 193289320 như trước đây (tương thích ngược).
+ *  - Danh mục thiếu dòng của tháng nào thì tra 'Nhật ký đồng bộ' (tên file "… kỳ T1/2027 …"): đã đồng bộ → đọc thẳng tab của tháng đó.
+ *  - Tháng hiện tại chưa đồng bộ lần nào → danh sách đơn vị lấy theo tab gần nhất, mọi số thu để 0 (không hiện số tháng trước).
+ *  - Không đọc được danh mục → báo lỗi và thử lại sau 1 phút, không hiện số của tháng khác.
  *
  * Quy tắc:
  *  - Chỉ tháng hiện tại được tự làm mới mỗi phút; tháng đã chốt chỉ tải một lần.
@@ -18,7 +19,7 @@
 
   const SHEET_ID = '1N8o54EORq0rgQ2yV62tJUeOh_89n-toiD-M1AGkWO4g';
   const LIVE_GID = '193289320';
-  const REGISTRY_TAB = 'DANH MUC THANG';
+  const REGISTRY_TAB = 'DANH MUC THANG', LOG_TAB = 'Nhật ký đồng bộ';
   const SS_KEY = 'dues.month.v1';
   const MONEY_COLS = [11, 12, 14, 15];   // Tổng tiền khai báo, tiền đã nộp, phải nộp cấp trên (O), đã nộp cấp trên (P); cột Q (còn nợ cuối kỳ) lấy theo tháng K
   const REGISTRY_REFRESH_MS = 5 * 60 * 1000;
@@ -102,9 +103,9 @@
     const t = tabOf(k);
     if (t && hasData(k)) return { spec: { tab: t }, staleKey: null };
     if (k !== currentKey()) return t ? { spec: { tab: t }, staleKey: null } : { spec: { tab: null }, staleKey: null };
-    if (!registryOk) return { spec: {}, staleKey: null };                  // tương thích ngược: tab gid cũ
+    if (!registryOk) return { spec: {}, staleKey: null };                  // chưa đọc được danh mục
     const prev = months.filter(x => x.key < k && hasData(x.key)).sort((a, b) => (a.key < b.key ? 1 : -1))[0];   // mới nhất trước tháng hiện tại có số liệu
-    if (prev) return { spec: { tab: prev.tab }, staleKey: prev.key };
+    if (prev) return { spec: { tab: prev.tab, zero: true }, staleKey: prev.key };   // zero: chỉ mượn danh sách đơn vị, số thu để 0
     return t ? { spec: { tab: t }, staleKey: null } : { spec: {}, staleKey: null };
   }
   const staleNow = () => (state.month === currentKey() ? sourceFor(state.month).staleKey : null);
@@ -144,7 +145,7 @@
   function gvizUrl(spec, cb) {
     const target = spec.tab ? 'sheet=' + encodeURIComponent(spec.tab) : 'gid=' + LIVE_GID;
     return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb +
-      '&' + target + '&headers=' + (spec.headers || 2) + '&_=' + Date.now();
+      '&' + target + '&headers=' + (spec.headers || 2) + (spec.tq ? '&tq=' + encodeURIComponent(spec.tq) : '') + '&_=' + Date.now();
   }
   function fetchTab(spec, timeout) {
     return new Promise((resolve, reject) => {
@@ -161,7 +162,16 @@
     });
   }
   const specFor = k => sourceFor(k).spec;
-  const specId = sp => (sp && sp.tab) || 'gid';
+  const specId = sp => ((sp && sp.tab) || 'gid') + (sp && sp.zero ? '|0' : '');
+  /* Tháng chưa đồng bộ: giữ tên đơn vị và số đảng viên (cột A–G), đưa các cột hồ sơ, số tiền (H–Q) về 0 */
+  function zeroed(p) {
+    const out = JSON.parse(JSON.stringify(p));
+    ((out.table && out.table.rows) || []).forEach(r => { const c = r.c || []; for (let i = 7; i < c.length; i++) c[i] = { v: 0, f: i === 13 ? '0,00%' : '0' }; });
+    return out;
+  }
+  const fetchSpec = sp => (sp.tab ? fetchTab(sp).then(p => (sp.zero ? zeroed(p) : p)) : Promise.reject(new Error('no registry')));
+  let readyDone; const ready = new Promise(res => { readyDone = res; });   // xong lần đọc danh mục đầu tiên (kể cả khi lỗi)
+  const fetchMonth = k => ready.then(() => fetchSpec(specFor(k)));
 
   async function cumulativePayload(snap) {
     const year = snap.month.slice(0, 4);
@@ -175,7 +185,7 @@
     keys.forEach(k => { const sp = specFor(k), id = specId(sp); if (!uniq.has(id) || k === baseKey) uniq.set(id, { k, sp }); });
     const baseId = specId(specFor(baseKey));
     const entries = [...uniq.entries()];
-    const results = await Promise.all(entries.map(([id, e]) => fetchTab(e.sp).then(p => ({ id, p }))));
+    const results = await Promise.all(entries.map(([id, e]) => fetchSpec(e.sp).then(p => ({ id, p }))));
     const base = results.find(r => r.id === baseId).p;
     return mergeCumulative(base, results.filter(r => r.id !== baseId).map(r => r.p));
   }
@@ -187,14 +197,34 @@
   function attach(script, cb, scope) {
     /* scope 'main': trang chính luôn đọc tháng hiện tại, không đổi theo lựa chọn tháng/lũy kế trong popup */
     const snap = scope === 'main' ? { month: currentKey(), mode: 'month' } : { month: state.month, mode: state.mode };
-    if (snap.mode === 'month') { script.src = gvizUrl(specFor(snap.month), cb); return; }
+    const sp = specFor(snap.month);
+    if (snap.mode === 'month' && sp.tab && !sp.zero) { script.src = gvizUrl(sp, cb); return; }
     script.src = 'data:text/javascript;charset=utf-8,0';      // script rỗng để phần còn lại của trình đọc chạy bình thường
-    cumulativePayload(snap).then(p => {
+    (snap.mode === 'month' ? fetchMonth(snap.month) : ready.then(() => cumulativePayload(snap))).then(p => {
       if (typeof root[cb] === 'function') root[cb](p); else if (script.onerror) script.onerror();
     }, () => { if (script.onerror) script.onerror(); });
   }
 
   /* ---------- Danh mục tháng ---------- */
+  /* Tháng đã đồng bộ nhưng danh mục chưa có dòng (Apps Script không ghi được danh mục): tìm trong nhật ký. Trả về số đơn vị, 0 = chưa đồng bộ */
+  const logSeen = new Map();
+  async function syncedUnits(k) {
+    if (logSeen.has(k)) return logSeen.get(k);
+    const p = await fetchTab({ tab: LOG_TAB, headers: 1, tq: "select A,B,C where B contains 'kỳ T" + monthNo(k) + '/' + k.slice(0, 4) + "' limit 1" }, 15000);
+    const c = ((p.table.rows || [])[0] || {}).c, n = c && c[2] ? cellNum(c[2]) : 0;
+    if (n > 0) logSeen.set(k, n);
+    return n;
+  }
+  const defaultTab = k => 'Thang' + monthNo(k) + (k.slice(0, 4) === '2026' ? '' : '_' + k.slice(0, 4));
+  async function addMissing(rows) {
+    const cur = currentKey(), need = [];
+    for (let y = 2026, m = 10; keyOf(y, m) <= cur; m === 12 ? (y++, m = 1) : m++) { const k = keyOf(y, m), r = rows.find(x => x.key === k); if (!r || r.count === 0) need.push(k); }
+    await Promise.all(need.map(k => syncedUnits(k).then(n => {
+      if (!n) return;
+      const i = rows.findIndex(x => x.key === k), v = { key: k, tab: defaultTab(k), count: n };
+      if (i < 0) rows.push(v); else rows[i] = v;
+    }, () => { const old = months.find(x => x.key === k); if (old && hasData(k)) { const i = rows.findIndex(x => x.key === k); if (i < 0) rows.push(old); else rows[i] = old; } else if (k === cur) throw new Error('log'); })));   // không đọc được nhật ký thì không kết luận là chưa đồng bộ
+  }
   async function loadRegistry() {
     try {
       const p = await fetchTab({ tab: REGISTRY_TAB, headers: 1 }, 15000);
@@ -210,6 +240,7 @@
           })).filter(x => validKey(x.key) && x.tab)
             .map(x => ({ key: x.key, tab: x.tab, count: x.count }))
         : [];
+      if (rows.length) await addMissing(rows);
       rows.sort((a, b) => (a.key < b.key ? 1 : -1));
       const ok = valid && rows.length > 0;
       const same = ok === registryOk && JSON.stringify(rows) === JSON.stringify(months);
@@ -218,6 +249,7 @@
       normalizeState();
       if (!same || before !== state.month + '|' + state.stale) emit();
     } catch (_) { /* giữ danh mục cũ */ }
+    readyDone();
   }
 
   /* ---------- Giao diện ---------- */
@@ -247,7 +279,7 @@
         labelOf(k) + (k === cur ? ' (hiện tại)' : future ? ' (chưa đến)' : empty ? ' (chưa có dữ liệu)' : '') + '</option>';
     }).join('');
     const badge = live() && state.stale
-      ? '<span class="dm-badge stale" title="Excel của tháng hiện tại chưa được đồng bộ">Chưa có số liệu ' + labelOf(cur) + ' – đang hiển thị ' + labelOf(state.stale) + '</span>'
+      ? '<span class="dm-badge stale" title="Tháng hiện tại chưa được đồng bộ lần nào">Chưa có số liệu ' + labelOf(cur) + ' – tạm để 0%</span>'
       : live()
       ? '<span class="dm-badge live" title="Số liệu tự đồng bộ mỗi phút">● Thời gian thực</span>'
       : '<span class="dm-badge frozen" title="Tháng đã chốt, không đồng bộ lại">Đã chốt số liệu</span>';
@@ -276,7 +308,7 @@
     // Thanh chọn tháng chỉ nằm trong cửa sổ "Xem chi tiết" (bảng tổng hợp); thẻ Top 03 không có thanh này.
     refreshLabels();
     loadRegistry();
-    (function tick() { setTimeout(() => { if (!document.hidden) loadRegistry(); tick(); }, state.stale ? 60 * 1000 : REGISTRY_REFRESH_MS); })();
+    (function tick() { setTimeout(() => { if (!document.hidden) loadRegistry(); tick(); }, state.stale || !registryOk ? 60 * 1000 : REGISTRY_REFRESH_MS); })();
     setInterval(refreshLabels, 30 * 1000);
     // Sang tháng mới khi trang vẫn mở: quay về tháng hiện tại mới.
     let lastCur = currentKey();
@@ -288,7 +320,7 @@
 
   root.DuesMonth = {
     state, mainLabel: () => 'Tháng ' + monthNo(currentKey()), live, isCurrent, currentKey, labelOf, periodLabel, fullLabel, attach, mount, set,
-    mergeCumulative, available, hasData, _setMonths: (a, ok) => { months = a; registryOk = ok !== false; normalizeState(); }, sourceFor
+    mergeCumulative, available, hasData, ready, fetchMonth, _setMonths: (a, ok) => { months = a; registryOk = ok !== false; normalizeState(); }, sourceFor
   };
 
   if (typeof document !== 'undefined') {
