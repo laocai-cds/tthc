@@ -7968,10 +7968,12 @@ AUTH.init();
       if(/^tỉ lệ/i.test(c)){var i1=dc.findIndex(function(x){return /\(1\)/.test(x)}),i2=dc.findIndex(function(x){return /\(2\)/.test(x)}),i3=dc.findIndex(function(x){return /\(3\)/.test(x)});
         if(i1>=0&&i3>=0&&sum[i1]!=null&&sum[i3]!=null){var den=sum[i1]-(i2>=0&&sum[i2]?sum[i2]:0);if(den>0){var tp=rate2(sum[i3],den);td.className='n pb-rate';td.textContent=tp.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';td.title='Tỉ lệ phân bổ chung = Số tiền đã phân bổ (3) ÷ (Thu (1) − Hoàn (2)) của '+list.length+' đơn vị';rateClr(td,tp)}}}
       f.appendChild(td)});
-    setMsg(list.length?'':'Không có đơn vị phù hợp.');
+    setMsg(list.length?'':ky&&!rows.some(function(r){return String(r[0])===ky})?'Kỳ '+ky+' chưa đồng bộ số liệu phân bổ. Số liệu sẽ có sau khi app Đồng bộ DVC Lào Cai lấy kỳ này; chọn kỳ trước ở ô bên trên để xem số cũ.':'Không có đơn vị phù hợp.');
     setTimeout(function(){fit(g('pbBox'))},0);
     g('pbSub').textContent='Nguồn: gqtthc.dcs.vn · không gồm đơn vị hết hiệu lực'+(stamp?' · cập nhật '+stamp:'');
   }
+  function curKy(){var d=new Date();return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+  function kyNo(k){var m=/^(\d{1,2})\/(\d{4})$/.exec(k);return m?m[2]*12+ +m[1]:0}
   async function load(){
     if(loading)return;loading=true;setMsg('Đang tải…');
     try{
@@ -7980,7 +7982,9 @@ AUTH.init();
       if(!d||!d.ok){cols=[];rows=[];render();setMsg(d&&d.error==='forbidden'?'Tài khoản chưa đủ quyền xem.':(d&&d.error==='Sai action'?'Apps Script chưa cập nhật bản có “phanbo”. Cần triển khai phiên bản mới.':'Máy chủ báo lỗi: '+((d&&d.error)||'không rõ')),true);return}
       if(!d.cols){cols=[];rows=[];render();setMsg('Apps Script chưa cập nhật bản có “phanbo”. Cần triển khai phiên bản mới.',true);return}
       cols=d.cols||[];rows=d.rows||[];stamp=d.updatedAtText||'';addFlags();
-      kys=[];rows.forEach(function(r){if(kys.indexOf(String(r[0]))<0)kys.push(String(r[0]))});kys.sort().reverse();
+      kys=[];rows.forEach(function(r){if(kys.indexOf(String(r[0]))<0)kys.push(String(r[0]))});
+      /* luôn có kỳ của tháng hiện tại; xếp theo năm rồi tháng (xếp theo chữ thì 12/2026 đứng trên 01/2027) */
+      var nk=curKy();if(rows.length&&kys.indexOf(nk)<0)kys.push(nk);kys.sort(function(a,b){return kyNo(b)-kyNo(a)});
       var s=g('pbKy');s.innerHTML=kys.map(function(k){return '<option value="'+k+'">Kỳ '+k+'</option>'}).join('');ky=kys[0]||'';s.value=ky;
     }catch(e){cols=[];rows=[];setMsg('Không kết nối được Apps Script.',true)}finally{loading=false}
     render();
