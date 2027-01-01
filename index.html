@@ -6074,8 +6074,8 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  const LBL={dues:'Hoàn thành thu đảng phí',money:'Thu tiền cao nhất',proc:'Dẫn đầu triển khai thủ tục'};
  const ICO={dues:'🏆',money:'💰',proc:'📊'};
  function rowsOf(k){
-  if(k==='dues')return [...D()].sort((a,b)=>pctN(b.mrate)-pctN(a.mrate)||(()=>{const x=t100Of(a.name),y=t100Of(b.name);return x===y?0:x<y?-1:1})()||b.dn-a.dn||b.nop-a.nop).slice(0,3).map(d=>({name:d.name,val:pc(d.mrate),d}));
-  if(k==='money')return [...D()].sort((a,b)=>b.nop-a.nop).slice(0,3).map(d=>({name:d.name,val:fmt(d.nop)+' đ',d}));
+  if(k==='dues')return D().filter(d=>d.dn>0).sort(/* chưa nộp ai thì không xếp vào Top 03 để chúc mừng */(a,b)=>pctN(b.mrate)-pctN(a.mrate)||(()=>{const x=t100Of(a.name),y=t100Of(b.name);return x===y?0:x<y?-1:1})()||b.dn-a.dn||b.nop-a.nop).slice(0,3).map(d=>({name:d.name,val:pc(d.mrate),d}));
+  if(k==='money')return D().filter(d=>d.nop>0).sort((a,b)=>b.nop-a.nop).slice(0,3).map(d=>({name:d.name,val:fmt(d.nop)+' đ',d}));
   try{return getOverallRankingRows().slice(0,3).map(r=>({name:r.unit,val:pc(r.average*100,1),r}))}catch(e){return []}
  }
  function textFor(k,x,i){
@@ -6097,7 +6097,7 @@ function periodText(d){if(!d&&window.DuesMonth)return DuesMonth.mainLabel();d=d|
  }
  function textTable(k,rs){
   const m=month(),lbl={dues:`hoàn thành đảng phí ${m} sớm nhất`,money:`thu tiền đảng phí cao nhất ${m}`,proc:'dẫn đầu về triển khai thủ tục hành chính'}[k];
-  return `${ICO[k]} Chúc mừng 03 đơn vị ${lbl}: `+rs.map((x,i)=>`${medal(i)} ${mode==='short'?short(x.name):x.name} (${x.val})`).join(', ')+'! 🎉';
+  return `${ICO[k]} Chúc mừng ${two(rs.length)} đơn vị ${lbl}: `+rs.map((x,i)=>`${medal(i)} ${mode==='short'?short(x.name):x.name} (${x.val})`).join(', ')+'! 🎉';
  }
  function textAllTables(){
   const parts=['dues','money','proc'].map(k=>{const rs=rowsOf(k);if(!rs.length)return '';
